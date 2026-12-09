@@ -101,6 +101,10 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
   el release oficial de gustacassel, que borraría el fork) y `update_check` es `False` por defecto.
 - Claves: el `.exe` lee `.env` junto a él o `%USERPROFILE%\.sparescreen\.env` (ahí está la copia
   que usa). Corre con el usuario de Windows de siempre, no como servicio ni como admin.
+- **Instalado (aprobado):** `%USERPROFILE%\SpareScreen\sparescreen-ajolocode.exe`, puerto 8765, arranca
+  con Windows (`HKCU\...\Run` → `--background`, con el usuario de siempre). En el Moto, la app instalada
+  apunta a `localhost:8765`. Para actualizarlo: recompilar, cerrar SpareScreen desde la bandeja y
+  copiar el `.exe` nuevo encima.
 - El `.exe` oficial viejo (respaldo) sigue en `Downloads\02_Instaladores_Software\sparescreen-windows-x64.exe`.
 
 ## Fase 10: el Moto sin "Sin conexión a Internet" y sin notch encima
