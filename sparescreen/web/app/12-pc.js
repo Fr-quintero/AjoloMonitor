@@ -24,6 +24,9 @@
 
     var fans = sys.fans || [];
     fanKeys = fans.map(function (f) { return f.name; });
+    // AJOLOCODE fork (9): the Fans card only when turned on in settings AND there are real fan
+    // sensors; otherwise Network and Disks take the whole width.
+    $("fan-list").parentNode.style.display = cfg.show_fans && fans.length ? "" : "none";
     fillList($("fan-list"), fans.map(function (f) {
       if (f.gpu) {
         var stopped = !f.percent && !f.rpm;

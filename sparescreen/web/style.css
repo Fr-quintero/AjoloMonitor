@@ -260,6 +260,11 @@ small { font-size: .5em; color: var(--muted); margin-left: 2px; }
 .now { flex: 1; display: flex; flex-direction: column; }
 .now-block { margin-bottom: 10px; min-height: 0; }
 .now-block.grow { flex: 1; overflow: hidden; margin-bottom: 0; }
+/* AJOLOCODE fork (7): the control buttons never shrink under the blocks below them; what
+   doesn't fit is the end of "In focus" / "Top apps", which get cut instead of overlapping. */
+.now { overflow: hidden; min-height: 0; }
+#control-block { flex-shrink: 0; }
+#focus-block { overflow: hidden; }
 .now-block h2 { margin-bottom: 4px; }
 .now-name { font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .now-name.small { font-size: 17px; }
@@ -288,6 +293,7 @@ html[data-theme="ajolocode"] .ctl { font-family: "JetBrains Mono", Consolas, mon
 .pc-side { flex: 1.15; display: flex; margin-top: 10px; min-height: 0; }
 .fans, .io { flex: 1; }
 .io { margin-left: 10px; }
+.fans[style*="none"] + .io { margin-left: 0; }  /* AJOLOCODE fork (9): Fans hidden */
 .net { display: flex; font-size: 14px; color: var(--muted); }
 .net span { flex: 1; white-space: nowrap; }
 .net b { color: var(--text); font-weight: 400; font-variant-numeric: tabular-nums; }

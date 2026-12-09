@@ -26,10 +26,17 @@
     fillChips("set-heat-alerts", [[true, "On"], [false, "Off"]].map(function (opt) {
       return chip(opt[1], cfg.heat_alerts === opt[0], function () { saveConfig({ heat_alerts: opt[0] }); });
     }));
+    // AJOLOCODE fork (9): GPU and Fans cards, off by default
+    fillChips("set-show-gpu", [[true, "On"], [false, "Off"]].map(function (opt) {
+      return chip(opt[1], cfg.show_gpu === opt[0], function () { saveConfig({ show_gpu: opt[0] }); });
+    }));
+    fillChips("set-show-fans", [[true, "On"], [false, "Off"]].map(function (opt) {
+      return chip(opt[1], cfg.show_fans === opt[0], function () { saveConfig({ show_fans: opt[0] }); });
+    }));
     fillChips("set-game-mode", [[true, "On"], [false, "Off"]].map(function (opt) {
       return chip(opt[1], cfg.game_mode === opt[0], function () { saveConfig({ game_mode: opt[0] }); });
     }));
-    fillChips("set-screens", ["hardware", "credits", "ai", "pc", "music", "photos"].map(function (name) {
+    fillChips("set-screens", ["hardware", "credits", "agenda", "pc", "ai", "music", "photos"].map(function (name) {
       var on = cfg.screens.indexOf(name) >= 0;
       return chip(SCREEN_NAMES[name], on, function () {
         var list = cfg.screens.filter(function (s) { return s !== name; });

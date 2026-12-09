@@ -50,6 +50,11 @@ DEFAULTS: Json = {
     "claude_limits": False,  # headless check of Claude Code limits (spends a tiny bit of quota)
     "burn_in": True,  # shift the content a few pixels every minute (protects OLED screens)
     "game_mode": False,  # AJOLOCODE fork (7): a work PC, no game screen (upstream: True)
+    # AJOLOCODE fork (9): a laptop without a dedicated GPU: Hardware shows only CPU and RAM.
+    # GPU and Fans cards are off until turned on in settings, and even then only show with real
+    # data (never empty, "--" or "no sensors").
+    "show_gpu": False,
+    "show_fans": False,
     "heat_alerts": True,  # alert when the CPU, GPU or a drive stays near its limit
     "usb_screen": "dim",  # AJOLOCODE fork (6.5): at night the USB phone's backlight drops to 30% (upstream: keep)
     "night_mode": "dim",  # AJOLOCODE fork (6.5): automatic dark night mode (upstream: off)
@@ -94,7 +99,7 @@ def clean(data: object) -> Json:
     if data.get("rotate") in ROTATE:
         out["rotate"] = data["rotate"]
     for key in ("notify", "sound", "claude_limits", "burn_in", "game_mode", "heat_alerts",
-                "update_check"):
+                "update_check", "show_gpu", "show_fans"):
         if isinstance(data.get(key), bool):
             out[key] = data[key]
     if data.get("night_mode") in NIGHT_MODES:

@@ -88,6 +88,11 @@ class ConfigTest(unittest.TestCase):
             store.update({"screens": ["hardware", "pc"]})
             self.assertEqual(ConfigStore(path).read()["screens"], ["hardware", "pc"])
 
+    def test_gpu_and_fans_cards_off_by_default(self):
+        self.assertFalse(DEFAULTS["show_gpu"])
+        self.assertFalse(DEFAULTS["show_fans"])
+        self.assertEqual(clean({"show_gpu": True, "show_fans": "yes"}), {"show_gpu": True})
+
     def test_fork_defaults_four_screens_no_game_mode(self):
         with tempfile.TemporaryDirectory() as tmp:
             fresh = ConfigStore(Path(tmp) / "config.json").read()

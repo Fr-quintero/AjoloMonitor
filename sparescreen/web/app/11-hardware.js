@@ -99,7 +99,10 @@
     setRing(cpu, sys.cpu.percent);
     var cpuLevels = tempLevels(sys.cpu.temp_limit, 75, 90);
     setTemp(cpu, sys.cpu.temp, cpuLevels[0], cpuLevels[1]);
-    setExtra(cpu, sys.cpu.power, sys.cpu.temp === null ? sys.sensors_hint || "no temperature sensor" : "");
+    // AJOLOCODE fork (9): no "open LibreHardwareMonitor" text on the card: without a sensor the
+    // temperature row just isn't there (the PC window's Status tab says how to get it).
+    setExtra(cpu, sys.cpu.power, "");
+    q(cpu, ".temp").style.display = sys.cpu.temp === null ? "none" : "";
     renderCores(q(cpu, ".cores"), sys.cpu.cores);
     setRows("cpu-rows", [
       // average clock / fastest core
@@ -109,6 +112,8 @@
 
     var gpu = $("gpu");
     var g = sys.gpu;
+    // AJOLOCODE fork (9): the GPU card only when turned on in settings AND a GPU was found
+    gpu.style.display = cfg.show_gpu && g ? "" : "none";
     setName(gpu, g && g.name);
     if (g) {
       setRing(gpu, g.percent);
