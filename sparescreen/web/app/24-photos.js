@@ -72,19 +72,5 @@
     if (Date.now() - photoShownAt >= (cfg.photo_seconds || 10) * 1000) nextPhoto();
   }, 1000);
 
-  // The message from the PC window. It moves at the same speed whatever its length.
-  var bannerShown = null;
-  var BANNER_SPEED = 70;  // px per second
-
-  function renderBanner(text) {
-    text = text || "";
-    if (text === bannerShown) return;
-    bannerShown = text;
-    var box = $("banner"), span = $("banner-text");
-    span.textContent = text;
-    box.className = "banner" + (text ? " on" : "");
-    if (!text) return;
-    var seconds = Math.max(6, span.offsetWidth / BANNER_SPEED);  // its width includes the box's (padding)
-    span.style.webkitAnimationDuration = seconds + "s";
-    span.style.animationDuration = seconds + "s";
-  }
+  // AJOLOCODE fork: the scrolling message (renderBanner) was removed; the fixed footer
+  // with the credits replaces it (renderFooter in 27-credits.js).

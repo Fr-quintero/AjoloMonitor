@@ -3,8 +3,8 @@
   // swipe right = previous one, in a loop. A swipe needs >= 50 px, mostly sideways and
   // fast enough, so a tap, a slow drag or a vertical move never changes the screen, and
   // one swipe is always one screen. A tap pins / unpins the screen (only matters when
-  // automatic rotation is turned on in the settings); a long press = next theme.
-  // (Upstream: tap = next screen.)
+  // automatic rotation is turned on in the settings). No long-press action: there's
+  // only one theme. (Upstream: tap = next screen, long press = next theme.)
 
   var SWIPE_MIN = 50;      // px sideways
   var SWIPE_RATIO = 1.5;   // sideways must be this much more than up/down
@@ -20,7 +20,7 @@
     if (settingsOpen || pairingOpen) return;
     longPressed = false;
     clearTimeout(pressTimer);
-    pressTimer = setTimeout(function () { longPressed = true; nextTheme(); }, 700);
+    pressTimer = null;  // AJOLOCODE fork: no long-press action (it used to switch the theme)
   }
 
   // The swipe fires as soon as the finger has gone far and fast enough, not at touchend:
@@ -100,6 +100,6 @@
     }
   });
 
-  applyTheme(params.get("theme") || cfg.theme);
+  applyTheme();
   show(0);
   startRotation();

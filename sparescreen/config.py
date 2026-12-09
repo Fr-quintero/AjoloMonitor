@@ -13,7 +13,7 @@ from pathlib import Path
 
 from .shapes import Json
 
-THEMES = ("ajolocode", "graphite", "oled", "terracotta", "neon", "terminal", "light")  # AJOLOCODE fork: its theme first
+THEMES = ("ajolocode",)  # AJOLOCODE fork: the only theme (upstream had graphite, oled, terracotta, neon, terminal, light)
 SCREENS = ("hardware", "credits", "ai", "pc", "music", "photos")  # the game screen only shows in game mode
 # AJOLOCODE fork: "credits" is the "Mis créditos" screen (Claude, Antigravity, DeepSeek).
 ROTATE = (0, 10, 20, 30, 60)  # seconds; 0 = does not switch by itself

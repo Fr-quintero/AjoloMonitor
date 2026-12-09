@@ -23,10 +23,6 @@
   }
 
   function renderSettings() {
-    fillChips("set-theme", THEMES.map(function (name) {
-      var info = THEME_INFO[name];
-      return chip(info[0], name === cfg.theme, function () { saveConfig({ theme: name }); }, [info[1], info[2]]);
-    }));
     fillChips("set-heat-alerts", [[true, "On"], [false, "Off"]].map(function (opt) {
       return chip(opt[1], cfg.heat_alerts === opt[0], function () { saveConfig({ heat_alerts: opt[0] }); });
     }));

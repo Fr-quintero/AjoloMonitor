@@ -53,8 +53,10 @@ class GameDetectionTest(unittest.TestCase):
 
 class ConfigTest(unittest.TestCase):
     def test_clean_keeps_only_valid_values(self):
-        self.assertEqual(clean({"theme": "neon", "rotate": 30, "sound": False}),
-                         {"theme": "neon", "rotate": 30, "sound": False})
+        self.assertEqual(clean({"theme": "ajolocode", "rotate": 30, "sound": False}),
+                         {"theme": "ajolocode", "rotate": 30, "sound": False})
+        # AJOLOCODE fork: the removed themes are no longer valid
+        self.assertEqual(clean({"theme": "neon"}), {})
         self.assertEqual(clean({"theme": "grafite", "rotate": 7, "sound": "yes", "other": 1}), {})
         self.assertEqual(clean("not a dict"), {})
 
@@ -90,10 +92,10 @@ class ConfigTest(unittest.TestCase):
             path = Path(tmp) / "sub" / "config.json"
             store = ConfigStore(path)
             self.assertEqual(store.read(), DEFAULTS)
-            store.update({"theme": "light", "rotate": 99})
-            self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["theme"], "light")
+            store.update({"sound": False, "rotate": 99})  # AJOLOCODE fork: one theme, so test another key
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["sound"], False)
             again = ConfigStore(path).read()
-            self.assertEqual(again["theme"], "light")
+            self.assertEqual(again["sound"], False)
             self.assertEqual(again["rotate"], DEFAULTS["rotate"])  # invalid value ignored
 
 

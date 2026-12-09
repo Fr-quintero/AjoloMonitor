@@ -42,7 +42,7 @@
       screensChanged();
     }
     watchPhotos(data.photos);
-    renderBanner(cfg.banner);
+    renderFooter(data);  // AJOLOCODE fork: fixed footer instead of the scrolling banner
     renderMusic(data.media);
     renderGame(data.system, data.activity, data.time);
     renderFps(data.fps);

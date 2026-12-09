@@ -9,16 +9,8 @@
 // Gestures: tap = next screen; long press = next theme.
 
   var RING_LENGTH = 2 * Math.PI * 52;
-  var THEMES = ["ajolocode", "graphite", "oled", "terracotta", "neon", "terminal", "light"];
-  var THEME_INFO = {  // name and colors of the sample dot (card background, accent)
-    ajolocode: ["AJOLOCODE", "#161616", "#f2f2f2"],  // AJOLOCODE fork: black and white, like ajolocode.com
-    graphite: ["Graphite", "#151a20", "#4fa3ff"],
-    oled: ["OLED", "#000000", "#4fa3ff"],
-    terracotta: ["Terracotta", "#27211b", "#d97757"],
-    neon: ["Neon", "#190a3a", "#00f5d4"],
-    terminal: ["Terminal", "#04110a", "#39ff7a"],
-    light: ["Light", "#ffffff", "#2f80ed"]
-  };
+  // AJOLOCODE fork: one theme only, always on (no selector, no long-press switch).
+  var THEMES = ["ajolocode"];
   var SCREEN_NAMES = { hardware: "Hardware", credits: "Mis cr\u00e9ditos", ai: "AI", pc: "PC", music: "Music", photos: "Photos" };
   var ROTATE_OPTIONS = [[0, "Off"], [10, "10 s"], [20, "20 s"], [30, "30 s"], [60, "1 min"]];
 

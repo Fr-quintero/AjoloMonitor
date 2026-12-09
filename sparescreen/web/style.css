@@ -363,14 +363,10 @@ small { font-size: .5em; color: var(--muted); margin-left: 2px; }
          opacity: 0; -webkit-transition: opacity 1s; transition: opacity 1s; }
 .photo.on { opacity: 1; }
 
-/* The message: a line along the bottom, moving right to left (speed set by 24-photos.js) */
-.banner { display: none; flex-shrink: 0; margin-top: 8px; overflow: hidden; white-space: nowrap;
-          font-size: 16px; color: var(--text); }
-.banner.on { display: block; }
-.banner span { display: inline-block; padding-left: 100%;
-               -webkit-animation: banner linear infinite; animation: banner linear infinite; }
-@-webkit-keyframes banner { from { -webkit-transform: translateX(0); } to { -webkit-transform: translateX(-100%); } }
-@keyframes banner { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+/* AJOLOCODE fork: the scrolling banner was removed; a fixed one-line footer replaces it */
+.footer { flex-shrink: 0; margin-top: 4px; padding: 0 4px; font-size: 13px; color: var(--muted); text-align: center;
+          white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+html[data-theme="ajolocode"] .footer { font-family: "JetBrains Mono", Consolas, monospace; }
 
 /* Previous, play/pause and next: big round targets for a finger */
 .music-controls { display: flex; align-items: center; justify-content: center; margin-top: 14px; }
@@ -597,33 +593,8 @@ small { font-size: .5em; color: var(--muted); margin-left: 2px; }
 .toast-title { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .toast-sub { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* Themes: picked in the settings screen, with a long press, or with ?theme=NAME in the URL.
-   Each theme only changes the colors; the layout stays the same. The default (graphite) is :root. */
-html[data-theme="oled"] {
-  --bg: #000; --card: #0b0b0b; --text: #f2f2f2; --muted: #808080; --track: #1c1c1c;
-  --ok: #3ddc97; --warn: #ffc857; --hot: #ff5d5d; --accent: #4fa3ff;
-}
-html[data-theme="terracotta"] {
-  --bg: #1c1814; --card: #27211b; --text: #f3ece2; --muted: #a59a8a; --track: #3a3128;
-  --ok: #8fbf7f; --warn: #e8b04b; --hot: #e05c4b; --accent: #d97757;
-}
-html[data-theme="neon"] {
-  --bg: #0d0221; --card: #190a3a; --text: #f5f3ff; --muted: #9d8ec7; --track: #2d1b5e;
-  --ok: #00f5d4; --warn: #fee440; --hot: #f15bb5; --accent: #9b5de5;
-}
-html[data-theme="neon"] .ring-label, html[data-theme="neon"] .temp, html[data-theme="neon"] .limit-pct,
-html[data-theme="neon"] .top .time { text-shadow: 0 0 12px rgba(155, 93, 229, .9); }
-html[data-theme="terminal"] {
-  --bg: #000; --card: #04110a; --text: #39ff7a; --muted: #1f9e4a; --track: #0d2b18;
-  --ok: #39ff7a; --warn: #ffd400; --hot: #ff3b3b; --accent: #39ff7a;
-}
-html[data-theme="terminal"] body { font-family: "Consolas", "Droid Sans Mono", "Courier New", monospace; }
-html[data-theme="terminal"] .card { border: 1px solid #0f3d21; border-radius: 4px; }
-html[data-theme="light"] {
-  --bg: #e9edf2; --card: #ffffff; --text: #18212b; --muted: #687482; --track: #dfe5ec;
-  --ok: #12a150; --warn: #d48c00; --hot: #e5484d; --accent: #2f80ed;
-}
-html[data-theme="light"] .toast { box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
+/* AJOLOCODE fork: the original themes (graphite, oled, terracotta, neon, terminal, light) were
+   removed; only the AJOLOCODE theme below is left, always on. */
 
 /* ---- AJOLOCODE fork: theme "AJOLOCODE", the look of ajolocode.com -----------------------
    Black and white only (#0b0b0b / #161616 / #f2f2f2, like the site's buttons), stepped pixel

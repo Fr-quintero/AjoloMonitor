@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0d10">
+  <meta name="theme-color" content="#0b0b0b">
   <meta name="mobile-web-app-capable" content="yes">
   <title>SpareScreen</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -260,8 +260,9 @@
   <!-- AJOLOCODE fork: which screen this is, as dots along the bottom (only an indicator) -->
   <div id="tabs" class="tabs"></div>
 
-  <!-- The message written in the PC window, scrolling along the bottom (hidden when empty) -->
-  <div id="banner" class="banner"><span id="banner-text"></span></div>
+  <!-- AJOLOCODE fork: fixed footer, one line, no movement (replaces the scrolling message):
+       last update and what's left of each credit, in the order Claude, Antigravity, DeepSeek -->
+  <div id="footer" class="footer">Sin datos</div>
 
   <!-- Night mode: dims everything, or shows only a clock that moves around (see settings).
        Placed before the toast so alerts still show on top at night. -->
@@ -305,7 +306,7 @@
     <div class="settings-panel">
       <h2><svg class="icon"><use xlink:href="#i-sliders"></use></svg>SETTINGS</h2>
       <div id="set-connect" class="set-connect"></div>
-      <div class="set-row"><span class="set-label">Theme</span><div id="set-theme" class="chips"></div></div>
+      <!-- AJOLOCODE fork: no theme row; AJOLOCODE is the only theme -->
       <div class="set-row"><span class="set-label">Screens</span><div id="set-screens" class="chips"></div></div>
       <div class="set-row"><span class="set-label">Switch screens</span><div id="set-rotate" class="chips"></div></div>
       <div class="set-row"><span class="set-label">Each photo</span><div id="set-photo-seconds" class="chips"></div></div>

@@ -201,14 +201,11 @@
     else if (!display.count) status = "No photos in this folder yet (JPG, PNG, WebP or GIF).";
     else status = display.count + " photos · new ones show up by themselves";
     $("photos-status").textContent = status;
-    setField("banner-text", display.banner);
   }
 
   $("photos-pick").addEventListener("click", function () { act("photos_pick"); });
   $("photos-save").addEventListener("click", function () { act("photos_set", { folder: $("photos-folder").value }); });
   $("photos-clear").addEventListener("click", function () { act("photos_clear"); });
-  $("banner-save").addEventListener("click", function () { act("banner_set", { text: $("banner-text").value }); });
-  $("banner-text").addEventListener("keydown", function (e) { if (e.keyCode === 13) $("banner-save").click(); });
   $("photos-folder").addEventListener("keydown", function (e) { if (e.keyCode === 13) $("photos-save").click(); });
 
   // ---- Update -----------------------------------------------------------------

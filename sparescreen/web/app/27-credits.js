@@ -92,6 +92,23 @@
     };
   }
 
+  var footerShown = null;
+
+  // "Última actualización HH:MM • Claude X% • Antigravity Y% • DeepSeek $Z": "--" for a
+  // value that isn't there; the time is the newest of the three readings.
+  function renderFooter(data) {
+    var c = claudeCredit(data.claude), ag = antigravityCredit(data.antigravity), ds = deepseekCredit(data.deepseek);
+    var newest = Math.max(c.updated || 0, ag.updated || 0, ds.updated || 0);
+    var text = !newest && c.na && ag.na && ds.na ? "Sin datos" :
+      "\u00daltima actualizaci\u00f3n " + (newest ? hourMinute(newest) : "--") +
+      " \u2022 Claude " + (c.na ? "--" : c.big) +
+      " \u2022 Antigravity " + (ag.na ? "--" : ag.big) +
+      " \u2022 DeepSeek " + (ds.na ? "--" : ds.big);
+    if (text === footerShown) return;
+    footerShown = text;
+    $("footer").textContent = text;
+  }
+
   var creditsShown = null;  // what's on screen now, so an unchanged second rebuilds nothing
 
   function renderCredits(data) {

@@ -82,11 +82,11 @@ class ServerTest(unittest.TestCase):
         self.assertIn("time", data)
 
     def test_post_config(self):
-        req = urllib.request.Request(self.base + "/config", data=json.dumps({"theme": "neon"}).encode(),
+        req = urllib.request.Request(self.base + "/config", data=json.dumps({"rotate": 30}).encode(),
                                      headers={"Content-Type": "application/json"}, method="POST")
         with urllib.request.urlopen(req, timeout=5) as resp:
-            self.assertEqual(json.loads(resp.read())["theme"], "neon")
-        self.assertEqual(self.config.read()["theme"], "neon")
+            self.assertEqual(json.loads(resp.read())["rotate"], 30)
+        self.assertEqual(self.config.read()["rotate"], 30)
 
     def test_post_rejects_bad_json(self):
         req = urllib.request.Request(self.base + "/config", data=b"{oops", method="POST")
