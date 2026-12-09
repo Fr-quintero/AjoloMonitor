@@ -61,6 +61,19 @@ class UpcomingTest(unittest.TestCase):
                    f"UID:c\nSUMMARY:Ya acabó\nDTSTART:{stamp(start)}\nRRULE:FREQ=DAILY;COUNT=3")
         self.assertEqual(self.titles(text), [("today", "Diaria"), ("tomorrow", "Diaria")])
 
+    def test_saturday_workshop(self):
+        sat = NOW
+        while sat.weekday() != 5:
+            sat += timedelta(days=1)
+        sat = sat.replace(hour=8)
+        text = ics(f"UID:t\nSUMMARY:Mantenimiento laptop Juan\nDTSTART:{stamp(sat + timedelta(hours=2))}",
+                   f"UID:o\nSUMMARY:Comida\nDTSTART:{stamp(sat + timedelta(hours=5))}")
+        got = {e["title"]: e["workshop"] for e in upcoming(parse_events(text), sat)}
+        self.assertEqual(got, {"Mantenimiento laptop Juan": True, "Comida": False})
+        weekday = sat - timedelta(days=2)  # a Thursday: the same title is just an event
+        text = ics(f"UID:t\nSUMMARY:Mantenimiento\nDTSTART:{stamp(weekday + timedelta(hours=2))}")
+        self.assertFalse(upcoming(parse_events(text), weekday)[0]["workshop"])
+
     def test_folded_lines_and_garbage(self):
         text = ics(f"UID:f\nSUMMARY:Una línea muy\n  larga\nDTSTART:{stamp(NOW + timedelta(hours=1))}",
                    "UID:g\nSUMMARY:Sin fecha", "UID:h\nSUMMARY:Fecha rota\nDTSTART:2026XX")

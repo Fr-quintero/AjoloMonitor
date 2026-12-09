@@ -111,10 +111,8 @@ def default_sources(config: Optional[ConfigStore] = None) -> list[Source]:
     from .claude import ClaudeSource
     from .claude_probe import LimitsProbe
     from .claude_usage import UsageReader
-    from .codex import CodexSource
     from .deepseek import DeepSeekSource
     from .fps import AutoDetect, FpsSource
-    from .gemini import GeminiSource
     from .media import MediaSource
     from .spending import Ledger
     from .agenda import AgendaSource
@@ -122,5 +120,6 @@ def default_sources(config: Optional[ConfigStore] = None) -> list[Source]:
     claude = ClaudeSource(probe=LimitsProbe(), probe_enabled=lambda: bool(config and config.read()["claude_limits"]),
                           usage=UsageReader())
     activity = ActivitySource(config=config, auto=AutoDetect() if sys.platform == "win32" else None)
-    return [SystemSource(), claude, CodexSource(), GeminiSource(), AntigravitySource(), DeepSeekSource(ledger=Ledger()), AgendaSource(),
+    # AJOLOCODE fork (7): no CodexSource / GeminiSource (not used; their modules stay).
+    return [SystemSource(), claude, AntigravitySource(), DeepSeekSource(ledger=Ledger()), AgendaSource(),
             activity, FpsSource(activity), MediaSource()]

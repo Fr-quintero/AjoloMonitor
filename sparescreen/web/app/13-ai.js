@@ -1,7 +1,9 @@
   // ---- AI tools (Claude Code, Codex, Gemini CLI) -----------------------------
   // Each tool's source sends the same shape; only the installed ones get a card.
 
-  var AI_TOOLS = ["claude", "codex", "gemini"];
+  // AJOLOCODE fork (7): only Claude. Codex and Gemini CLI aren't used here, so no empty cards
+  // (codex.py / gemini.py stay in the code; add them back here and in sources.py).
+  var AI_TOOLS = ["claude"];
 
   function limitBlock(win, now) {
     var box = el("div", "limit");

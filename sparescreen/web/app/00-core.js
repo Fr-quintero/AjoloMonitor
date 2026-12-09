@@ -11,7 +11,7 @@
   var RING_LENGTH = 2 * Math.PI * 52;
   // AJOLOCODE fork: one theme only, always on (no selector, no long-press switch).
   var THEMES = ["ajolocode"];
-  var SCREEN_NAMES = { hardware: "Hardware", credits: "Mis cr\u00e9ditos", agenda: "Agenda", ai: "AI", pc: "PC", control: "Control", music: "Music", photos: "Photos" };
+  var SCREEN_NAMES = { hardware: "Hardware", credits: "Mis cr\u00e9ditos", agenda: "Hoy", ai: "AI", pc: "PC", music: "Music", photos: "Photos" };
   var ROTATE_OPTIONS = [[0, "Off"], [10, "10 s"], [20, "20 s"], [30, "30 s"], [60, "1 min"]];
 
   function $(id) { return document.getElementById(id); }

@@ -5,7 +5,7 @@ in iCal format" (Settings > your calendar > Integrate calendar). That URL goes i
 GOOGLE_CALENDAR_ICS (several calendars: separate them with spaces). It can only READ, it
 never writes to the calendar, and it is never shown on the page or saved anywhere else.
 
-Refreshed every 5 minutes in its own thread; without internet the last good agenda stays,
+Refreshed every 15 minutes in its own thread; without internet the last good agenda stays,
 with its time. Recurring events (RRULE) are expanded for the common cases Google writes:
 DAILY / WEEKLY (BYDAY) / MONTHLY / YEARLY with INTERVAL, COUNT, UNTIL and EXDATE; moved or
 cancelled single occurrences (RECURRENCE-ID) are respected.
@@ -22,11 +22,12 @@ from datetime import date, datetime, timedelta, timezone, tzinfo
 from typing import Callable, Iterator, Optional
 
 from . import __version__, envfile
+from .config import WORKSHOP_WORDS
 from .shapes import Json
 from .update import ssl_context
 
 KEY_NAME = "GOOGLE_CALENDAR_ICS"
-REFRESH = 300  # seconds
+REFRESH = 900  # seconds: every 15 minutes, not on every refresh of the page
 MAX_EVENTS = 8
 MAX_OCCURRENCES = 2000  # safety net for a runaway rule
 _DAYS = {"MO": 0, "TU": 1, "WE": 2, "TH": 3, "FR": 4, "SA": 5, "SU": 6}
@@ -216,9 +217,12 @@ def upcoming(events: list[Json], now: Optional[datetime] = None, limit: int = MA
             day = local.date() if not ev.get("all_day") else at.date()
             if day > today + timedelta(days=1):
                 continue
-            out.append({"title": ev.get("title") or "(sin título)", "start": stamp,
+            title = ev.get("title") or "(sin título)"
+            out.append({"title": title, "start": stamp,
                         "end": finish.timestamp(), "all_day": bool(ev.get("all_day")),
-                        "day": "today" if day <= today else "tomorrow"})
+                        "day": "today" if day <= today else "tomorrow",
+                        # Saturdays: the workshop's maintenance jobs get their own group
+                        "workshop": day.weekday() == 5 and any(w in title.lower() for w in WORKSHOP_WORDS)})
     out.sort(key=lambda e: (e["day"] != "today", not e["all_day"], e["start"]))
     return out[:limit]
 

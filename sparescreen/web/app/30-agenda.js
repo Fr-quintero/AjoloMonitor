@@ -1,23 +1,60 @@
-  // ---- Agenda (AJOLOCODE fork, 6.3) ---------------------------------------------
-  // What's left of today and all of tomorrow from Google Calendar (agenda.py, read-only).
-  // All-day events first, then by time. Missing setup or network says so, never invents.
+  // ---- Hoy: today's agenda (AJOLOCODE fork, 6.3) ----------------------------------
+  // Today's events from Google Calendar (agenda.py, read-only): time, duration and title.
+  // All-day ones first. On Saturdays the workshop's maintenance jobs (Piedras Negras) get
+  // their own group. Missing setup or network says so, never invents.
 
   var AGENDA_STATE = { no_key: "Sin configurar", bad_key: "Direcci\u00f3n del calendario inv\u00e1lida",
                        offline: "Sin conexi\u00f3n", error: "Error al leer el calendario", loading: "Cargando\u2026" };
   var agendaShown = null;
 
+  function agendaLength(ev) {
+    if (ev.all_day) return "";
+    var min = Math.round((ev.end - ev.start) / 60);
+    if (min <= 0) return "";
+    var h = Math.floor(min / 60), m = min % 60;
+    return h ? h + " h" + (m ? " " + m : "") : m + " min";
+  }
+
   function agendaRow(ev) {
     var li = document.createElement("li");
-    li.className = "ag-row" + (!ev.all_day && ev.start * 1000 <= Date.now() ? " now" : "");
+    li.className = "cal-row" + (!ev.all_day && ev.start * 1000 <= Date.now() ? " now" : "");
     var when = document.createElement("span");
-    when.className = "ag-time";
-    when.textContent = ev.all_day ? "D\u00eda" : hourMinute(ev.start);
+    when.className = "cal-time";
+    when.textContent = ev.all_day ? "Todo el d\u00eda" : hourMinute(ev.start);
+    var length = document.createElement("span");
+    length.className = "cal-len";
+    length.textContent = agendaLength(ev);
     var what = document.createElement("span");
-    what.className = "ag-title";
+    what.className = "cal-title";
     what.textContent = ev.title;
     li.appendChild(when);
+    li.appendChild(length);
     li.appendChild(what);
     return li;
+  }
+
+  function agendaGroup(box, title, events) {
+    var head = document.createElement("h3");
+    head.className = "cal-day";
+    head.textContent = title;
+    box.appendChild(head);
+    var list = document.createElement("ul");
+    list.className = "rows cal-rows";
+    for (var i = 0; i < events.length; i++) list.appendChild(agendaRow(events[i]));
+    box.appendChild(list);
+  }
+
+  function agendaMessage(box, big, small) {
+    var msg = document.createElement("p");
+    msg.className = "cal-empty";
+    msg.textContent = big;
+    box.appendChild(msg);
+    if (small) {
+      var hint = document.createElement("p");
+      hint.className = "cal-hint";
+      hint.textContent = small;
+      box.appendChild(hint);
+    }
   }
 
   function renderAgenda(ag) {
@@ -27,40 +64,22 @@
     var box = $("agenda-list");
     box.innerHTML = "";
     var stamp = "";
-    if (!ag || ag.error || ag.state === "no_key" || (ag.state !== "ok" && !(ag.events || []).length)) {
-      var msg = document.createElement("p");
-      msg.className = "ag-empty";
-      msg.textContent = !ag || ag.error ? "Sin datos" : (AGENDA_STATE[ag.state] || "Sin datos");
-      box.appendChild(msg);
-      if (ag && ag.state === "no_key") {
-        var hint = document.createElement("p");
-        hint.className = "ag-hint";
-        hint.textContent = "Falta GOOGLE_CALENDAR_ICS en .env";
-        box.appendChild(hint);
-      }
+    if (!ag || ag.error) {
+      agendaMessage(box, "Sin datos");
+    } else if (ag.state === "no_key") {
+      agendaMessage(box, "Sin configurar", "Falta GOOGLE_CALENDAR_ICS en .env");
+    } else if (ag.state !== "ok" && !ag.updated_at) {
+      agendaMessage(box, AGENDA_STATE[ag.state] || "Sin datos");
     } else {
-      var groups = [["today", "HOY"], ["tomorrow", "MA\u00d1ANA"]];
-      for (var g = 0; g < groups.length; g++) {
-        var col = document.createElement("div");  // today | tomorrow, side by side
-        col.className = "ag-col";
-        var head = document.createElement("h3");
-        head.className = "ag-day";
-        head.textContent = groups[g][1];
-        col.appendChild(head);
-        var list = document.createElement("ul");
-        list.className = "rows ag-rows";
-        for (var i = 0; i < ag.events.length; i++) {
-          if (ag.events[i].day === groups[g][0]) list.appendChild(agendaRow(ag.events[i]));
-        }
-        if (!list.firstChild) {
-          var none = document.createElement("li");
-          none.className = "ag-row none";
-          none.textContent = "Sin eventos";
-          list.appendChild(none);
-        }
-        col.appendChild(list);
-        box.appendChild(col);
+      var shop = [], other = [];
+      for (var i = 0; i < ag.events.length; i++) {
+        var ev = ag.events[i];
+        if (ev.day !== "today") continue;
+        (ev.workshop ? shop : other).push(ev);
       }
+      if (!shop.length && !other.length) agendaMessage(box, "Sin citas hoy");
+      if (shop.length) agendaGroup(box, "TALLER \u00b7 PIEDRAS NEGRAS", shop);
+      if (other.length) agendaGroup(box, shop.length ? "OTRAS CITAS" : "CITAS Y PENDIENTES", other);
       if (ag.state !== "ok") stamp = (AGENDA_STATE[ag.state] || ag.state) + " \u00b7 ";
     }
     if (ag && ag.updated_at) stamp += "act. " + hourMinute(ag.updated_at);

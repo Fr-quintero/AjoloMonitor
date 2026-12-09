@@ -63,7 +63,8 @@ class ConfigTest(unittest.TestCase):
     def test_screens_keep_order_and_need_at_least_one(self):
         self.assertEqual(clean({"screens": ["pc", "hardware", "nope"]})["screens"], ["hardware", "pc"])
         self.assertNotIn("screens", clean({"screens": []}))
-        self.assertEqual(clean({"screens": ["claude", "pc"]})["screens"], ["ai", "pc"])  # old name
+        # old name; AJOLOCODE fork: "pc" comes before "ai" now (AI is off by default)
+        self.assertEqual(clean({"screens": ["claude", "pc"]})["screens"], ["pc", "ai"])
         # The game screen is not a choice: it only shows in game mode.
         self.assertEqual(clean({"screens": ["music", "game"]})["screens"], ["music"])
 
@@ -82,10 +83,16 @@ class ConfigTest(unittest.TestCase):
             path = Path(tmp) / "config.json"
             path.write_text(json.dumps({"screens": ["hardware", "pc"]}), encoding="utf-8")  # an old file
             store = ConfigStore(path)
-            # AJOLOCODE fork: "credits", "agenda" and "control" are new too, so they start on as well.
-            self.assertEqual(store.read()["screens"], ["hardware", "credits", "agenda", "pc", "control", "music", "photos"])
+            # AJOLOCODE fork (7): the new default screens join; Music and Photos stay off.
+            self.assertEqual(store.read()["screens"], ["hardware", "credits", "agenda", "pc"])
             store.update({"screens": ["hardware", "pc"]})
             self.assertEqual(ConfigStore(path).read()["screens"], ["hardware", "pc"])
+
+    def test_fork_defaults_four_screens_no_game_mode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fresh = ConfigStore(Path(tmp) / "config.json").read()
+        self.assertEqual(fresh["screens"], ["hardware", "credits", "agenda", "pc"])
+        self.assertFalse(fresh["game_mode"])
 
     def test_store_persists_changes(self):
         with tempfile.TemporaryDirectory() as tmp:

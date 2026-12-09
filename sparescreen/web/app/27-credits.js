@@ -22,6 +22,7 @@
     card.appendChild(big);
     if (info.sub) card.appendChild(el("div", "cr-sub", info.sub));
     for (var i = 0; info.lines && i < info.lines.length; i++) card.appendChild(el("div", "detail cr-line", info.lines[i]));
+    if (info.spend) card.appendChild(el("div", "detail cr-line cr-spend", info.spend));  // 6.2, one line
     if (info.note) card.appendChild(el("div", "cr-note", info.note));
     return card;
   }
@@ -50,7 +51,7 @@
     return {
       big: mainLeft + "%", unit: "quedan",
       sub: (main.weekly ? "semana" : "5 horas") + (main.renewed ? " \u00b7 renovado" : " \u00b7 reinicia " + resetText(main.resets_at, main.weekly)),
-      lines: lines.concat([SUBSCRIPTION]), updated: c.limits_updated, low: low,
+      lines: lines, spend: subscriptionLine(), updated: c.limits_updated, low: low,
       note: low ? "CUOTA BAJA" : ""
     };
   }
@@ -75,7 +76,7 @@
     return {
       big: Math.round(tight.remaining) + "%", unit: "quedan",
       sub: tightGroup.name + " \u00b7 " + (tight.weekly ? "semana" : "5 horas"),
-      lines: lines.concat([SUBSCRIPTION]), updated: ag.updated_at, low: !!ag.low,
+      lines: lines, spend: subscriptionLine(), updated: ag.updated_at, low: !!ag.low,
       note: stale || (ag.low ? "CUOTA BAJA" : "")
     };
   }
@@ -90,7 +91,7 @@
     return {
       big: (CURRENCY_SIGN[b.currency] || "") + money(b.total), unit: b.currency,
       sub: "saldo total",
-      lines: ["Otorgado " + money(b.granted) + " \u00b7 Recargado " + money(b.topped_up), spendLine(ds.spending)],
+      lines: ["Otorgado " + money(b.granted) + " \u00b7 Recargado " + money(b.topped_up)], spend: spendLine(ds.spending),
       updated: ds.updated_at, low: !!ds.low,
       note: stale || (ds.low ? (ds.available === false ? "SIN SALDO DISPONIBLE" : "SALDO BAJO") : "")
     };
@@ -98,13 +99,33 @@
 
   // AJOLOCODE fork (6.2): spending in pesos. DeepSeek: what the balance went down (spending.py).
   // Claude and Antigravity are subscriptions: nothing extra per use, so $0.
-  var SUBSCRIPTION = "Suscripci\u00f3n \u00b7 gasto extra $0 MXN";
+  // No data for a day is $0, never a made-up amount. The cut date is the Monday the week starts.
+  function pesos(v) { return !v ? "$0" : "$" + money(v); }
 
-  function pesos(v) { return v === null || v === undefined ? "--" : "$" + money(v); }
+  function cutDate(iso) {  // "2026-12-07" -> "07/12"
+    var p = (iso || "").split("-");
+    return p.length === 3 ? p[2] + "/" + p[1] : "--";
+  }
+
+  function two(n) { return (n < 10 ? "0" : "") + n; }
+
+  function mondayIso() {
+    var d = new Date();
+    d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
+  }
+
+  function spendText(today, week, start) {
+    // One short line so it fits a third of the screen: "Hoy $0 / Semana $0 MXN · corte 07/12"
+    return "Hoy " + pesos(today) + " / Semana " + pesos(week) + " MXN \u00b7 corte " + cutDate(start);
+  }
 
   function spendLine(s) {
-    if (!s) return "Gasto: sin datos";
-    return "Gasto hoy " + pesos(s.today) + " \u00b7 semana " + pesos(s.week) + " MXN";
+    return s ? spendText(s.today, s.week, s.week_start) : spendText(0, 0, mondayIso());
+  }
+
+  function subscriptionLine() {  // Claude and Antigravity: a subscription, no extra spending
+    return spendText(0, 0, mondayIso());
   }
 
   var footerShown = null;

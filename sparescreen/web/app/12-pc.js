@@ -4,7 +4,8 @@
     if (act && !act.error) {
       var game = act.game;
       // With game mode on the game has its own screen, so the block would only repeat it.
-      $("game-block").style.display = cfg.game_mode ? "none" : "";
+      // AJOLOCODE fork (7): and with no game running it's just noise on a work PC.
+      $("game-block").style.display = cfg.game_mode || !game ? "none" : "";
       $("game-name").textContent = game ? game.name : "No game running";
       $("game-name").className = "now-name" + (game ? "" : " none");
       $("game-meta").textContent = game

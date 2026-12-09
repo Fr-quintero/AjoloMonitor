@@ -266,26 +266,23 @@ small { font-size: .5em; color: var(--muted); margin-left: 2px; }
 .now-name.none { color: var(--muted); font-size: 16px; }
 /* AJOLOCODE fork (6.3): Agenda screen, today then tomorrow, one event per row */
 .agenda-card { height: 100%; overflow: hidden; }
-.ag-day { margin: 6px 0 2px; font-size: 13px; font-weight: 600; letter-spacing: .12em; color: var(--muted); }
-.agenda-list { font-size: 0; }
-.ag-col { display: inline-block; vertical-align: top; width: 50%; padding-right: 12px; font-size: 16px; }
-.ag-rows { margin: 0; }
-.ag-rows .ag-row { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 0; }
-.ag-rows .ag-row.none { color: var(--muted); font-size: 16px; }
-.ag-row.now .ag-time { color: var(--text); font-weight: 700; }
-.ag-time { display: inline-block; min-width: 72px; margin-right: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.ag-empty { margin: 16px 0 4px; font-size: 26px; }
-.ag-hint { margin: 0; color: var(--muted); font-size: 15px; }
-html[data-theme="ajolocode"] .ag-time, html[data-theme="ajolocode"] .ag-day { font-family: "JetBrains Mono", Consolas, monospace; }
-html[data-theme="ajolocode"] .ag-empty { font-family: "Pixelify Sans", monospace; }
+.cal-day { margin: 6px 0 2px; font-size: 13px; font-weight: 600; letter-spacing: .12em; color: var(--muted); }
+.cal-rows { margin: 0; }
+.cal-rows .cal-row { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 0; }
+.cal-row.now .cal-time { color: var(--text); font-weight: 700; }
+.cal-time { display: inline-block; min-width: 64px; margin-right: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cal-len { display: inline-block; min-width: 72px; margin-right: 8px; color: var(--muted); font-size: 14px; }
+.cal-empty { margin: 16px 0 4px; font-size: 26px; }
+.cal-hint { margin: 0; color: var(--muted); font-size: 15px; }
+html[data-theme="ajolocode"] .cal-time, html[data-theme="ajolocode"] .cal-day, html[data-theme="ajolocode"] .cal-len { font-family: "JetBrains Mono", Consolas, monospace; }
+html[data-theme="ajolocode"] .cal-empty { font-family: "Pixelify Sans", monospace; }
 
-/* AJOLOCODE fork (6.4): the Control screen, six big buttons (3 x 2), easy for a finger */
-.ctl-card { height: 100%; display: flex; flex-direction: column; }
-.ctl-grid { flex: 1; margin: 0 -4px; font-size: 0; }
-.ctl { display: inline-block; vertical-align: top; width: calc(33.333% - 8px); height: calc(50% - 8px); margin: 4px; padding: 4px;
-       font-family: inherit; font-size: 20px; font-weight: 600; line-height: 1.2; color: var(--text); background: var(--track); border: 2px solid var(--track);
-       border-radius: 0; cursor: pointer; -webkit-appearance: none; }
-.ctl-hint { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+/* AJOLOCODE fork (6.4): PC control on the PC screen, six small buttons (3 x 2) */
+.ctl-grid { margin: 0 -3px; font-size: 0; }
+.ctl { display: inline-block; vertical-align: top; width: calc(33.333% - 6px); height: 34px; margin: 3px; padding: 0 2px;
+       font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1; color: var(--text); background: var(--track);
+       border: 2px solid var(--track); border-radius: 0; cursor: pointer; -webkit-appearance: none; white-space: nowrap; overflow: hidden; }
+.ctl .icon { width: 16px; height: 16px; vertical-align: middle; }
 .ctl.armed { background: var(--hot); border-color: var(--hot); color: #0b0b0b; }
 html[data-theme="ajolocode"] .ctl { font-family: "JetBrains Mono", Consolas, monospace; }
 .pc-side { flex: 1.15; display: flex; margin-top: 10px; min-height: 0; }
@@ -555,6 +552,7 @@ html[data-theme="ajolocode"] .footer { font-family: "JetBrains Mono", Consolas, 
   .cr-big.na { font-size: 7vh; }
   .cr-sub { font-size: 4.5vh; }
   .cr-line { font-size: 3.8vh; white-space: normal; }
+  .cr-spend { font-size: 3.1vh; white-space: nowrap; }  /* AJOLOCODE fork (6.2): always one line */
   .cr-note { font-size: 4.5vh; }
 
   .music { flex-direction: row; }

@@ -14,8 +14,11 @@ from pathlib import Path
 from .shapes import Json
 
 THEMES = ("ajolocode",)  # AJOLOCODE fork: the only theme (upstream had graphite, oled, terracotta, neon, terminal, light)
-SCREENS = ("hardware", "credits", "agenda", "ai", "pc", "control", "music", "photos")  # the game screen only shows in game mode
-# AJOLOCODE fork: "credits" is the "Mis créditos" screen (Claude, Antigravity, DeepSeek).
+SCREENS = ("hardware", "credits", "agenda", "pc", "ai", "music", "photos")  # the game screen only shows in game mode
+# AJOLOCODE fork: "credits" is the "Mis créditos" screen (Claude, Antigravity, DeepSeek) and
+# "agenda" the "Hoy" screen. Phase 7: only these four rotate by default; AI, Music and Photos
+# stay in the code and can be turned back on in settings.
+DEFAULT_SCREENS = ("hardware", "credits", "agenda", "pc")
 ROTATE = (0, 10, 20, 30, 60)  # seconds; 0 = does not switch by itself
 NIGHT_MODES = ("off", "dim", "clock")  # what the screen shows during night hours
 NIGHT_HOURS = ("22-7", "23-7", "0-8")  # "start-end", in the phone's local time
@@ -30,12 +33,15 @@ ALERT_DISK_FREE = 10     # % free on the system disk
 ALERT_DEEPSEEK_USD = 5.0  # DeepSeek balance, in USD (or its equivalent)
 ALERT_CREDIT_PCT = 15    # % left of a Claude / Antigravity window
 CNY_PER_USD = 7.2        # fixed rate, only to compare a yuan balance with ALERT_DEEPSEEK_USD
+# AJOLOCODE fork (6.3): on Saturdays, events with any of these words in the title are the
+# workshop's maintenance jobs (Piedras Negras, Veracruz) and get their own group on "Hoy".
+WORKSHOP_WORDS = ("taller", "mantenimiento")
 ALERT_LIMITS: Json = {"temp": ALERT_TEMP, "disk_free": ALERT_DISK_FREE,
                       "deepseek_usd": ALERT_DEEPSEEK_USD, "credit_pct": ALERT_CREDIT_PCT}
 
 DEFAULTS: Json = {
     "theme": "ajolocode",  # AJOLOCODE fork (upstream: "graphite")
-    "screens": list(SCREENS),
+    "screens": list(DEFAULT_SCREENS),
     "rotate": 0,  # AJOLOCODE fork: screens change only by swiping (upstream: 20 s)
     "notify": True,
     "sound": True,
@@ -43,7 +49,7 @@ DEFAULTS: Json = {
     "cpu_fan": None,  # which fan shows on the CPU card (user's choice; none by default)
     "claude_limits": False,  # headless check of Claude Code limits (spends a tiny bit of quota)
     "burn_in": True,  # shift the content a few pixels every minute (protects OLED screens)
-    "game_mode": True,  # while a game runs, show only the game screen
+    "game_mode": False,  # AJOLOCODE fork (7): a work PC, no game screen (upstream: True)
     "heat_alerts": True,  # alert when the CPU, GPU or a drive stays near its limit
     "usb_screen": "dim",  # AJOLOCODE fork (6.5): at night the USB phone's backlight drops to 30% (upstream: keep)
     "night_mode": "dim",  # AJOLOCODE fork (6.5): automatic dark night mode (upstream: off)
@@ -136,8 +142,13 @@ class ConfigStore:
         # seen joins the list (files from before this existed knew the first three).
         known = saved.get("screens_known") if isinstance(saved, dict) else None
         if not isinstance(known, list):
-            known = ["hardware", "ai", "claude", "pc"]
-        self._config["screens"] = [s for s in SCREENS if s in self._config["screens"] or s not in known]
+            # AJOLOCODE fork: a fresh install (no file) already got DEFAULT_SCREENS, so nothing
+            # is "new" to it; only old files from before screens_known existed get the extras.
+            known = list(SCREENS) if not saved else ["hardware", "ai", "claude", "pc"]
+        # AJOLOCODE fork (7): only the four default screens join that way; AI, Music and Photos
+        # stay off until turned on in settings.
+        self._config["screens"] = [s for s in SCREENS if s in self._config["screens"]
+                                   or (s not in known and s in DEFAULT_SCREENS)]
 
     def read(self) -> Json:
         with self._lock:
