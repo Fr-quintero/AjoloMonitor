@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to SpareScreen are listed here.
+All notable changes to AjoloMonitor are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and versions 
 
 ### Added
 
-- A QR code in the SpareScreen window's Phone tab: scan it with the phone's camera and the
+- A QR code in the AjoloMonitor window's Phone tab: scan it with the phone's camera and the
   dashboard opens and pairs by itself, without typing the code (still there as a fallback).
   It only shows with Wi-Fi on. Thanks to @BlueScuriattolo.
 
@@ -36,18 +36,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and versions 
   rebinding): requests from this PC were trusted without checking the name they were sent
   to. This PC is now trusted only when it asks for itself as `localhost` (the PC's own
   browser and phones on USB still need no code).
-- The SpareScreen window needs a key that only SpareScreen's own launcher knows (tray icon,
+- The AjoloMonitor window needs a key that only AjoloMonitor's own launcher knows (tray icon,
   or the address printed in the terminal). A phone on USB reaches the PC as `localhost`
   too, so any app on it could otherwise press the window's buttons (for example point the
   photo folder at Documents and download the pictures).
 - The pairing code changes after each pairing and after each lockout, and lockouts grow
   (1, 2, 4... minutes, up to an hour): guessing it over the network stays out of reach.
-  The dashboard's settings on the PC no longer show the code (the SpareScreen window does).
-- SpareScreen's pages can no longer be shown inside another website's frame
+  The dashboard's settings on the PC no longer show the code (the AjoloMonitor window does).
+- AjoloMonitor's pages can no longer be shown inside another website's frame
   (clickjacking), and replies no longer name the Python version.
 - A malformed request could make the agent read without end before any pairing; stalled
   connections are now dropped after a minute.
-- Other websites can no longer read `/whoami`, which let them notice SpareScreen.
+- Other websites can no longer read `/whoami`, which let them notice AjoloMonitor.
 
 ## [0.16.1] - 2026-10-28
 
@@ -64,7 +64,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and versions 
 
 ### Fixed
 
-- After an update (or any restart of SpareScreen) the page on the phone reloads itself, so
+- After an update (or any restart of AjoloMonitor) the page on the phone reloads itself, so
   new screens and buttons show up without a manual refresh. A page that was opened before
   0.12 still needs one reload by hand (or one more restart).
 
@@ -72,7 +72,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and versions 
 
 ### Added
 
-- A Photos screen: the photos in a folder you pick in the SpareScreen window (new
+- A Photos screen: the photos in a folder you pick in the AjoloMonitor window (new
   **Display** tab), subfolders included, one at a time in random order with a fade. New
   photos show up by themselves; each stays 5 s to 1 min (phone settings). Only paired
   devices get them, by id, and big photos are made screen-sized and turned upright on the
@@ -115,10 +115,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and versions 
 
 ### Added
 
-- Updates from the SpareScreen window: it checks GitHub for a new release (a minute after
+- Updates from the AjoloMonitor window: it checks GitHub for a new release (a minute after
   starting, then every 6 hours; "Check for updates" turns it off) and shows it at the top.
   The downloaded executable updates itself with one click: the new file is checked against
-  the release's checksums and test-run before it replaces the old one, then SpareScreen
+  the release's checksums and test-run before it replaces the old one, then AjoloMonitor
   restarts and the window and the phone's page reload by themselves. From source it says
   to `git pull`.
 - Every release now carries a `SHA256SUMS` file for its executables.
@@ -138,37 +138,37 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and versions 
 - Under the hood: the dashboard script is split into one file per part (`web/app/`), and
   game detection moved into its own module (`games.py`).
 - The Python code is fully typed and checked with mypy in CI (Windows, Linux and macOS
-  code paths); shared data shapes in `sparescreen/shapes.py`.
+  code paths); shared data shapes in `ajolomonitor/shapes.py`.
 
 ### Fixed
 
-- The SpareScreen window failed in `--demo` mode (its Games tab needed things the demo
+- The AjoloMonitor window failed in `--demo` mode (its Games tab needed things the demo
   didn't have).
 
 ## [0.10.0] - 2026-10-25
 
 ### Added
 
-- Credits in the README: every project SpareScreen uses or talks to, with links and licenses.
+- Credits in the README: every project AjoloMonitor uses or talks to, with links and licenses.
 - Heat alerts: temperatures turn yellow and red relative to each part's own limit (NVIDIA
   through `nvidia-smi`, Intel's TjMax, NVMe warning temperature, Linux hwmon "high", a
   table by family for AMD CPUs), and a part that stays in the red for 30 s raises an alert
   with a chime (setting: Heat alerts).
 - Phone screen over USB (setting, off by default): while the PC is locked, or at night
   with night mode on, dim the phone's real brightness or turn its screen off, and put it
-  back afterwards (also when SpareScreen closes).
+  back afterwards (also when AjoloMonitor closes).
 
 ### Changed
 
-- `--demo` keeps its own settings and paired devices (`~/.sparescreen/demo`) instead of
+- `--demo` keeps its own settings and paired devices (`~/.ajolomonitor/demo`) instead of
   changing yours.
-- The version lives only in `sparescreen/__init__.py`; `packaging/bump.py` starts a release.
+- The version lives only in `ajolomonitor/__init__.py`; `packaging/bump.py` starts a release.
 
 ## [0.9.0] - 2026-10-25
 
 ### Added
 
-- Your games: mark any running program as a game in the SpareScreen window ("It's a
+- Your games: mark any running program as a game in the AjoloMonitor window ("It's a
   game"), for games installed outside the store folders, emulators, Minecraft Java...
   And "Not a game" for anything taken for a game by mistake.
 - Automatic game detection where FPS is set up (Windows): the full-screen app in front
@@ -178,7 +178,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and versions 
 
 ### Changed
 
-- The SpareScreen window has tabs (Phone, Games, Status) instead of one long page, with a
+- The AjoloMonitor window has tabs (Phone, Games, Status) instead of one long page, with a
   dot on a tab that needs attention; it jumps to Phone when a device asks to pair.
 
 ### Fixed
@@ -194,9 +194,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and versions 
 ### Added
 
 - Game FPS on Windows: current FPS, 1% low and frame time over the game art. Turned on
-  from the SpareScreen window, which downloads Intel's PresentMon (pinned version,
+  from the AjoloMonitor window, which downloads Intel's PresentMon (pinned version,
   checksum verified) and asks Windows once to add the user to "Performance Log Users";
-  SpareScreen then runs PresentMon only while a game is open.
+  AjoloMonitor then runs PresentMon only while a game is open.
 
 ## [0.7.0] - 2026-10-25
 
@@ -207,11 +207,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and versions 
 - The PC's name instead of its IP: opened by IP, the page tests the PC's names from the
   phone (`name.local` over mDNS, `name` through the router) and moves to the first that
   works, keeping the pairing, so it survives the router changing the PC's IP. The
-  SpareScreen window shows the address that worked.
+  AjoloMonitor window shows the address that worked.
 
 ### Fixed
 
-- Quitting SpareScreen from the tray also closes the SpareScreen window.
+- Quitting AjoloMonitor from the tray also closes the AjoloMonitor window.
 - The app icon (the .exe, the tray and the iPhone home screen) was drawn wrong: the dark
   tile showed up small in a corner. Icons are now rendered from the logo by
   `packaging/make_icons.py`, with a multi-size .ico for Windows.
@@ -220,11 +220,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and versions 
 
 ### Added
 
-- The SpareScreen window on the PC: phone address and pairing code (big, when a new
+- The AjoloMonitor window on the PC: phone address and pairing code (big, when a new
   device asks to pair), connected devices (USB phones with battery, the paired Wi-Fi
   device, open dashboards) and checks with fixes: install or open LibreHardwareMonitor
   (turning on its web server), install adb, GPU, Wi-Fi, AI tools, now playing. Opens as an
-  app window (Edge/Chrome) when SpareScreen starts and from the tray icon.
+  app window (Edge/Chrome) when AjoloMonitor starts and from the tray icon.
 
 ### Changed
 
@@ -253,7 +253,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and versions 
 
 ### Added
 
-- Tray icon: double-clicking the Windows executable runs SpareScreen in the background
+- Tray icon: double-clicking the Windows executable runs AjoloMonitor in the background
   with an icon next to the clock (open the dashboard, phone address and pairing code,
   Start with Windows, Quit) instead of a console window that had to stay open. Also in
   `--background` mode (autostart); on Linux/macOS when `pystray` is installed.
@@ -293,23 +293,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and versions 
   PyInstaller and attached to every release. No Python needed.
 - Start with the PC: `--autostart on|off|status` (Windows Run entry, Linux XDG autostart,
   macOS LaunchAgent; no admin rights) and `--background` (no window, output to
-  `~/.sparescreen/sparescreen.log`).
+  `~/.ajolomonitor/ajolomonitor.log`).
 - Settings opened on the PC show the phone address, the pairing code and the version.
 - Now playing on the PC screen: title, artist, player and progress from the system's media
   session (Windows media controls, MPRIS on Linux, `media-control`/`nowplaying-cli` on macOS).
 - Burn-in protection (the page shifts a few pixels every minute, on by default) and night
   mode (dim, or a wandering clock only, during chosen hours; a tap wakes the dashboard).
-- The status line can wrap an existing one: `sparescreen-statusline -- your command`
-  (or `SPARESCREEN_STATUSLINE_CMD`), keeping its output while still capturing the limits.
+- The status line can wrap an existing one: `ajolomonitor-statusline -- your command`
+  (or `AJOLOMONITOR_STATUSLINE_CMD`), keeping its output while still capturing the limits.
 - "In focus" on Linux (X11 via xdotool/xprop, Sway, Hyprland) and macOS (`lsappinfo`).
 - CPU temperature on macOS when `smctemp`, `macmon` or `osx-cpu-temp` is installed.
-- `--version`, and `sparescreen statusline` as a subcommand (used by the executables).
+- `--version`, and `ajolomonitor statusline` as a subcommand (used by the executables).
 
 ### Changed
 
-- The command line moved to `sparescreen/cli.py` so it can be bundled; `python -m sparescreen`
-  and the `sparescreen` command work as before.
-- A busy port now gives a clear message (SpareScreen may already be running).
+- The command line moved to `ajolomonitor/cli.py` so it can be bundled; `python -m ajolomonitor`
+  and the `ajolomonitor` command work as before.
+- A busy port now gives a clear message (AjoloMonitor may already be running).
 - Desktops without a battery no longer show a "100%" phone battery.
 
 ## [0.2.0] - 2026-10-24
@@ -352,7 +352,7 @@ First public version.
 - GPUs: NVIDIA via `nvidia-smi`; NVIDIA, AMD and Intel via LibreHardwareMonitor on
   Windows; AMD via `amdgpu` on Linux.
 - Settings screen on the phone (theme, screens, rotation, alerts, sound, fan names,
-  fan on the CPU card), saved on the PC in `~/.sparescreen/config.json`.
+  fan on the CPU card), saved on the PC in `~/.ajolomonitor/config.json`.
 - Six themes: Graphite, OLED, Terracotta, Neon, Terminal and Light.
 - Works on old browsers (Chrome 49 / iOS 10 and newer).
 - `--demo` mode with made-up data, and `--dev` mode that restarts the agent and reloads

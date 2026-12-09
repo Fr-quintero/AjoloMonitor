@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from sparescreen import autostart
-from sparescreen.cli import without
+from ajolomonitor import autostart
+from ajolomonitor.cli import without
 
 
 class WithoutTest(unittest.TestCase):
@@ -21,13 +21,13 @@ class LaunchCommandTest(unittest.TestCase):
     def test_source_install_runs_the_module_in_background(self):
         with mock.patch.object(sys, "frozen", False, create=True):
             command = autostart.launch_command(["--port", "9000"])
-        self.assertEqual(command[-4:], ["sparescreen", "--port", "9000", "--background"])
+        self.assertEqual(command[-4:], ["ajolomonitor", "--port", "9000", "--background"])
         self.assertEqual(command[-5], "-m")
 
     def test_packaged_executable_runs_itself(self):
         with mock.patch.object(sys, "frozen", True, create=True), \
-                mock.patch.object(sys, "executable", "/apps/sparescreen"):
-            self.assertEqual(autostart.launch_command([]), ["/apps/sparescreen", "--background"])
+                mock.patch.object(sys, "executable", "/apps/ajolomonitor"):
+            self.assertEqual(autostart.launch_command([]), ["/apps/ajolomonitor", "--background"])
 
 
 class PerOsTest(unittest.TestCase):
@@ -39,7 +39,7 @@ class PerOsTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_linux_desktop_entry(self):
-        desktop = self.dir / "autostart" / "sparescreen.desktop"
+        desktop = self.dir / "autostart" / "ajolomonitor.desktop"
         with mock.patch.object(autostart.sys, "platform", "linux"), \
                 mock.patch.object(autostart, "DESKTOP_FILE", desktop):
             self.assertIsNone(autostart.status())
@@ -52,7 +52,7 @@ class PerOsTest(unittest.TestCase):
             autostart.disable()  # already off: no error
 
     def test_macos_launch_agent(self):
-        agent = self.dir / "LaunchAgents" / "io.github.gustacassel.sparescreen.plist"
+        agent = self.dir / "LaunchAgents" / "io.github.ajolocode.ajolomonitor.plist"
         with mock.patch.object(autostart.sys, "platform", "darwin"), \
                 mock.patch.object(autostart, "LAUNCH_AGENT", agent):
             autostart.enable([])
@@ -94,7 +94,7 @@ class PerOsTest(unittest.TestCase):
                 mock.patch.dict(sys.modules, {"winreg": fake}):
             self.assertIsNone(autostart.status())
             autostart.enable(["--no-usb"])
-            self.assertIn("--no-usb", store["SpareScreen"])
+            self.assertIn("--no-usb", store["AjoloMonitor"])
             self.assertIn("--background", autostart.status())
             autostart.disable()
             self.assertIsNone(autostart.status())

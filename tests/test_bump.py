@@ -15,13 +15,13 @@ class BumpTest(unittest.TestCase):
     def test_sets_version_and_dates_the_entry(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "sparescreen").mkdir()
-            (root / "sparescreen" / "__init__.py").write_text('__version__ = "0.9.0"\n', encoding="utf-8")
+            (root / "ajolomonitor").mkdir()
+            (root / "ajolomonitor" / "__init__.py").write_text('__version__ = "0.9.0"\n', encoding="utf-8")
             (root / "CHANGELOG.md").write_text(
                 "## [Unreleased]\n\n- New thing.\n\n## [0.9.0] - 2026-10-25\n\n"
                 "[0.9.0]: https://example/v0.9.0\n", encoding="utf-8")
             bump.bump("0.10.0", today="2026-11-01", root=root)
-            init = (root / "sparescreen" / "__init__.py").read_text(encoding="utf-8")
+            init = (root / "ajolomonitor" / "__init__.py").read_text(encoding="utf-8")
             changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertEqual(init, '__version__ = "0.10.0"\n')
         self.assertIn("## [0.10.0] - 2026-11-01\n\n- New thing.", changelog)
@@ -35,7 +35,7 @@ class BumpTest(unittest.TestCase):
     def test_the_package_reads_the_same_version(self):
         pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
         self.assertIn('dynamic = ["version"]', pyproject)
-        self.assertIn('attr = "sparescreen.__version__"', pyproject)
+        self.assertIn('attr = "ajolomonitor.__version__"', pyproject)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-# SpareScreen — mapa del código (fork AJOLOCODE)
+# AjoloMonitor — mapa del código (fork AJOLOCODE)
 
 Base: `gustacassel/SpareScreen` v0.18.0 (commit `52e1aae`), rama `feature/panel-ajolocode`.
 
@@ -21,16 +21,16 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 
 | Archivo | Qué hace |
 |---|---|
-| `cli.py` | Punto de entrada `sparescreen`: lee argumentos (`--port`, `--no-usb`, `--background`, `--autostart`…), arma la lista de fuentes, arranca USB (`usb.py`), servidor, bandeja y ventana de PC. |
+| `cli.py` | Punto de entrada `ajolomonitor`: lee argumentos (`--port`, `--no-usb`, `--background`, `--autostart`…), arma la lista de fuentes, arranca USB (`usb.py`), servidor, bandeja y ventana de PC. |
 | `server.py` | Servidor HTTP: sirve `web/`, une `web/app/*.js` en un solo `app.js`, transmite los datos por SSE (`/events`), recibe ajustes (`POST /config`) y valida emparejamiento. |
 | `sources.py` | `SystemSource` (CPU, RAM, red, discos) y `default_sources()`: **la lista de fuentes que se registran**. |
 | `shapes.py` | Contrato de una fuente: objeto con `name: str` y `read() -> dict`. |
-| `claude.py` | Fuente `claude`: lee archivos locales de Claude Code (`~/.claude/sessions`, `projects/*.jsonl`) y límites 5 h/semana de `~/.sparescreen/claude-limits.json`. No usa red. En el fork también da `last_model`, `signed_in` (solo revisa que exista `~/.claude/.credentials.json` con sesión; nunca lee el token) y `usage_state`. |
+| `claude.py` | Fuente `claude`: lee archivos locales de Claude Code (`~/.claude/sessions`, `projects/*.jsonl`) y límites 5 h/semana de `~/.ajolomonitor/claude-limits.json`. No usa red. En el fork también da `last_model`, `signed_in` (solo revisa que exista `~/.claude/.credentials.json` con sesión; nunca lee el token) y `usage_state`. |
 | `claude_usage.py` (fork) | Corre `claude -p "/usage"` cada 2 min en su hilo: comando local que **no llama al modelo** (costo 0, verificado). Siempre con un modelo inexistente como candado; si una respuesta reporta gasto, se apaga. Guarda los límites en `claude-limits.json`. |
 | `deepseek.py` + `envfile.py` (fork) | Saldo DeepSeek (`GET /user/balance`, hilo propio, cada 60 s) y lectura de claves de `.env`. |
 | `antigravity.py` (fork) | Cuota de Antigravity con `agy usage --json` (CLI oficial, sin tokens), cada 2 min en su hilo. Ver `docs/ANTIGRAVITY-PROPUESTA.md`. |
 | `codex.py`, `gemini.py` | Igual que `claude.py` para Codex y Gemini CLI; misma forma de salida (`installed`, `limits`, `today`, `sessions`…). |
-| `config.py` | Preferencias en `~/.sparescreen/config.json`: temas (`THEMES`), pantallas (`SCREENS`), rotación, modo noche, `banner` (mensaje inferior). `clean()` descarta valores no válidos. También es una fuente (`config`) que viaja con cada lectura. |
+| `config.py` | Preferencias en `~/.ajolomonitor/config.json`: temas (`THEMES`), pantallas (`SCREENS`), rotación, modo noche, `banner` (mensaje inferior). `clean()` descarta valores no válidos. También es una fuente (`config`) que viaja con cada lectura. |
 | `panel.py` | Ventana de la PC (`panel.html`): chequeos de estado, dispositivos, emparejamiento, juegos, carpeta de fotos y edición del mensaje inferior (`banner_set`). Solo responde en esta PC con su llave. |
 | `usb.py` | Busca `adb`, hace `adb reverse tcp:PUERTO`, abre la página en el teléfono, lee su batería y aplica `usb_screen` (mantener/atenuar/apagar). Revisa cada 3 s: reconecta solo al volver el cable. |
 | `update.py` | Busca nuevas versiones en GitHub cada 6 h (y en el `.exe` se reemplaza a sí mismo). |
@@ -48,11 +48,11 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 | `web/app/20-data.js` | `render(data)`: recibe cada snapshot y llama a cada `render…()`. |
 | `web/app/04-offline.js` | Aviso "sin conexión" cuando dejan de llegar datos. |
 | `tests/` | 301 pruebas (`pytest`). `test_web.py` **prohíbe sintaxis JS moderna** (`let/const`, `=>`, plantillas, `?.`, `??`) y CSS `gap`/`grid`: la página debe correr en navegadores viejos. |
-| `packaging/entry.py` + `.github/workflows/release.yml` | Generación del `.exe` con PyInstaller (Python 3.12, `--onefile`, incluye `sparescreen/web`). |
+| `packaging/entry.py` + `.github/workflows/release.yml` | Generación del `.exe` con PyInstaller (Python 3.12, `--onefile`, incluye `ajolomonitor/web`). |
 
 ## Dónde se agrega una **fuente nueva** (p. ej. `deepseek.py`)
 
-1. Crear `sparescreen/<fuente>.py` con una clase `name = "<fuente>"` y `read() -> dict`.
+1. Crear `ajolomonitor/<fuente>.py` con una clase `name = "<fuente>"` y `read() -> dict`.
    Si usa red: hilo propio + caché + intervalo mínimo (60 s), y `read()` sin red.
 2. Registrarla en `default_sources()` de `sources.py`.
 3. Leerla en la página: en `20-data.js` → `render(data)` con `data.<fuente>`, o dentro de
@@ -71,9 +71,9 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 
 ## Notas para este fork
 
-- `~/.sparescreen/` (config, emparejados, llave) **lo comparten** el `.exe` y la versión de
+- `~/.ajolomonitor/` (config, emparejados, llave) **lo comparten** el `.exe` y la versión de
   código: un cambio de ajustes en uno se ve en el otro.
-- Correr desde código sin chocar con el `.exe`: `.\.venv\Scripts\sparescreen.exe --port 8766`
+- Correr desde código sin chocar con el `.exe`: `.\.venv\Scripts\ajolomonitor.exe --port 8766`
   (el puente USB añade `adb reverse tcp:8766` y abre `localhost:8766` en el teléfono).
 - **Riesgo al generar nuestro `.exe`:** `update.py` busca versiones en el repo original y el
   `.exe` se reemplaza solo con el oficial. En la Fase 5 hay que desactivarlo o apuntarlo al fork.
@@ -82,34 +82,46 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 
 ## Google Calendar: crear el cliente OAuth (una sola vez, gratis)
 
-1. https://console.cloud.google.com → crear proyecto (p. ej. "SpareScreen").
+1. https://console.cloud.google.com → crear proyecto (p. ej. "AjoloMonitor").
 2. APIs y servicios → Biblioteca → **Google Calendar API** → Habilitar.
 3. Google Auth Platform (pantalla de consentimiento) → Comenzar: nombre de la app, tu correo,
    público **Externo**. En **Público**, pulsa **Publicar app** (En producción): en modo "Prueba"
    Google borra el permiso cada 7 días. Al iniciar sesión saldrá "Google no verificó esta app":
-   Configuración avanzada → Ir a SpareScreen (es tu propia app).
+   Configuración avanzada → Ir a AjoloMonitor (es tu propia app).
 4. Clientes → Crear cliente → tipo **App de escritorio** → Crear → **Descargar JSON**.
-5. Guardar ese archivo como `%USERPROFILE%\.sparescreen\google-client.json`.
-6. Ventana de SpareScreen en la PC → pestaña **Agenda** → **Iniciar sesión con Google**.
+5. Guardar ese archivo como `%USERPROFILE%\.ajolomonitor\google-client.json`.
+6. Ventana de AjoloMonitor en la PC → pestaña **Agenda** → **Iniciar sesión con Google**.
+
+## Fase 4: el fork se llama AjoloMonitor
+
+- Paquete `ajolomonitor/` (antes `sparescreen`), comando `ajolomonitor`, datos en `~/.ajolomonitor/`
+  (al arrancar se copia una vez el `~/.sparescreen` viejo: `ajolomonitor/home.py`).
+- Nombre visible, ventana, bandeja, log, README y teléfono: **AjoloMonitor**. El crédito a
+  SpareScreen (MIT) queda en `LICENSE`, en una línea de ajustes del teléfono y al final del README.
+- Iconos: ajolote pixel en `assets/icon.ico`, `assets/icon-256.png`, `web/icon-180.png` y `web/icon.svg`
+  (script: `scratch/make_ajolo_icons.py`). El `.exe` es `ajolomonitor.exe`; el asset de release,
+  `ajolomonitor-windows-x64.exe`.
+- Instalado en `C:\Users\lquinteroa\AjoloMonitor\AjoloMonitor.exe` (puerto 8765, arranque con Windows
+  en `HKCU\...\Run` como `AjoloMonitor`).
 
 ## Fase 11: el `.exe` del fork
 
 - Generar (desde la raíz, con el `.venv`; mismo proceso que `.github/workflows/release.yml` más `tzdata`):
-  `.\.venv\Scripts\python.exe -m PyInstaller --noconfirm --onefile --name sparescreen-ajolocode --paths . --hidden-import pystray._win32 --collect-data tzdata --add-data "sparescreen/web;sparescreen/web" --icon assets/icon.ico packaging/entry.py`
-  → `dist\sparescreen-ajolocode.exe` (~17 MB; `dist/` y `build/` no van a Git).
+  `.\.venv\Scripts\python.exe -m PyInstaller --noconfirm --onefile --name ajolomonitor-ajolocode --paths . --hidden-import pystray._win32 --collect-data tzdata --add-data "ajolomonitor/web;ajolomonitor/web" --icon assets/icon.ico packaging/entry.py`
+  → `dist\ajolomonitor-ajolocode.exe` (~17 MB; `dist/` y `build/` no van a Git).
 - **No se actualiza solo:** `cli.py` crea el `Updater` con `disabled=True` (nunca consulta ni descarga
   el release oficial de gustacassel, que borraría el fork) y `update_check` es `False` por defecto.
-- Claves: el `.exe` lee `.env` junto a él o `%USERPROFILE%\.sparescreen\.env` (ahí está la copia
+- Claves: el `.exe` lee `.env` junto a él o `%USERPROFILE%\.ajolomonitor\.env` (ahí está la copia
   que usa). Corre con el usuario de Windows de siempre, no como servicio ni como admin.
-- **Instalado (aprobado):** `%USERPROFILE%\SpareScreen\sparescreen-ajolocode.exe`, puerto 8765, arranca
+- **Instalado (aprobado):** `%USERPROFILE%\AjoloMonitor\AjoloMonitor.exe`, puerto 8765, arranca
   con Windows (`HKCU\...\Run` → `--background`, con el usuario de siempre). En el Moto, la app instalada
-  apunta a `localhost:8765`. Para actualizarlo: recompilar, cerrar SpareScreen desde la bandeja y
+  apunta a `localhost:8765`. Para actualizarlo: recompilar, cerrar AjoloMonitor desde la bandeja y
   copiar el `.exe` nuevo encima.
-- El `.exe` oficial viejo (respaldo) sigue en `Downloads\02_Instaladores_Software\sparescreen-windows-x64.exe`.
+- El `.exe` oficial viejo (respaldo) sigue en `Downloads\02_Instaladores_Software\ajolomonitor-windows-x64.exe`.
 
 ## Fase 10: el Moto sin "Sin conexión a Internet" y sin notch encima
 
-- El aviso "Sin conexión a Internet" es de **Chrome**, no de SpareScreen: sale cuando el teléfono
+- El aviso "Sin conexión a Internet" es de **Chrome**, no de AjoloMonitor: sale cuando el teléfono
   no tiene ninguna red con internet. El panel funciona igual por USB (`adb reverse` a `localhost`):
   todo se carga del agente de la PC (fuentes, estilos, scripts; nada de CDN, sin service worker).
   Solo DeepSeek y la agenda usan internet, **en la PC**, y si falla su tarjeta dice "Sin conexión".
@@ -122,7 +134,7 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
   (`web/manifest.json`, `display: standalone`). Instálalo desde la URL definitiva
   (`http://localhost:8765` cuando el `.exe` nuevo reemplace al viejo; `8766` es la versión de código).
   Sin internet, Chrome no puede crear la app (lo intenta y no aparece el ícono).
-- La pantalla propia de SpareScreen "Sin conexión con la PC" solo sale si el agente de la PC deja de
+- La pantalla propia de AjoloMonitor "Sin conexión con la PC" solo sale si el agente de la PC deja de
   mandar datos 30 s (PC apagada, agente cerrado o cable suelto).
 
 ## Fase 6 (qué hay y dónde)
@@ -130,8 +142,8 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 | Parte | Dónde | Notas |
 |---|---|---|
 | 6.1 Alertas | `config.py` (`ALERT_*`), `web/app/28-alerts.js` | CPU/GPU ≥ 85 °C, disco del sistema < 10 % libre, DeepSeek < 5 USD, Claude/Antigravity < 15 %. Etiqueta roja en la barra superior (en lugar de la fecha) en todas las pantallas, tarjeta con borde rojo que pulsa, un sonido solo cuando aparece una alerta nueva. |
-| 6.2 Gasto en pesos | `spending.py`, `~/.sparescreen/gasto.json` | Solo cuenta lo que baja el saldo de DeepSeek (las recargas no). `MXN_POR_USD` en `.env` (17 por defecto). Claude y Antigravity son suscripción: $0 extra. Línea "Hoy $X / Semana $Y MXN · corte DD/MM" (corte = lunes de la semana). |
-| 6.3 Hoy (agenda) | `agenda.py`, `google_auth.py`, `web/app/30-agenda.js`, pestaña "Agenda" de la ventana de la PC | Inicio de sesión con Google (OAuth de escritorio con PKCE y retorno a 127.0.0.1, permiso `calendar.readonly`); token en `~/.sparescreen/google-token.json`. Lee todos los calendarios marcados. Sin sesión: "Inicia sesión en Google en la PC". Alternativa sin sesión: dirección secreta iCal en `GOOGLE_CALENDAR_ICS`. Citas de hoy con hora y duración, cada 15 min; "Sin citas hoy" si no hay. Sábados: grupo aparte "TALLER · PIEDRAS NEGRAS" con los eventos cuyo título tenga `WORKSHOP_WORDS` (`config.py`). Necesita `tzdata` en Windows. |
+| 6.2 Gasto en pesos | `spending.py`, `~/.ajolomonitor/gasto.json` | Solo cuenta lo que baja el saldo de DeepSeek (las recargas no). `MXN_POR_USD` en `.env` (17 por defecto). Claude y Antigravity son suscripción: $0 extra. Línea "Hoy $X / Semana $Y MXN · corte DD/MM" (corte = lunes de la semana). |
+| 6.3 Hoy (agenda) | `agenda.py`, `google_auth.py`, `web/app/30-agenda.js`, pestaña "Agenda" de la ventana de la PC | Inicio de sesión con Google (OAuth de escritorio con PKCE y retorno a 127.0.0.1, permiso `calendar.readonly`); token en `~/.ajolomonitor/google-token.json`. Lee todos los calendarios marcados. Sin sesión: "Inicia sesión en Google en la PC". Alternativa sin sesión: dirección secreta iCal en `GOOGLE_CALENDAR_ICS`. Citas de hoy con hora y duración, cada 15 min; "Sin citas hoy" si no hay. Sábados: grupo aparte "TALLER · PIEDRAS NEGRAS" con los eventos cuyo título tenga `WORKSHOP_WORDS` (`config.py`). Necesita `tzdata` en Windows. |
 | 6.4 Control | `pccontrol.py`, `POST /control`, `web/app/29-control.js` | Bloque "CONTROL" dentro de la pantalla PC: anterior, pausa/play, siguiente, silenciar, bloquear, suspender. Doble toque para confirmar. Sin apagar ni reiniciar. Solo dispositivos emparejados en la red local. **Solo Windows** (en otros sistemas responde "not supported"). |
 | 7 Limpieza | `config.py` (`DEFAULT_SCREENS`, `game_mode`), `sources.py`, `13-ai.js` | Rotan solo Hardware, Mis créditos, Hoy y PC. AI, Música y Fotos siguen en el código, apagadas (se encienden en ajustes). Modo juego apagado. Sin Codex ni Gemini CLI (módulos intactos, solo no se registran). Un solo tema. |
 | 9 Hardware | `config.py` (`show_gpu`, `show_fans`), `11-hardware.js`, `12-pc.js`, ajustes del teléfono | Hardware = CPU y RAM. Tarjeta GPU y tarjeta Fans apagadas por defecto; aun encendidas solo aparecen con GPU detectada / sensores de ventilador reales. Sin sensor de temperatura, la fila de temperatura de la CPU no aparece (nada de "open LibreHardwareMonitor" en el teléfono). Probado con LibreHardwareMonitor 0.9.6 como admin en la laptop Dell (Core Ultra 5 235U): no expone temperatura de CPU ni ventiladores. |

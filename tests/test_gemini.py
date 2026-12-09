@@ -8,8 +8,8 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-from sparescreen.claude import model_label
-from sparescreen.gemini import SETTLE, GeminiSource
+from ajolomonitor.claude import model_label
+from ajolomonitor.gemini import SETTLE, GeminiSource
 
 
 def _iso(epoch):

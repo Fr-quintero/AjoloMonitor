@@ -7,7 +7,7 @@ import urllib.error
 from email.message import Message
 from datetime import datetime, timedelta, timezone
 
-from sparescreen.agenda import AgendaSource, parse_events, upcoming
+from ajolomonitor.agenda import AgendaSource, parse_events, upcoming
 
 NOW = datetime(2026, 12, 9, 10, 0, tzinfo=timezone.utc).astimezone()
 

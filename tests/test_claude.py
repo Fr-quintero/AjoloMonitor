@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
-from sparescreen import claude
+from ajolomonitor import claude
 
 DAY = 24 * 3600
 

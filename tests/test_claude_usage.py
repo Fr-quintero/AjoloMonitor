@@ -7,8 +7,8 @@ import unittest
 from datetime import datetime
 from unittest import mock
 
-from sparescreen import claude_usage
-from sparescreen.claude_usage import COMMAND, GUARD_MODEL, UsageReader, parse_usage, reset_epoch
+from ajolomonitor import claude_usage
+from ajolomonitor.claude_usage import COMMAND, GUARD_MODEL, UsageReader, parse_usage, reset_epoch
 
 NOW = datetime(2026, 12, 9, 12, 0)
 REAL_TEXT = (  # Claude Code 2.1.336's answer on the developer's PC (Dec 9, 2026)

@@ -9,10 +9,10 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
-from sparescreen import appwindow, lhm, panel
-from sparescreen.config import ConfigStore
-from sparescreen.pairing import Pairing
-from sparescreen.server import serve
+from ajolomonitor import appwindow, lhm, panel
+from ajolomonitor.config import ConfigStore
+from ajolomonitor.pairing import Pairing
+from ajolomonitor.server import serve
 
 ANDROID = "Mozilla/5.0 (Linux; Android 14; SM-A556E) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Mobile Safari/537.36"
 REDUCED = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Mobile Safari/537.36"
@@ -29,8 +29,8 @@ class SingleDeviceTest(unittest.TestCase):
     def test_new_device_replaces_the_old_one(self):
         first, _ = self.pairing.pair(self.pairing.code, ANDROID, "192.168.0.20")
         second, _ = self.pairing.pair(self.pairing.code, REDUCED, "192.168.0.30")
-        self.assertFalse(self.pairing.is_trusted("192.168.0.20", f"sparescreen_token={first}"))
-        self.assertTrue(self.pairing.is_trusted("192.168.0.30", f"sparescreen_token={second}"))
+        self.assertFalse(self.pairing.is_trusted("192.168.0.20", f"ajolomonitor_token={first}"))
+        self.assertTrue(self.pairing.is_trusted("192.168.0.30", f"ajolomonitor_token={second}"))
         self.assertEqual([d["address"] for d in self.pairing.devices()], ["192.168.0.30"])
 
     def test_waiting_device_until_it_pairs(self):
@@ -93,7 +93,7 @@ class PanelTest(unittest.TestCase):
             self.assertEqual(panel.Panel()._usb_check()["status"], "warn")
 
     def test_demo_activity_works_in_the_window(self):
-        from sparescreen.demo import DemoActivity
+        from ajolomonitor.demo import DemoActivity
 
         p = panel.Panel(activity=DemoActivity())
         self.assertEqual(p.games({})["running"], [])  # used to fail: the demo had no "running"

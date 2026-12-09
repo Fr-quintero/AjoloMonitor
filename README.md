@@ -1,18 +1,17 @@
 <p align="center">
-  <img src="assets/logo.svg" width="128" alt="SpareScreen logo">
+  <img src="assets/logo.svg" width="128" alt="AjoloMonitor logo">
 </p>
 
-<h1 align="center">SpareScreen</h1>
+<h1 align="center">AjoloMonitor</h1>
 
 <p align="center">Turn an old phone (or any device with a browser) into a live dashboard for your PC.</p>
 
 <p align="center">
-  <a href="https://github.com/gustacassel/SpareScreen/actions/workflows/ci.yml"><img src="https://github.com/gustacassel/SpareScreen/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
 </p>
 
 <p align="center">
-  <img src="docs/photo.jpg" width="720" alt="SpareScreen running on an old Samsung phone on top of a PC">
+  <img src="docs/photo.jpg" width="720" alt="AjoloMonitor running on an old Samsung phone on top of a PC">
 </p>
 
 <p align="center">
@@ -49,7 +48,7 @@ The page has screens that rotate on their own (or with a tap):
   how long you've been playing, and GPU/CPU usage, temperature, clock and power, VRAM and
   RAM. When the game closes, the normal screens come back.
 
-A message you write in the SpareScreen window can scroll along the bottom of every screen.
+A message you write in the AjoloMonitor window can scroll along the bottom of every screen.
 
 When a Claude Code, Codex or Gemini CLI session finishes, the page jumps to the AI screen, shows
 the session name and plays a short chime (sound only works after the first tap on the
@@ -71,25 +70,25 @@ Free and open source (MIT license). Ideas and next steps in [ROADMAP.md](ROADMAP
 
 ### Download (easiest)
 
-Grab the file for your system from the [latest release](https://github.com/gustacassel/SpareScreen/releases/latest)
-and run it. No Python needed.
+AJOLOCODE's fork has no public downloads: build the file for your system (see *From source*
+below, or the `.exe` in `dist`) and run it. No Python needed on the phone.
 
 | System | File | How to run |
 |---|---|---|
-| Windows | `sparescreen-windows-x64.exe` | Double-click it. Windows SmartScreen may warn about an unknown app: *More info > Run anyway*. |
-| Linux | `sparescreen-linux-x64` | `chmod +x sparescreen-linux-x64` once, then `./sparescreen-linux-x64`. Ubuntu 20.04, Debian 11 or newer (any 64-bit Linux from about 2020 on). |
-| macOS (Apple Silicon) | `sparescreen-macos-arm64` | `chmod +x sparescreen-macos-arm64`, then run it from Terminal. The first time macOS blocks it: *System Settings > Privacy & Security > Open Anyway*. |
+| Windows | `ajolomonitor-windows-x64.exe` | Double-click it. Windows SmartScreen may warn about an unknown app: *More info > Run anyway*. |
+| Linux | `ajolomonitor-linux-x64` | `chmod +x ajolomonitor-linux-x64` once, then `./ajolomonitor-linux-x64`. Ubuntu 20.04, Debian 11 or newer (any 64-bit Linux from about 2020 on). |
+| macOS (Apple Silicon) | `ajolomonitor-macos-arm64` | `chmod +x ajolomonitor-macos-arm64`, then run it from Terminal. The first time macOS blocks it: *System Settings > Privacy & Security > Open Anyway*. |
 
-When you start it by hand it opens the **SpareScreen window** on the PC (see below).
+When you start it by hand it opens the **AjoloMonitor window** on the PC (see below).
 The files aren't code-signed yet, which is why the systems warn the first time.
 
-On Windows, double-clicking it runs SpareScreen in the background with an icon in the
+On Windows, double-clicking it runs AjoloMonitor in the background with an icon in the
 tray (next to the clock): closing the window doesn't stop it. Click the icon to open the
 window again; right-click it for the dashboard, the phone address and pairing code,
 **Start with Windows** and Quit. Windows 11 puts new icons behind the **^** arrow; drag it
 onto the taskbar to keep it in sight. Typed in a terminal, it runs right there, as before.
 
-### The SpareScreen window (on the PC)
+### The AjoloMonitor window (on the PC)
 
 A small window (an Edge or Chrome app window; a browser tab where neither is installed)
 with three tabs, kept live. A dot on a tab means something there needs you:
@@ -109,18 +108,18 @@ with three tabs, kept live. A dot on a tab means something there needs you:
 At the bottom, **Start with Windows** (or "Start when I log in" elsewhere) and **Check for
 updates**; at the top, **Open dashboard**.
 
-It answers only to this PC, and only to the window SpareScreen opens itself (from the tray
+It answers only to this PC, and only to the window AjoloMonitor opens itself (from the tray
 icon, or the `panel.html#key=...` address it prints in the terminal): it carries a key kept
-in `~/.sparescreen/panel.key`. Other devices, other websites, and apps on a phone plugged
+in `~/.ajolomonitor/panel.key`. Other devices, other websites, and apps on a phone plugged
 in over USB can't read it or press its buttons.
 
 ### Updating
 
-SpareScreen checks GitHub for a new release a minute after it starts and then every 6
-hours. When there is one, the SpareScreen window says so at the top (and the phone's
+AjoloMonitor checks GitHub for a new release a minute after it starts and then every 6
+hours. When there is one, the AjoloMonitor window says so at the top (and the phone's
 settings screen mentions it):
 
-- **Downloaded file:** click **Update**. SpareScreen downloads the file for your system,
+- **Downloaded file:** click **Update**. AjoloMonitor downloads the file for your system,
   checks it against the release's `SHA256SUMS`, makes sure it starts, puts it in place of
   the current one (same name and folder, so *Start with Windows* keeps working) and
   restarts. The window and the page on the phone reload by themselves; settings and the
@@ -128,7 +127,7 @@ settings screen mentions it):
   file by hand. On Windows the new version runs in the background with the tray icon,
   even if the old one was started from a terminal; on Linux and macOS it takes the old
   one's place in the same terminal.
-- **From source:** `git pull` in the SpareScreen folder, then restart it.
+- **From source:** `git pull` in the AjoloMonitor folder, then restart it.
 
 The check is one request to GitHub's public API (`api.github.com`), with nothing about you
 or your PC in it. Turn it off with **Check for updates** at the bottom of the window or in
@@ -140,11 +139,7 @@ You need [Git](https://git-scm.com/) and [Python](https://www.python.org/) 3.9 o
 Download the project and enter the folder:
 
 ```bash
-git clone https://github.com/gustacassel/SpareScreen.git
-```
-
-```bash
-cd SpareScreen
+cd AjoloMonitor
 ```
 
 Create a Python environment just for it:
@@ -160,7 +155,7 @@ pip install -e .
 ```
 
 ```bash
-sparescreen
+ajolomonitor
 ```
 
 You can connect the phone in two ways: over Wi-Fi or with a USB cable.
@@ -172,19 +167,19 @@ and a 6-digit **pairing code**. The phone must be on the same Wi-Fi network as t
 Any device with a browser works: Android, iPhone, iPad, a tablet, another computer.
 
 The first time, the page asks for the pairing code: type it once, or scan the QR code
-shown in the SpareScreen window on the PC. That device is remembered (even after the
+shown in the AjoloMonitor window on the PC. That device is remembered (even after the
 agent restarts). Devices that haven't paired can't see any data or change settings.
 The PC itself and phones on USB don't need the code.
 
 One Wi-Fi device is paired at a time: pairing a new one disconnects the previous one
-(it asks for the code again). The SpareScreen window shows who is asking to pair and
+(it asks for the code again). The AjoloMonitor window shows who is asking to pair and
 lets you remove the paired device.
 
 **The PC's name instead of its IP.** The router can give the PC a new IP, and then the
 phone loses the page. So, once connected by IP, the page tries the PC's names from the
 phone (`yourpc.local`, which the PC answers itself over mDNS, and `yourpc`, which many
 routers know) and moves to the first one that works, keeping the pairing. iPhones
-resolve `.local`; Android does from version 12. The SpareScreen window shows which
+resolve `.local`; Android does from version 12. The AjoloMonitor window shows which
 address worked. If none does, the page stays on the IP and tries again a day later.
 
 ### With a USB cable (Android)
@@ -199,7 +194,7 @@ phone reaches the agent at `http://localhost:8765` through the cable.
 2. On the phone, enable USB debugging: open *Settings > About phone*, tap
    *Build number* 7 times, then turn on *Developer options > USB debugging*
    (menu names vary a little between brands).
-3. Run `sparescreen` and plug in the cable. The first time, accept the
+3. Run `ajolomonitor` and plug in the cable. The first time, accept the
    "Allow USB debugging?" prompt on the phone (check "Always allow").
 4. The page opens by itself in the phone's browser. Unplug and plug it back in and it
    comes back by itself.
@@ -210,20 +205,20 @@ The cable must carry data (some cheap cables only charge). If the agent can't fi
 ### Start with your PC
 
 On Windows the easiest way is the tray icon's **Start with Windows**. Or, on any system,
-to have SpareScreen start by itself when you log in, in the background with no window:
+to have AjoloMonitor start by itself when you log in, in the background with no window:
 
 ```bash
-sparescreen --autostart on
+ajolomonitor --autostart on
 ```
 
-Any other options you pass are kept (e.g. `sparescreen --stay-awake --autostart on`).
+Any other options you pass are kept (e.g. `ajolomonitor --stay-awake --autostart on`).
 `--autostart off` undoes it and `--autostart status` shows what is registered. It works
 per user, without admin rights: a *Run* entry on Windows, `~/.config/autostart` on Linux
 and a LaunchAgent on macOS (from the next login). In the background the output goes to
-`~/.sparescreen/sparescreen.log`. With the downloaded executable it's the same:
-`sparescreen-windows-x64.exe --autostart on`.
+`~/.ajolomonitor/ajolomonitor.log`. With the downloaded executable it's the same:
+`ajolomonitor-windows-x64.exe --autostart on`.
 
-In the background SpareScreen shows a tray icon (quit from its menu). It's built in on
+In the background AjoloMonitor shows a tray icon (quit from its menu). It's built in on
 Windows; on Linux and macOS it shows up if `pystray` and `pillow` are installed
 (`pip install pystray pillow`) and the desktop supports tray icons. `--no-tray` turns it off.
 
@@ -240,11 +235,11 @@ Windows; on Linux and macOS it shows up if `pystray` and `pillow` are installed
 | `--stay-awake` | | Turns on the phone's "stay awake while plugged in" setting (saved on the phone) |
 | `--no-pairing` | | Let any device on the network see the data without a code (trusted networks only) |
 | `--reset-pairing` | | Forget every paired device before starting |
-| `--background` | | Run without a window (tray icon where possible), output to `~/.sparescreen/sparescreen.log` |
+| `--background` | | Run without a window (tray icon where possible), output to `~/.ajolomonitor/ajolomonitor.log` |
 | `--no-tray` | | No tray icon in the background |
 | `--dev` | | Development mode (see below) |
 | `--demo` | | Show made-up data instead of this PC's (for screenshots, demos or trying it out) |
-| `--autostart` | | `on`, `off` or `status`: start SpareScreen when you log in (see above) |
+| `--autostart` | | `on`, `off` or `status`: start AjoloMonitor when you log in (see above) |
 | `--version` | | Print the version |
 
 ## On the phone
@@ -256,7 +251,7 @@ Windows; on Linux and macOS it shows up if `pystray` and `pillow` are installed
 4. The gear icon in the top corner opens **settings**: theme, which screens rotate,
    how often to switch, Claude alerts, sound, fan names, which fan shows on the CPU card,
    how long each photo stays, game mode, burn-in protection and night mode. Everything is saved on the PC
-   (`~/.sparescreen/config.json`), so it survives reloading the page. Opened on the PC
+   (`~/.ajolomonitor/config.json`), so it survives reloading the page. Opened on the PC
    itself, the settings also show the phone address and the pairing code.
 5. To keep the screen on: use `--stay-awake` over USB, or keep the phone charging and
    turn on *Developer options > Stay awake*.
@@ -274,7 +269,7 @@ For testing you can force things in the address: `…:8765/?screen=pc` pins one 
 
 ## Photos and a message
 
-In the SpareScreen window on the PC, the **Display** tab:
+In the AjoloMonitor window on the PC, the **Display** tab:
 
 - **Photos:** pick a folder (**Choose...** opens the system's folder picker; you can also
   type or paste the path). Its photos, subfolders included, show on the **Photos** screen
@@ -289,7 +284,7 @@ In the SpareScreen window on the PC, the **Display** tab:
 The photos never leave your network: only paired devices get them, by an id (never the
 PC's paths). Big photos are made screen-sized on the PC before they're sent, and turned the
 way the camera meant: easier on an old phone's memory, and old browsers ignore the camera's
-rotation. That uses Pillow, installed with SpareScreen on Windows; on Linux and macOS
+rotation. That uses Pillow, installed with AjoloMonitor on Windows; on Linux and macOS
 `pip install pillow` does it, and without it the photos go as they are.
 
 The folder picker uses Windows' own dialog, AppleScript on macOS, and `zenity` or
@@ -307,7 +302,7 @@ OLED/AMOLED screens (many older phones have one).
   Tap it to see the dashboard for a minute. Alerts (session finished, battery hot) still
   show up on top.
 - **Phone screen (USB)** (*Keep* by default): night mode only darkens the page; the
-  backlight stays on. With the phone on USB, SpareScreen can rest the real screen while
+  backlight stays on. With the phone on USB, AjoloMonitor can rest the real screen while
   the PC is locked, and during the night hours when night mode is on: **Dim** turns the
   brightness all the way down (and puts yours back, auto-brightness included), **Off**
   turns the screen off and on again. Less heat for a phone that's always plugged in, and
@@ -317,7 +312,7 @@ OLED/AMOLED screens (many older phones have one).
 
 ### When the PC sleeps
 
-Just before the PC goes to sleep, SpareScreen tells the phone: instead of
+Just before the PC goes to sleep, AjoloMonitor tells the phone: instead of
 "Disconnected", it shows a dim clock with **The PC is asleep**, and over USB the phone's
 screen rests right away as if the PC were locked (with *Phone screen (USB)* on *Dim* or
 *Off*). When the PC wakes up, the dashboard comes back by itself within a few seconds,
@@ -345,9 +340,9 @@ If the back of the phone ever starts to bulge, unplug it and stop using it.
 ## Games and apps
 
 - **Game running**, decided in this order:
-  1. never a program you marked **Not a game** in the SpareScreen window;
+  1. never a program you marked **Not a game** in the AjoloMonitor window;
   2. any program in **your games**: with the game open, click **It's a game** next to it
-     under *Games > Running now* in the SpareScreen window (for games installed anywhere,
+     under *Games > Running now* in the AjoloMonitor window (for games installed anywhere,
      emulators, Minecraft Java...);
   3. any program running from a store's game library folder (Steam `steamapps/common`,
      Epic Games, GOG, Xbox, Riot, EA, Ubisoft, Battle.net), named after its folder;
@@ -364,7 +359,7 @@ If the back of the phone ever starts to bulge, unplug it and stop using it.
   the built-in `lsappinfo` (no permission prompt).
 - **Top apps:** processes added up per executable (all Chrome tabs count as one),
   sorted by CPU. The % is of the whole processor.
-- **FPS:** on Windows, once turned on in the SpareScreen window (see Game mode below).
+- **FPS:** on Windows, once turned on in the AjoloMonitor window (see Game mode below).
 
 ### Game mode
 
@@ -387,12 +382,12 @@ normal rotation; the game still shows on the PC screen.
   - Otherwise the icon inside the game's `.exe` (Windows). Without art, the icon fills the
     art area, big.
 - **FPS** (Windows, optional): current FPS, 1% low and frame time over the game art. Turn
-  it on with **Enable** next to "FPS in games" in the SpareScreen window. It downloads
+  it on with **Enable** next to "FPS in games" in the AjoloMonitor window. It downloads
   [PresentMon](https://github.com/GameTechDev/PresentMon) (free and open source, from
   Intel; one pinned version, checked against its published checksum) into
-  `~/.sparescreen/tools`, and asks Windows once for admin rights to add you to the
+  `~/.ajolomonitor/tools`, and asks Windows once for admin rights to add you to the
   *Performance Log Users* group, which lets programs read frame timings without being
-  admin. Sign out and back in to finish. From then on SpareScreen starts PresentMon only
+  admin. Sign out and back in to finish. From then on AjoloMonitor starts PresentMon only
   while a game runs, without prompts. Works with any graphics API (DirectX, Vulkan,
   OpenGL). To undo: remove yourself from that group (`compmgmt.msc` > Local Users and
   Groups) and delete the tools folder.
@@ -437,15 +432,15 @@ they act on the PC. Pressing one doesn't change screens.
 
 - **NVIDIA:** read from `nvidia-smi`, which ships with the driver. Nothing to set up.
 - **Windows (CPU temperature, fans, drives, AMD/Intel GPUs):** Windows only exposes
-  these sensors to programs that ship their own driver, so SpareScreen reads them from
+  these sensors to programs that ship their own driver, so AjoloMonitor reads them from
   [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor).
-  The SpareScreen window does it for you: **Install** (with winget, in a console you can
+  The AjoloMonitor window does it for you: **Install** (with winget, in a console you can
   watch) and **Open it**, which turns on its web server and "start minimized to the tray"
   in its settings and starts it (Windows asks for admin rights, as LibreHardwareMonitor
   always needs them). By hand:
   1. Install it: `winget install LibreHardwareMonitor.LibreHardwareMonitor`
   2. Run it as administrator.
-  3. Turn on *Options > Remote Web Server > Run* (port 8085 by default; SpareScreen reads
+  3. Turn on *Options > Remote Web Server > Run* (port 8085 by default; AjoloMonitor reads
      the port from its settings).
   4. So you don't have to remember: also turn on *Options > Start Minimized*,
      *Minimize To Tray* and *Run On Windows Startup* (the last one avoids the admin
@@ -456,13 +451,13 @@ they act on the PC. Pressing one doesn't change screens.
   [smctemp](https://github.com/narugit/smctemp) (Intel and Apple Silicon),
   [macmon](https://github.com/vladkens/macmon) (Apple Silicon) or
   [osx-cpu-temp](https://github.com/lavoiesl/osx-cpu-temp) (Intel) is installed and on your
-  PATH (e.g. `brew install smctemp`), SpareScreen reads the CPU temperature from it.
+  PATH (e.g. `brew install smctemp`), AjoloMonitor reads the CPU temperature from it.
   Otherwise the card shows "no temperature sensor". `powermetrics` isn't used because it
   needs sudo.
 - **Fans:** motherboard fans show up as "Fan 1", "Fan 2"... (the header number). Fans at
   0 rpm are hidden, since they're usually empty headers. The GPU fan shows "stopped"
   when the card turns it off at idle. Every board wires things differently, so
-  SpareScreen doesn't guess which fan is which: in *settings* you can name them
+  AjoloMonitor doesn't guess which fan is which: in *settings* you can name them
   (e.g. "Fan 2" → "Radiator") and pick which one shows on the CPU card (none by default).
 - **Hot or not depends on the chip.** Temperatures turn yellow 15 °C and red 5 °C below the
   point where that part starts to slow itself down, read from the hardware where it says:
@@ -494,14 +489,14 @@ need no setup. They show up after your first Codex message of the day.
 
 Gemini CLI saves each chat (with the tokens of every answer) but not its quota, so its
 card shows tokens and sessions only. It doesn't write down whether it's working either:
-SpareScreen works it out from the last message, and counts a session as finished about
+AjoloMonitor works it out from the last message, and counts a session as finished about
 20 seconds after an answer with nothing new (Gemini CLI may still be running tools then),
 so its "session finished" alert comes a little late.
 
 ### Claude Code limits
 
-Claude Code doesn't write its 5-hour and weekly limits to disk, so SpareScreen has two
-ways to get them. Both save to `~/.sparescreen/claude-limits.json`, and the card shows
+Claude Code doesn't write its 5-hour and weekly limits to disk, so AjoloMonitor has two
+ways to get them. Both save to `~/.ajolomonitor/claude-limits.json`, and the card shows
 when they were last updated.
 
 **Option 1: limits check (works with the desktop app and IDEs).** Turn on
@@ -513,40 +508,40 @@ window on its own. It needs the `claude` command on the PATH and spends a very s
 amount of your plan's usage. Off by default.
 
 **Option 2: status line (terminal only).** Claude Code hands these numbers to its
-**status line**, so SpareScreen ships a status line command that saves them. In
+**status line**, so AjoloMonitor ships a status line command that saves them. In
 `~/.claude/settings.json`:
 
 ```json
 "statusLine": {
   "type": "command",
-  "command": "PATH/TO/SpareScreen/.venv/Scripts/sparescreen-statusline.exe"
+  "command": "PATH/TO/AjoloMonitor/.venv/Scripts/ajolomonitor-statusline.exe"
 }
 ```
 
-(On Linux/macOS: `.venv/bin/sparescreen-statusline`.) The status line also shows the
+(On Linux/macOS: `.venv/bin/ajolomonitor-statusline`.) The status line also shows the
 model, context usage and limits in Claude Code's own bar, e.g. `Opus · ctx 34% · 5h 23% · week 41%`.
 
 ### Keeping your existing status line
 
 If you already have a status line, you don't have to give it up. Put your current command
-after `--` and SpareScreen runs it for you. It gets the same input from Claude Code, its
-output (including multi-line output) is shown unchanged, and SpareScreen still captures
+after `--` and AjoloMonitor runs it for you. It gets the same input from Claude Code, its
+output (including multi-line output) is shown unchanged, and AjoloMonitor still captures
 the usage limits in the background. If your command fails, prints nothing or takes longer
-than 5 seconds, SpareScreen's own short status line is shown instead. Commands that need
+than 5 seconds, AjoloMonitor's own short status line is shown instead. Commands that need
 pipes or other shell features can be passed as one quoted argument, e.g.
 `-- "my-status | head -1"`. You can also put the command in the
-`SPARESCREEN_STATUSLINE_CMD` environment variable instead of after `--`.
+`AJOLOMONITOR_STATUSLINE_CMD` environment variable instead of after `--`.
 
 ```json
 {
   "statusLine": {
     "type": "command",
-    "command": "sparescreen-statusline -- bash ~/.claude/my-status.sh"
+    "command": "ajolomonitor-statusline -- bash ~/.claude/my-status.sh"
   }
 }
 ```
 
-With the downloaded executable, use `sparescreen-windows-x64.exe statusline` (or the Linux/macOS
+With the downloaded executable, use `ajolomonitor-windows-x64.exe statusline` (or the Linux/macOS
 file) as the command, with the same `--` form.
 
 Limitations:
@@ -560,8 +555,8 @@ Limitations:
 
 ## Development
 
-Run `sparescreen --dev`. The agent restarts itself when a `.py` file changes, and the
-page on the phone reloads by itself when something in `sparescreen/web/` changes or the
+Run `ajolomonitor --dev`. The agent restarts itself when a `.py` file changes, and the
+page on the phone reloads by itself when something in `ajolomonitor/web/` changes or the
 agent restarts. No need to touch the phone.
 
 The page is a frame (`index.html`) that stays full screen and loads the dashboard
@@ -587,13 +582,13 @@ python -m mypy --platform win32
 ```
 
 (`--platform linux` and `--platform darwin` too). Shared data shapes live in
-`sparescreen/shapes.py`; every module starts with `from __future__ import annotations`,
+`ajolomonitor/shapes.py`; every module starts with `from __future__ import annotations`,
 so the annotations use modern syntax while the code still runs on Python 3.9.
-`sparescreen --demo` shows made-up data, handy when working on the page; it keeps its own
-settings and paired devices in `~/.sparescreen/demo`, so it never changes yours.
+`ajolomonitor --demo` shows made-up data, handy when working on the page; it keeps its own
+settings and paired devices in `~/.ajolomonitor/demo`, so it never changes yours.
 
 Releasing: `python packaging/bump.py 1.2.3` sets the version (it lives only in
-`sparescreen/__init__.py`) and dates the changelog's *Unreleased* entry. Commit, push and
+`ajolomonitor/__init__.py`) and dates the changelog's *Unreleased* entry. Commit, push and
 publish the GitHub release `v1.2.3`; the release workflow builds the executables.
 `python packaging/make_icons.py` redraws the app icons when the logo changes.
 
@@ -609,7 +604,7 @@ no modern syntax (a test checks this). See [CLAUDE.md](CLAUDE.md) for the projec
   HTTP on your local network: someone on the same network could read it, or pretend to be
   the PC (or its `.local` name) to catch the phone's pairing. On a network you don't trust,
   use USB only with `--host 127.0.0.1`.
-- **Lost the pairing code?** It's in the SpareScreen window (and printed when the agent
+- **Lost the pairing code?** It's in the AjoloMonitor window (and printed when the agent
   starts). A new one is made every time it starts and after every pairing, so a code
   works once. The paired device keeps working; `--reset-pairing` forgets it.
 - **"Too many attempts":** after 5 wrong codes, pairing pauses for a minute (twice as long
@@ -617,77 +612,77 @@ no modern syntax (a test checks this). See [CLAUDE.md](CLAUDE.md) for the projec
 - **Red dot in the top corner / "Disconnected" screen:** the phone lost its connection
   to the agent (the dot right away, the full screen after 30 seconds, with the time of the
   last data). The page reconnects by itself when the agent is back, and reloads itself
-  when SpareScreen was restarted or updated.
+  when AjoloMonitor was restarted or updated.
 - **The phone still shows an old page after an update** (no new screens or buttons): it was
   opened before 0.12 and doesn't know how to reload itself. Reload it once by hand; from
   then on it does it by itself.
 
 ## How it works
 
-- `sparescreen/sources.py`: CPU, RAM, network and disk usage via `psutil`.
-- `sparescreen/sensors.py`: temperatures, fans, drives and GPU (`nvidia-smi`, LibreHardwareMonitor, hwmon, amdgpu).
-- `sparescreen/claude.py`: reads `~/.claude` (or `CLAUDE_CONFIG_DIR`). Open sessions come
+- `ajolomonitor/sources.py`: CPU, RAM, network and disk usage via `psutil`.
+- `ajolomonitor/sensors.py`: temperatures, fans, drives and GPU (`nvidia-smi`, LibreHardwareMonitor, hwmon, amdgpu).
+- `ajolomonitor/claude.py`: reads `~/.claude` (or `CLAUDE_CONFIG_DIR`). Open sessions come
   from `sessions/*.json`; tokens come from the last 8 days of `projects/**/*.jsonl`
   history, reading only the new part every 5 seconds and adding up 15-minute buckets.
   These are Claude Code's internal formats and may change between versions.
-- `sparescreen/codex.py`: reads `~/.codex/sessions/**/rollout-*.jsonl` (or `CODEX_HOME`):
+- `ajolomonitor/codex.py`: reads `~/.codex/sessions/**/rollout-*.jsonl` (or `CODEX_HOME`):
   sessions, cumulative token counts turned into per-day usage, and the usage limits Codex
   stores with them. Same output shape as `claude.py`, so the page draws both the same way.
-- `sparescreen/gemini.py`: reads Gemini CLI's chats in `~/.gemini/tmp/*/chats/` (or
+- `ajolomonitor/gemini.py`: reads Gemini CLI's chats in `~/.gemini/tmp/*/chats/` (or
   `GEMINI_CLI_HOME`): tokens per answer (counted once per message, as answers are written
   again when they change) and sessions. Same output shape again.
-- `sparescreen/statusline.py`: the status line that saves the limits for the agent.
-- `sparescreen/claude_probe.py`: the optional limits check (headless `claude -p`, only while
+- `ajolomonitor/statusline.py`: the status line that saves the limits for the agent.
+- `ajolomonitor/claude_probe.py`: the optional limits check (headless `claude -p`, only while
   Claude Code is in use).
-- `sparescreen/server.py`: standard-library HTTP server. The page gets the data through
+- `ajolomonitor/server.py`: standard-library HTTP server. The page gets the data through
   Server-Sent Events on `/events`, once per second.
-- `sparescreen/history.py`: the last 5 minutes of usage, temperatures and network speed
+- `ajolomonitor/history.py`: the last 5 minutes of usage, temperatures and network speed
   (a point every 2 s, averaged), sent once on `/history` so a page that just opened starts
   with full charts; the page adds the live points itself (`web/app/23-history.js`).
-- `sparescreen/usb.py`: every 3 seconds checks `adb devices`, sets up `adb reverse` on
+- `ajolomonitor/usb.py`: every 3 seconds checks `adb devices`, sets up `adb reverse` on
   connected phones and opens the page on them; every 30 seconds reads their battery
   (`dumpsys battery`) for the top bar.
-- `sparescreen/activity.py`: app in focus and top apps; `sparescreen/games.py` decides which
+- `ajolomonitor/activity.py`: app in focus and top apps; `ajolomonitor/games.py` decides which
   one is the game (your lists, store folders, automatic) and finds its art and icon.
-- `sparescreen/media.py`: now playing (Windows media controls, MPRIS on Linux, optional tools on macOS).
-- `sparescreen/gameart.py` and `sparescreen/icons.py`: Steam's cached game art and program icons.
-- `sparescreen/photos.py`: the Photos screen's folder (scanned every 30 s), its photos
+- `ajolomonitor/media.py`: now playing (Windows media controls, MPRIS on Linux, optional tools on macOS).
+- `ajolomonitor/gameart.py` and `ajolomonitor/icons.py`: Steam's cached game art and program icons.
+- `ajolomonitor/photos.py`: the Photos screen's folder (scanned every 30 s), its photos
   served at `/photos` and `/photo/<id>` (paired devices only, screen-sized with Pillow),
   and the folder picker.
-- `sparescreen/images.py`: covers, game art and icons kept in memory and served at
+- `ajolomonitor/images.py`: covers, game art and icons kept in memory and served at
   `/art/<name>` (paired devices only, like the data).
-- `sparescreen/config.py`: preferences saved in `~/.sparescreen/config.json` (POST `/config`).
-- `sparescreen/pairing.py`: pairing code, device tokens (only their hashes are stored, in
-  `~/.sparescreen/devices.json`) and the lockout after wrong codes.
-- `sparescreen/cli.py`: the command line (`python -m sparescreen` and the executables run it).
-- `sparescreen/autostart.py`: `--autostart` per OS.
-- `sparescreen/update.py`: the check for a newer release and the in-place update of the
+- `ajolomonitor/config.py`: preferences saved in `~/.ajolomonitor/config.json` (POST `/config`).
+- `ajolomonitor/pairing.py`: pairing code, device tokens (only their hashes are stored, in
+  `~/.ajolomonitor/devices.json`) and the lockout after wrong codes.
+- `ajolomonitor/cli.py`: the command line (`python -m ajolomonitor` and the executables run it).
+- `ajolomonitor/autostart.py`: `--autostart` per OS.
+- `ajolomonitor/update.py`: the check for a newer release and the in-place update of the
   executable (download, `SHA256SUMS`, a `--version` test run, swap and restart).
-- `sparescreen/tray.py`: the tray icon in background mode (pystray).
-- `sparescreen/panel.py`, `sparescreen/appwindow.py` and `web/panel.*`: the SpareScreen
+- `ajolomonitor/tray.py`: the tray icon in background mode (pystray).
+- `ajolomonitor/panel.py`, `ajolomonitor/appwindow.py` and `web/panel.*`: the AjoloMonitor
   window on the PC (checks, devices, pairing) and how it opens as an app window.
-- `sparescreen/power.py`: the PC about to sleep (Windows power notifications, logind's
+- `ajolomonitor/power.py`: the PC about to sleep (Windows power notifications, logind's
   `PrepareForSleep` on Linux), so the phone shows "PC asleep".
-- `sparescreen/lhm.py`: finds, sets up, starts and installs LibreHardwareMonitor on Windows.
-- `sparescreen/fps.py`: game FPS from PresentMon (Windows): setup, and frame times turned
+- `ajolomonitor/lhm.py`: finds, sets up, starts and installs LibreHardwareMonitor on Windows.
+- `ajolomonitor/fps.py`: game FPS from PresentMon (Windows): setup, and frame times turned
   into FPS, 1% low and frame time while a game runs.
-- `sparescreen/names.py`: the PC's names the phone may reach it by (tested from the phone
+- `ajolomonitor/names.py`: the PC's names the phone may reach it by (tested from the phone
   through `/whoami`; a one-time code carries the pairing to the new address).
 - `packaging/entry.py` and `.github/workflows/release.yml`: the PyInstaller executables
   built for every release.
-- `sparescreen/dev.py`: `--dev` mode (a supervisor that restarts the agent, plus the code version).
-- `sparescreen/hwinfo.py`: short CPU, GPU and memory names.
-- `sparescreen/demo.py`: made-up data for `--demo`, same shape as the real sources.
-- `sparescreen/web/`: the page (plain HTML, CSS and JS, built for old browsers).
+- `ajolomonitor/dev.py`: `--dev` mode (a supervisor that restarts the agent, plus the code version).
+- `ajolomonitor/hwinfo.py`: short CPU, GPU and memory names.
+- `ajolomonitor/demo.py`: made-up data for `--demo`, same shape as the real sources.
+- `ajolomonitor/web/`: the page (plain HTML, CSS and JS, built for old browsers).
   `index.html` is just the frame; the dashboard is `app.html`, `style.css` and its script,
   kept in `web/app/` one file per part (screens, settings, alerts, pairing...) and joined in
   order into `app.js` by the agent when the page asks for it.
 
 ## Credits
 
-SpareScreen stands on the work of these free and open source projects. Thank you!
+AjoloMonitor stands on the work of these free and open source projects. Thank you!
 
-**Inside SpareScreen** (installed with it, or bundled in the executables):
+**Inside AjoloMonitor** (installed with it, or bundled in the executables):
 
 | Project | What it does here | License |
 |---|---|---|
@@ -699,7 +694,7 @@ SpareScreen stands on the work of these free and open source projects. Thank you
 | [PyInstaller](https://github.com/pyinstaller/pyinstaller) | Builds the executables | GPL-2.0+ with bootloader exception |
 | [Feather Icons](https://github.com/feathericons/feather) | Some of the dashboard's icons | MIT |
 
-**Programs SpareScreen talks to** when they're on your PC (not part of SpareScreen;
+**Programs AjoloMonitor talks to** when they're on your PC (not part of AjoloMonitor;
 each keeps its own license):
 
 | Project | What for | License |
@@ -722,3 +717,6 @@ Also used when present: `xdotool`/`xprop`, `swaymsg` and `hyprctl` (app in focus
 
 [MIT](LICENSE): use, copy, modify and distribute it freely, including in commercial
 projects, as long as you keep the license notice.
+
+AjoloMonitor is AJOLOCODE's fork of [SpareScreen](https://github.com/gustacassel/SpareScreen)
+(MIT), by its original author: the license notice in [LICENSE](LICENSE) is theirs and stays.

@@ -11,8 +11,8 @@ import urllib.error
 from pathlib import Path
 from unittest import mock
 
-from sparescreen import envfile
-from sparescreen.deepseek import URL, DeepSeekSource, is_low, parse_balance
+from ajolomonitor import envfile
+from ajolomonitor.deepseek import URL, DeepSeekSource, is_low, parse_balance
 
 DOC_EXAMPLE = {"is_available": True, "balance_infos": [
     {"currency": "CNY", "total_balance": "110.00", "granted_balance": "10.00", "topped_up_balance": "100.00"}]}
@@ -118,7 +118,7 @@ class EnvFileTest(unittest.TestCase):
                 self.assertEqual(envfile.get("K", [missing, first, second]), "from-file")
                 os.environ["K"] = "from-env"
                 self.assertEqual(envfile.get("K", [second]), "from-env")
-            self.assertIsNone(envfile.get("NOPE_SPARESCREEN", [first]))
+            self.assertIsNone(envfile.get("NOPE_AJOLOMONITOR", [first]))
 
 
 if __name__ == "__main__":

@@ -13,12 +13,12 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from sparescreen import media
-from sparescreen.config import ConfigStore
-from sparescreen.demo import DemoMedia
-from sparescreen.media import MediaSource
-from sparescreen.pairing import Pairing
-from sparescreen.server import serve
+from ajolomonitor import media
+from ajolomonitor.config import ConfigStore
+from ajolomonitor.demo import DemoMedia
+from ajolomonitor.media import MediaSource
+from ajolomonitor.pairing import Pairing
+from ajolomonitor.server import serve
 
 PLAYING_KEYS = {"available", "playing", "title", "artist", "album", "app", "status", "position", "duration",
                 "art", "app_icon", "controls"}
@@ -58,23 +58,23 @@ class SourceTest(unittest.TestCase):
     def test_throttled_and_position_moves(self):
         backend = FakeBackend(media.track("Song", "Band", "", "Spotify", "playing", 10, 200))
         source = MediaSource(backend)
-        with mock.patch("sparescreen.media.time.time", return_value=1000.0):
+        with mock.patch("ajolomonitor.media.time.time", return_value=1000.0):
             first = source.read()
-        with mock.patch("sparescreen.media.time.time", return_value=1001.5):
+        with mock.patch("ajolomonitor.media.time.time", return_value=1001.5):
             second = source.read()
         self.assertEqual(backend.calls, 1)
         self.assertEqual(set(first), PLAYING_KEYS)
         self.assertEqual(first["position"], 10)
         self.assertEqual(second["position"], 11.5)
-        with mock.patch("sparescreen.media.time.time", return_value=1002.5):
+        with mock.patch("ajolomonitor.media.time.time", return_value=1002.5):
             source.read()
         self.assertEqual(backend.calls, 2)
 
     def test_paused_position_stays(self):
         source = MediaSource(FakeBackend(media.track("Song", status="paused", position=10, duration=200)))
-        with mock.patch("sparescreen.media.time.time", return_value=1000.0):
+        with mock.patch("ajolomonitor.media.time.time", return_value=1000.0):
             source.read()
-        with mock.patch("sparescreen.media.time.time", return_value=1001.5):
+        with mock.patch("ajolomonitor.media.time.time", return_value=1001.5):
             self.assertEqual(source.read()["position"], 10)
 
     def test_track_cleanup(self):
@@ -98,7 +98,7 @@ class SourceTest(unittest.TestCase):
         source = MediaSource(backend)
         results = []
         for second in range(0, 20, 2):
-            with mock.patch("sparescreen.media.time.time", return_value=1000.0 + second):
+            with mock.patch("ajolomonitor.media.time.time", return_value=1000.0 + second):
                 results.append(source.read())
         self.assertEqual(backend.calls, 10)
         # Read twice (players may still hand out the previous cover right after a skip), then cached.
@@ -109,7 +109,7 @@ class SourceTest(unittest.TestCase):
         self.assertNotIn("_art", results[-1])
 
         backend.result = dict(song, title="Next song")
-        with mock.patch("sparescreen.media.time.time", return_value=2000.0):
+        with mock.patch("ajolomonitor.media.time.time", return_value=2000.0):
             self.assertEqual(source.read()["art"], "art/media-art?v=3")
         icon.assert_called_once()  # same player, same icon
 
@@ -119,7 +119,7 @@ class SourceTest(unittest.TestCase):
         song.update(_art=art, _icon=("x", mock.Mock(side_effect=OSError("no icon"))))
         source = MediaSource(FakeBackend(song))
         for second in range(0, 30, 2):
-            with mock.patch("sparescreen.media.time.time", return_value=1000.0 + second):
+            with mock.patch("ajolomonitor.media.time.time", return_value=1000.0 + second):
                 data = source.read()
         self.assertEqual(art.call_count, 4)
         self.assertEqual((data["art"], data["app_icon"]), (None, None))

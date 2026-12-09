@@ -5,9 +5,9 @@ import unittest
 import xml.dom.minidom
 from pathlib import Path
 
-from sparescreen.server import app_js
+from ajolomonitor.server import app_js
 
-WEB = Path(__file__).parent.parent / "sparescreen" / "web"
+WEB = Path(__file__).parent.parent / "ajolomonitor" / "web"
 
 
 def _without_comments(code):

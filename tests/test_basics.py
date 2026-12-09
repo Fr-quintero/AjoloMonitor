@@ -6,11 +6,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from sparescreen import dev, statusline
-from sparescreen.activity import friendly_name
-from sparescreen.games import HELPERS, game_name
-from sparescreen.config import DEFAULTS, ConfigStore, clean
-from sparescreen.hwinfo import short_cpu_name, short_gpu_name
+from ajolomonitor import dev, statusline
+from ajolomonitor.activity import friendly_name
+from ajolomonitor.games import HELPERS, game_name
+from ajolomonitor.config import DEFAULTS, ConfigStore, clean
+from ajolomonitor.hwinfo import short_cpu_name, short_gpu_name
 
 
 class HardwareNamesTest(unittest.TestCase):

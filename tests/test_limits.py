@@ -4,7 +4,7 @@ import unittest
 from collections import namedtuple
 from unittest import mock
 
-from sparescreen import sensors
+from ajolomonitor import sensors
 
 Temp = namedtuple("Temp", "label current high critical")
 

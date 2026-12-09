@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from sparescreen import sensors
+from ajolomonitor import sensors
 
 FIXTURES = Path(__file__).parent / "fixtures"
 MB = 1024 ** 2

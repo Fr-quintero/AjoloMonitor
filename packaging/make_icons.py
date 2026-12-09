@@ -6,7 +6,7 @@ Uses a Chromium browser (Edge or Chrome) in headless mode to draw the SVG at 512
 with a transparent background, then Pillow to make the sizes:
 - assets/icon.ico: every size Windows uses (16-256 px), for the .exe (PyInstaller --icon);
 - assets/icon-256.png: README and social images;
-- sparescreen/web/icon-180.png: the tray icon and the iPhone home screen icon.
+- ajolomonitor/web/icon-180.png: the tray icon and the iPhone home screen icon.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from sparescreen.appwindow import find_browser  # noqa: E402
+from ajolomonitor.appwindow import find_browser  # noqa: E402
 
 ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
 
@@ -49,7 +49,7 @@ def main() -> None:
     if alpha.getpixel((256, 20)) == 0 or alpha.getpixel((2, 2)) != 0:
         sys.exit("The render looks wrong (tile missing or corners not transparent).")
     big.resize((256, 256), Image.Resampling.LANCZOS).save(ROOT / "assets" / "icon-256.png", optimize=True)
-    big.resize((180, 180), Image.Resampling.LANCZOS).save(ROOT / "sparescreen" / "web" / "icon-180.png", optimize=True)
+    big.resize((180, 180), Image.Resampling.LANCZOS).save(ROOT / "ajolomonitor" / "web" / "icon-180.png", optimize=True)
     big.resize((256, 256), Image.Resampling.LANCZOS).save(ROOT / "assets" / "icon.ico",
                                                           sizes=[(s, s) for s in ICO_SIZES])
     print("Icons written.")

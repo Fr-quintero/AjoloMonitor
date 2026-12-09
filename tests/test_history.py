@@ -8,9 +8,9 @@ import unittest
 import urllib.request
 from pathlib import Path
 
-from sparescreen import history
-from sparescreen.config import ConfigStore
-from sparescreen.server import serve
+from ajolomonitor import history
+from ajolomonitor.config import ConfigStore
+from ajolomonitor.server import serve
 
 
 def snapshot(t, cpu=10.0, temp=50.0, gpu=None, down=1000.0):

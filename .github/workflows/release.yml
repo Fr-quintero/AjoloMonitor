@@ -1,7 +1,7 @@
 name: Build executables
 
 # Builds a single-file executable per OS with PyInstaller and attaches it to the release,
-# so people can download and run SpareScreen without installing Python.
+# so people can download and run AjoloMonitor without installing Python.
 on:
   release:
     types: [published]
@@ -23,14 +23,14 @@ jobs:
       matrix:
         include:
           - os: windows-latest
-            asset: sparescreen-windows-x64.exe
-            built: dist/sparescreen.exe
+            asset: ajolomonitor-windows-x64.exe
+            built: dist/ajolomonitor.exe
           - os: ubuntu-latest
-            asset: sparescreen-linux-x64
-            built: dist/sparescreen
+            asset: ajolomonitor-linux-x64
+            built: dist/ajolomonitor
           - os: macos-latest
-            asset: sparescreen-macos-arm64
-            built: dist/sparescreen
+            asset: ajolomonitor-macos-arm64
+            built: dist/ajolomonitor
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
     defaults:
@@ -52,8 +52,8 @@ jobs:
         run: |
           SEP=$(python -c "import os; print(os.pathsep)")
           # pystray picks its backend at runtime, so name the Windows one (ignored elsewhere).
-          pyinstaller --noconfirm --onefile --name sparescreen --paths . --hidden-import pystray._win32 \
-            --add-data "sparescreen/web${SEP}sparescreen/web" \
+          pyinstaller --noconfirm --onefile --name ajolomonitor --paths . --hidden-import pystray._win32 \
+            --add-data "ajolomonitor/web${SEP}ajolomonitor/web" \
             --icon assets/icon.ico packaging/entry.py
       - name: Build (Linux, on an older Debian)
         if: runner.os == 'Linux'
@@ -62,8 +62,8 @@ jobs:
         # built on the runner's own Ubuntu it needed 24.04.
         run: |
           docker run --rm -v "$PWD:/src" -w /src python:3.12-bullseye bash -c \
-            "pip install -q . pyinstaller pillow && pyinstaller --noconfirm --onefile --name sparescreen \
-             --paths . --add-data sparescreen/web:sparescreen/web packaging/entry.py"
+            "pip install -q . pyinstaller pillow && pyinstaller --noconfirm --onefile --name ajolomonitor \
+             --paths . --add-data ajolomonitor/web:ajolomonitor/web packaging/entry.py"
       - name: Smoke test
         run: |
           ./${{ matrix.built }} --version
@@ -77,7 +77,7 @@ jobs:
 
   checksums:
     # One SHA256SUMS file for every executable of the release: the in-app update refuses a
-    # download that doesn't match it (sparescreen/update.py).
+    # download that doesn't match it (ajolomonitor/update.py).
     name: SHA256SUMS
     needs: build
     if: ${{ !cancelled() }}
@@ -88,8 +88,8 @@ jobs:
     steps:
       - name: Hash the attached executables
         run: |
-          gh release download "$TAG" --repo "${{ github.repository }}" --pattern 'sparescreen-*' --dir dist
+          gh release download "$TAG" --repo "${{ github.repository }}" --pattern 'ajolomonitor-*' --dir dist
           cd dist
-          sha256sum sparescreen-* > SHA256SUMS
+          sha256sum ajolomonitor-* > SHA256SUMS
           cat SHA256SUMS
           gh release upload "$TAG" SHA256SUMS --repo "${{ github.repository }}" --clobber

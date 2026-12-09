@@ -1,4 +1,4 @@
-# SpareScreen roadmap
+# AjoloMonitor roadmap
 
 Use an old phone (or any device with a browser), connected to the computer over USB or
 Wi-Fi, as a programmable side display: Claude Code usage, CPU/GPU usage and
@@ -33,7 +33,7 @@ and with no mandatory app. That's this project's niche.
  │ agent                         │  HTTP +         │ full-screen browser │
  │  ├─ data sources              │  Server-Sent    │ (or a tiny kiosk    │
  │  │   hardware, claude, apps   │  Events         │ app later)          │
- │  ├─ config (~/.sparescreen)   │ ──────────────► │                     │
+ │  ├─ config (~/.ajolomonitor)   │ ──────────────► │                     │
  │  └─ web server + page         │  USB: adb       │ renders the screens │
  │                               │  reverse        │                     │
  │                               │  Wi-Fi: IP:port │                     │
@@ -163,7 +163,7 @@ and with no mandatory app. That's this project's niche.
   pick it up and reload from the next restart on.
 - **Spare the phone's battery** (idea, 2026-10-26): a phone plugged in all the time ages its
   battery. Charge only up to 80%, then stop until it drops to 20%, and start again.
-  SpareScreen already reads the level (over USB). What's possible, to check:
+  AjoloMonitor already reads the level (over USB). What's possible, to check:
   - Many phones have this built in, without root: Samsung "Protect battery" (stops at
     80-85%), Pixel "Charging optimization", others "Optimized/80% charging". Simplest first
     step: detect it and point to it from the PC window, or turn it on over adb where a
@@ -182,7 +182,7 @@ and with no mandatory app. That's this project's niche.
   reads, `/whoami` readable by any site. Still open, accepted for now:
   - Updates: `SHA256SUMS` comes from the same release, so it proves the download wasn't
     damaged, not who made it. Sign it with a key kept offline (minisign/Ed25519) and check
-    it against a public key inside SpareScreen; pin the workflow's actions by commit and
+    it against a public key inside AjoloMonitor; pin the workflow's actions by commit and
     its build packages by version; turn on GitHub's immutable releases.
   - Someone on the same Wi-Fi answering for the PC's `.local` name could catch the pairing
     when the phone moves to it (same family as plain HTTP on Wi-Fi, documented). A
@@ -230,7 +230,7 @@ and with no mandatory app. That's this project's niche.
 ## Decisions
 
 - Agent language: Python (psutil, quick to build, cross-platform).
-- Name: SpareScreen.
+- Name: AjoloMonitor.
 - License: MIT.
 - Distribution: GitHub only (clone and run); not published on PyPI for now.
 - Language: English everywhere (code, docs and interface) for wider reach.

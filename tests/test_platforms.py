@@ -5,7 +5,7 @@ import subprocess
 import unittest
 from unittest import mock
 
-from sparescreen import activity, sensors
+from ajolomonitor import activity, sensors
 
 
 def _done(stdout, code=0):

@@ -7,8 +7,8 @@ import unittest
 from datetime import datetime, timezone
 from unittest import mock
 
-from sparescreen import antigravity
-from sparescreen.antigravity import COMMAND, AntigravitySource, parse_usage
+from ajolomonitor import antigravity
+from ajolomonitor.antigravity import COMMAND, AntigravitySource, parse_usage
 
 # agy 1.5.24's answer on the developer's PC (Dec 9, 2026), descriptions trimmed.
 REAL = {

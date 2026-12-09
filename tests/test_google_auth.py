@@ -14,9 +14,9 @@ from email.message import Message
 from pathlib import Path
 from unittest import mock
 
-from sparescreen import google_auth
-from sparescreen.agenda import AgendaSource, api_events
-from sparescreen.google_auth import GoogleAuth
+from ajolomonitor import google_auth
+from ajolomonitor.agenda import AgendaSource, api_events
+from ajolomonitor.google_auth import GoogleAuth
 
 CLIENT = {"installed": {"client_id": "id.apps.googleusercontent.com", "client_secret": "s3cret"}}
 

@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Frame: loads the dashboard (app.html) inside it, so the dashboard can reload (dev mode)
+     without losing the window. AJOLOCODE fork (10.3): no immersive fullscreen; added to the
+     home screen it opens "standalone" (manifest.json) with the black status bar visible, so
+     the Motorola One's notch never covers anything. No service worker. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>AjoloMonitor</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0b0b; }
+    iframe { display: block; width: 100%; height: 100%; border: 0; }
+  </style>
+</head>
+<body>
+  <iframe id="app" allowfullscreen></iframe>
+  <script>
+    // Pass the dashboard options and one-time pairing code into the app frame.
+    document.getElementById("app").src = "app.html" + location.search + location.hash;
+    // The code works only once: don't leave it in the address bar, where a bookmark or a
+    // home-screen shortcut would keep sending the old one (and use up attempts).
+    if (/^#pair=/.test(location.hash) && window.history && history.replaceState) {
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+  </script>
+</body>
+</html>

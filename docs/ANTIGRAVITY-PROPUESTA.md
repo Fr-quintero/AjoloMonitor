@@ -1,6 +1,6 @@
 # Fase 3 — Cómo se lee la cuota de Antigravity
 
-Estado: **implementado** (`sparescreen/antigravity.py`), aprobado por Luis el 9-dic-2026.
+Estado: **implementado** (`ajolomonitor/antigravity.py`), aprobado por Luis el 9-dic-2026.
 
 ## Método usado: el CLI oficial de Antigravity
 
@@ -10,7 +10,7 @@ usage". Lee la cuota de la cuenta con sesión iniciada en esta PC. Verificado aq
 (Gemini; Claude y GPT) con ventanas `weekly` y `5h`: `remaining_fraction` y `reset_time` (ISO;
 1970 = ventana sin empezar).
 
-- **Sin claves:** SpareScreen no lee tokens, cookies ni la cuenta de Google; el CLI se encarga.
+- **Sin claves:** AjoloMonitor no lee tokens, cookies ni la cuenta de Google; el CLI se encarga.
 - **Mismo usuario de Windows:** el agente corre como `SIC\lquinteroa`, sin elevación (verificado).
 - **Cada 2 min** en su propio hilo; **candado:** si una respuesta reporta turnos o tokens, se apaga.
 - **Tarjeta:** % restante por grupo, reinicios, `act. HH:MM`, rojo si una ventana < 15 %;
@@ -57,7 +57,7 @@ archivo `desktop/src/main/kotlin/dev/clawdboard/desktop/Antigravity.kt` y su doc
   plan y hora de la última lectura.
 - **Sin cuenta de Google:** no pide contraseña, no lee cookies ni credenciales de Google.
 - **Mismo usuario de Windows:** la línea de comandos de un proceso solo se lee si es del
-  mismo usuario y sin elevación. Verificado: SpareScreen corre como `lquinteroa` (no admin, no
+  mismo usuario y sin elevación. Verificado: AjoloMonitor corre como `lquinteroa` (no admin, no
   servicio). Si Antigravity se abre "como administrador", Windows la oculta → la tarjeta lo dice.
 - **Frecuencia:** cada 60 s, en su propio hilo (como DeepSeek); `forceRefresh:false` siempre.
 - **Estados de la tarjeta** (nunca números inventados):

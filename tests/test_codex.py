@@ -6,7 +6,7 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-from sparescreen.codex import CodexSource
+from ajolomonitor.codex import CodexSource
 
 
 def _iso(epoch):

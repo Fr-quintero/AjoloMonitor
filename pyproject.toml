@@ -3,8 +3,8 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sparescreen"
-dynamic = ["version"]  # from sparescreen/__init__.py (packaging/bump.py changes it)
+name = "ajolomonitor"
+dynamic = ["version"]  # from ajolomonitor/__init__.py (packaging/bump.py changes it)
 description = "Turn an old phone (or any device with a browser) into a live dashboard for your PC."
 license = { text = "MIT" }
 readme = "README.md"
@@ -18,7 +18,7 @@ dependencies = [
     "winrt-Windows.Foundation>=3.2; sys_platform == 'win32'",
     "winrt-Windows.Foundation.Collections>=3.2; sys_platform == 'win32'",
     "winrt-Windows.Storage.Streams>=3.2; sys_platform == 'win32'",  # reads the album cover
-    # Tray icon in background mode; optional elsewhere (see sparescreen/tray.py).
+    # Tray icon in background mode; optional elsewhere (see ajolomonitor/tray.py).
     "pystray>=0.19; sys_platform == 'win32'",
     "pillow>=9.1; sys_platform == 'win32'",
     # QR code shown in the PC window for one-tap phone pairing.
@@ -26,24 +26,24 @@ dependencies = [
 ]
 
 [project.scripts]
-sparescreen = "sparescreen.cli:main"
-sparescreen-statusline = "sparescreen.statusline:main"
+ajolomonitor = "ajolomonitor.cli:main"
+ajolomonitor-statusline = "ajolomonitor.statusline:main"
 
 [tool.setuptools]
-packages = ["sparescreen"]
+packages = ["ajolomonitor"]
 
 [tool.setuptools.dynamic]
-version = { attr = "sparescreen.__version__" }
+version = { attr = "ajolomonitor.__version__" }
 
 [tool.setuptools.package-data]
-sparescreen = ["web/*", "web/app/*"]
+ajolomonitor = ["web/*", "web/app/*"]
 
 [tool.mypy]
 # Every function is typed (parameters and return); `mypy` runs in CI. mypy checks with
 # 3.10 rules (its oldest); the code still runs on 3.9, which CI tests, because every module
 # starts with `from __future__ import annotations` (annotations aren't evaluated).
 python_version = "3.10"
-files = ["sparescreen", "packaging"]
+files = ["ajolomonitor", "packaging"]
 disallow_untyped_defs = true
 disallow_incomplete_defs = true
 check_untyped_defs = true

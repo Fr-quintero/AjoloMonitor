@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from sparescreen import statusline
+from ajolomonitor import statusline
 
 DATA = {"model": {"display_name": "Opus"},
         "rate_limits": {"five_hour": {"used_percentage": 30, "resets_at": 1}}}

@@ -7,8 +7,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from sparescreen import claude, claude_probe
-from sparescreen.claude_probe import LimitsProbe, limits_from_event
+from ajolomonitor import claude, claude_probe
+from ajolomonitor.claude_probe import LimitsProbe, limits_from_event
 
 EVENT = {"type": "rate_limit_event", "rate_limit_info": {
     "status": "allowed", "rateLimitType": "five_hour",

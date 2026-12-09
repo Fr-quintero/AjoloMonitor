@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from sparescreen import fps, panel
+from ajolomonitor import fps, panel
 
 
 class Clock:

@@ -5,17 +5,17 @@ import tempfile
 import unittest
 from unittest import mock
 
-from sparescreen import claude
-from sparescreen.activity import ActivitySource
-from sparescreen.codex import CodexSource
-from sparescreen.demo import DemoActivity, DemoClaude, DemoCodex, DemoGemini, DemoSystem
-from sparescreen.gemini import GeminiSource
-from sparescreen.sources import SystemSource
+from ajolomonitor import claude
+from ajolomonitor.activity import ActivitySource
+from ajolomonitor.codex import CodexSource
+from ajolomonitor.demo import DemoActivity, DemoClaude, DemoCodex, DemoGemini, DemoSystem
+from ajolomonitor.gemini import GeminiSource
+from ajolomonitor.sources import SystemSource
 
 
 class DemoShapeTest(unittest.TestCase):
     def test_system(self):
-        with mock.patch("sparescreen.sources.ram_name", return_value="16 GB"):
+        with mock.patch("ajolomonitor.sources.ram_name", return_value="16 GB"):
             real = SystemSource()
         real.sensors.nvidia.exe = None  # keep the test independent of the machine's GPU
         real_data, demo = real.read(), DemoSystem().read()
@@ -39,7 +39,7 @@ class DemoShapeTest(unittest.TestCase):
 
     def test_activity(self):
         self.assertEqual(set(DemoActivity().read()), set(ActivitySource().read()))
-        with mock.patch("sparescreen.demo.time.time", return_value=DemoActivity.CYCLE * 1000 + 1):
+        with mock.patch("ajolomonitor.demo.time.time", return_value=DemoActivity.CYCLE * 1000 + 1):
             game = DemoActivity().read()["game"]
         self.assertEqual(set(game), {"name", "cpu", "mem", "since", "art", "icon", "pid"})
 

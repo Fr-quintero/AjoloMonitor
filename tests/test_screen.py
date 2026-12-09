@@ -4,9 +4,9 @@ import datetime
 import unittest
 from unittest import mock
 
-from sparescreen import screen
-from sparescreen.config import clean
-from sparescreen.usb import NIGHT_BRIGHTNESS, UsbBridge
+from ajolomonitor import screen
+from ajolomonitor.config import clean
+from ajolomonitor.usb import NIGHT_BRIGHTNESS, UsbBridge
 
 
 class Config:

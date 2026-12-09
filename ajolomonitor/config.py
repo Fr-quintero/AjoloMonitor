@@ -1,0 +1,198 @@
+"""Page preferences, saved on the PC in ~/.ajolomonitor/config.json.
+
+The settings screen on the phone sends changes via POST /config; the agent
+validates, saves and sends the config back along with the data (`config` field).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import threading
+from pathlib import Path
+
+from .shapes import Json
+
+THEMES = ("ajolocode",)  # AJOLOCODE fork: the only theme (upstream had graphite, oled, terracotta, neon, terminal, light)
+SCREENS = ("hardware", "credits", "agenda", "pc", "ai", "music", "photos")  # the game screen only shows in game mode
+# AJOLOCODE fork: "credits" is the "Mis créditos" screen (Claude, Antigravity, DeepSeek) and
+# "agenda" the "Hoy" screen. Phase 7: only these four rotate by default; AI, Music and Photos
+# stay in the code and can be turned back on in settings.
+DEFAULT_SCREENS = ("hardware", "credits", "agenda", "pc")
+ROTATE = (0, 10, 20, 30, 60)  # seconds; 0 = does not switch by itself
+NIGHT_MODES = ("off", "dim", "clock")  # what the screen shows during night hours
+NIGHT_HOURS = ("22-7", "23-7", "0-8")  # "start-end", in the phone's local time
+USB_SCREEN = ("keep", "dim", "off")  # what to do with a USB phone's screen (see screen.py)
+PHOTO_SECONDS = (5, 10, 20, 30, 60)  # how long each photo stays on the Photos screen
+BANNER_MAX = 200  # characters of the scrolling message
+
+# AJOLOCODE fork: alert thresholds (6.1). Past these the card turns red, pulses and chimes,
+# and the alert stays until the problem is gone.
+ALERT_TEMP = 85          # °C, CPU or GPU
+ALERT_DISK_FREE = 10     # % free on the system disk
+ALERT_DEEPSEEK_USD = 5.0  # DeepSeek balance, in USD (or its equivalent)
+ALERT_CREDIT_PCT = 15    # % left of a Claude / Antigravity window
+CNY_PER_USD = 7.2        # fixed rate, only to compare a yuan balance with ALERT_DEEPSEEK_USD
+# AJOLOCODE fork (6.3): on Saturdays, events with any of these words in the title are the
+# workshop's maintenance jobs (Piedras Negras, Veracruz) and get their own group on "Hoy".
+WORKSHOP_WORDS = ("taller", "mantenimiento")
+ALERT_LIMITS: Json = {"temp": ALERT_TEMP, "disk_free": ALERT_DISK_FREE,
+                      "deepseek_usd": ALERT_DEEPSEEK_USD, "credit_pct": ALERT_CREDIT_PCT}
+
+DEFAULTS: Json = {
+    "theme": "ajolocode",  # AJOLOCODE fork (upstream: "graphite")
+    "screens": list(DEFAULT_SCREENS),
+    "rotate": 0,  # AJOLOCODE fork: screens change only by swiping (upstream: 20 s)
+    "notify": True,
+    "sound": True,
+    "fan_names": {},  # original name -> user-given name (e.g. "Fan 2" -> "Radiator")
+    "cpu_fan": None,  # which fan shows on the CPU card (user's choice; none by default)
+    "claude_limits": False,  # headless check of Claude Code limits (spends a tiny bit of quota)
+    "burn_in": True,  # shift the content a few pixels every minute (protects OLED screens)
+    "game_mode": False,  # AJOLOCODE fork (7): a work PC, no game screen (upstream: True)
+    # AJOLOCODE fork (9): a laptop without a dedicated GPU: Hardware shows only CPU and RAM.
+    # GPU and Fans cards are off until turned on in settings, and even then only show with real
+    # data (never empty, "--" or "no sensors").
+    "show_gpu": False,
+    "show_fans": False,
+    "heat_alerts": True,  # alert when the CPU, GPU or a drive stays near its limit
+    "usb_screen": "dim",  # AJOLOCODE fork (6.5): at night the USB phone's backlight drops to 30% (upstream: keep)
+    "night_mode": "dim",  # AJOLOCODE fork (6.5): automatic dark night mode (upstream: off)
+    "night_hours": "22-7",  # AJOLOCODE fork (6.5): 22:00-07:00 (upstream: 23-7)
+    "update_check": False,  # AJOLOCODE fork (11): off, the fork never updates itself (update.py)
+    "photo_seconds": 10,
+    "banner": "",  # the scrolling message at the bottom; written in the PC window only
+    "alert_limits": ALERT_LIMITS,  # AJOLOCODE fork: read-only here, change the constants above
+}
+
+CONFIG_FILE = Path.home() / ".ajolomonitor" / "config.json"
+MAX_GAMES = 100
+
+
+def clean_games(saved: object) -> Json:
+    """The user's own game lists, kept on the PC only (they hold paths with the user name):
+    "my_games" [{"exe", "name"}] counts as games, "not_games" [exe] never does."""
+    def exe(value: object) -> str | None:
+        return value.strip()[:400] if isinstance(value, str) and value.strip() else None
+
+    mine: list[Json] = []
+    for game in (saved.get("my_games") if isinstance(saved, dict) else None) or []:
+        if isinstance(game, dict) and exe(game.get("exe")):
+            name = game["name"] if isinstance(game.get("name"), str) else ""
+            mine.append({"exe": exe(game["exe"]), "name": name.strip()[:60]})
+    others = [exe(path) for path in (saved.get("not_games") if isinstance(saved, dict) else None) or []]
+    return {"my_games": mine[:MAX_GAMES], "not_games": [p for p in others if p][:MAX_GAMES]}
+
+
+def clean(data: object) -> Json:
+    """Keeps only valid keys and values; the rest is ignored."""
+    if not isinstance(data, dict):
+        return {}
+    out: Json = {}
+    if data.get("theme") in THEMES:
+        out["theme"] = data["theme"]
+    if isinstance(data.get("screens"), list):
+        wanted = ["ai" if s == "claude" else s for s in data["screens"]]  # "claude" was renamed to "ai"
+        screens = [s for s in SCREENS if s in wanted]
+        if screens:  # at least one screen
+            out["screens"] = screens
+    if data.get("rotate") in ROTATE:
+        out["rotate"] = data["rotate"]
+    for key in ("notify", "sound", "claude_limits", "burn_in", "game_mode", "heat_alerts",
+                "update_check", "show_gpu", "show_fans"):
+        if isinstance(data.get(key), bool):
+            out[key] = data[key]
+    if data.get("night_mode") in NIGHT_MODES:
+        out["night_mode"] = data["night_mode"]
+    if data.get("usb_screen") in USB_SCREEN:
+        out["usb_screen"] = data["usb_screen"]
+    if data.get("photo_seconds") in PHOTO_SECONDS:
+        out["photo_seconds"] = data["photo_seconds"]
+    if data.get("night_hours") in NIGHT_HOURS:
+        out["night_hours"] = data["night_hours"]
+    if "cpu_fan" in data and (data["cpu_fan"] is None or isinstance(data["cpu_fan"], str)):
+        out["cpu_fan"] = data["cpu_fan"][:20] if data["cpu_fan"] else None
+    names = data.get("fan_names")
+    if isinstance(names, dict):  # empty name = back to the original name
+        out["fan_names"] = {
+            str(fan)[:20]: name.strip()[:16]
+            for fan, name in names.items()
+            if isinstance(name, str) and name.strip()
+        }
+    return out
+
+
+class ConfigStore:
+    """Also works as a data source: the page gets the config on every reading."""
+
+    name = "config"
+
+    def __init__(self, path: Path = CONFIG_FILE) -> None:
+        self.path = path
+        self._lock = threading.Lock()
+        try:
+            saved = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            saved = {}
+        self._config = {**DEFAULTS, **clean(saved)}
+        self._games = clean_games(saved)
+        # The photo folder stays on the PC (a path, with the user name in it): it's not part
+        # of the config the page gets, and only the PC window changes it, like the banner.
+        folder = saved.get("photos_dir") if isinstance(saved, dict) else None
+        self._photos_dir: str | None = folder if isinstance(folder, str) and folder else None
+        banner = saved.get("banner") if isinstance(saved, dict) else None
+        if isinstance(banner, str):
+            self._config["banner"] = banner[:BANNER_MAX]
+        # Screens added in a newer version start on: anything the saved file has never
+        # seen joins the list (files from before this existed knew the first three).
+        known = saved.get("screens_known") if isinstance(saved, dict) else None
+        if not isinstance(known, list):
+            # AJOLOCODE fork: a fresh install (no file) already got DEFAULT_SCREENS, so nothing
+            # is "new" to it; only old files from before screens_known existed get the extras.
+            known = list(SCREENS) if not saved else ["hardware", "ai", "claude", "pc"]
+        # AJOLOCODE fork (7): only the four default screens join that way; AI, Music and Photos
+        # stay off until turned on in settings.
+        self._config["screens"] = [s for s in SCREENS if s in self._config["screens"]
+                                   or (s not in known and s in DEFAULT_SCREENS)]
+
+    def read(self) -> Json:
+        with self._lock:
+            return dict(self._config)
+
+    def games(self) -> Json:
+        with self._lock:
+            return {"my_games": [dict(g) for g in self._games["my_games"]],
+                    "not_games": list(self._games["not_games"])}
+
+    def set_games(self, my_games: list[Json] | None = None, not_games: list[str] | None = None) -> None:
+        """Changed from the PC window only (POST /config ignores these lists)."""
+        with self._lock:
+            self._games = clean_games({"my_games": self._games["my_games"] if my_games is None else my_games,
+                                       "not_games": self._games["not_games"] if not_games is None else not_games})
+        self.update({})
+
+    def photos_dir(self) -> str | None:
+        with self._lock:
+            return self._photos_dir
+
+    def set_photos_dir(self, folder: str | None) -> None:
+        """From the PC window only (POST /config ignores it)."""
+        with self._lock:
+            self._photos_dir = folder or None
+        self.update({})
+
+    def set_banner(self, text: str) -> None:
+        """From the PC window only (POST /config ignores it)."""
+        with self._lock:
+            self._config["banner"] = " ".join(text.split())[:BANNER_MAX]
+        self.update({})
+
+    def update(self, changes: object) -> Json:
+        with self._lock:
+            self._config.update(clean(changes))
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.path.with_suffix(".tmp")
+            saved = dict(self._config, screens_known=list(SCREENS), photos_dir=self._photos_dir, **self._games)
+            tmp.write_text(json.dumps(saved, indent=2), encoding="utf-8")
+            os.replace(tmp, self.path)
+            return dict(self._config)

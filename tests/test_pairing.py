@@ -7,11 +7,11 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
-from sparescreen import images
-from sparescreen import pairing as pairing_module
-from sparescreen.config import ConfigStore
-from sparescreen.pairing import COOKIE, MAX_FAILURES, Pairing
-from sparescreen.server import serve
+from ajolomonitor import images
+from ajolomonitor import pairing as pairing_module
+from ajolomonitor.config import ConfigStore
+from ajolomonitor.pairing import COOKIE, MAX_FAILURES, Pairing
+from ajolomonitor.server import serve
 
 
 class PairingTest(unittest.TestCase):

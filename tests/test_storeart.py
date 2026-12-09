@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from sparescreen import gameart, games, images
+from ajolomonitor import gameart, games, images
 
 try:
     from PIL import Image

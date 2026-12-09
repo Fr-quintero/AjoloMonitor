@@ -1,8 +1,8 @@
 import time
 import unittest
 
-from sparescreen.demo import DemoPhone
-from sparescreen.usb import PhoneSource, UsbBridge, parse_battery
+from ajolomonitor.demo import DemoPhone
+from ajolomonitor.usb import PhoneSource, UsbBridge, parse_battery
 
 DUMPSYS = """Current Battery Service state:
   AC powered: false

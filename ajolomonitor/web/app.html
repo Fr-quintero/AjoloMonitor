@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>AjoloMonitor</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Icons (2px stroke, text color). Some based on Feather Icons, MIT license. -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></symbol>
+    <symbol id="i-gpu" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="12" rx="2"/><circle cx="8.5" cy="11" r="3"/><path d="M15 9h4M15 13h4M5 17v3"/></symbol>
+    <symbol id="i-ram" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="10" rx="1"/><path d="M6 9v4M10 9v4M14 9v4M18 9v4M5 16v3M9 16v3M15 16v3M19 16v3"/></symbol>
+    <symbol id="i-temp" viewBox="0 0 24 24"><path d="M14 14.76V4a2 2 0 1 0-4 0v10.76a4 4 0 1 0 4 0z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M4 17l6-6-6-6M12 19h8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="10.5" cy="6.5" r="1"/><circle cx="15.5" cy="7.5" r="1"/></symbol>
+    <symbol id="i-game" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M7 10v4M5 12h4M15.5 11h.01M18 13.5h.01"/></symbol>
+    <symbol id="i-fan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7s3 4-2 7M14 12c4 0 7 1 7 4s-4 3-7-2M12 14c0 4-1 7-4 7s-3-4 2-7M10 12c-4 0-7-1-7-4s4-3 7 2"/></symbol>
+    <symbol id="i-net" viewBox="0 0 24 24"><path d="M7 19V5M3 9l4-4 4 4M17 5v14M13 15l4 4 4-4"/></symbol>
+    <symbol id="i-disk" viewBox="0 0 24 24"><path d="M22 12H2M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11zM6 16h.01M10 16h.01"/></symbol>
+    <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 20L9 12l10-8z"/><path d="M5 19V5"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 4l10 8-10 8z"/><path d="M19 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 4h3v16H7zM14 4h3v16h-3z"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  </svg>
+
+  <header class="top">
+    <!-- AJOLOCODE fork: brand, only shown with the AJOLOCODE theme (pixel axolotl from ajolocode.com) -->
+    <span class="brand"><img src="ajolote.png" width="24" height="20" alt="">AJOLOCODE</span>
+    <span id="time" class="time">--:--</span>
+    <span id="date" class="date"></span>
+    <!-- AJOLOCODE fork (6.1): active alerts take the date's place, on every screen, until the
+         problem is gone (no extra row, so no screen loses height) -->
+    <span id="alert-bar" class="alert-bar"></span>
+    <span id="screen-title" class="screen-title"></span>
+    <span id="phone-batt" class="phone-batt" title="this phone's battery"></span>
+    <span id="status" class="dot" title="connection to the PC"></span>
+    <span id="gear" class="gear" title="settings"><svg class="icon"><use xlink:href="#i-sliders"></use></svg></span>
+  </header>
+
+  <main>
+    <!-- Screen 1: hardware -->
+    <section class="screen" data-name="hardware" data-title="Hardware">
+      <div class="hw-grid">
+        <div class="card hw" id="cpu">
+          <!-- CPU usage over the last minutes, faint behind the card (23-history.js) -->
+          <svg class="spark hw-spark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="spark-area"></path><path class="spark-line"></path></svg>
+          <h2><svg class="icon"><use xlink:href="#i-cpu"></use></svg>CPU <span class="hw-name"></span></h2>
+          <div class="hw-body">
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+                <circle class="ring-fill" cx="60" cy="60" r="52"></circle>
+              </svg>
+              <div class="ring-label"><span class="pct">--</span><small>%</small></div>
+            </div>
+            <div class="hw-info">
+              <div class="temp"><svg class="icon"><use xlink:href="#i-temp"></use></svg><span class="temp-value">--</span><small>°C</small><svg class="spark temp-spark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="spark-line"></path></svg></div>
+              <div class="detail extra"></div>
+              <div class="cores"></div>
+              <ul class="rows hw-rows" id="cpu-rows"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="card hw" id="gpu">
+          <!-- GPU usage over the last minutes, faint behind the card (23-history.js) -->
+          <svg class="spark hw-spark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="spark-area"></path><path class="spark-line"></path></svg>
+          <h2><svg class="icon"><use xlink:href="#i-gpu"></use></svg>GPU <span class="hw-name"></span></h2>
+          <div class="hw-body">
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+                <circle class="ring-fill" cx="60" cy="60" r="52"></circle>
+              </svg>
+              <div class="ring-label"><span class="pct">--</span><small>%</small></div>
+            </div>
+            <div class="hw-info">
+              <div class="temp"><svg class="icon"><use xlink:href="#i-temp"></use></svg><span class="temp-value">--</span><small>°C</small><svg class="spark temp-spark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="spark-line"></path></svg></div>
+              <div class="detail extra"></div>
+              <div class="bar"><div class="bar-fill"></div></div>
+              <div class="detail mem"></div>
+              <ul class="rows hw-rows" id="gpu-rows"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="card hw" id="ram">
+          <!-- RAM usage over the last minutes, faint behind the card (23-history.js) -->
+          <svg class="spark hw-spark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="spark-area"></path><path class="spark-line"></path></svg>
+          <h2><svg class="icon"><use xlink:href="#i-ram"></use></svg>RAM <span class="hw-name"></span></h2>
+          <div class="hw-body">
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+                <circle class="ring-fill" cx="60" cy="60" r="52"></circle>
+              </svg>
+              <div class="ring-label"><span class="pct">--</span><small>%</small></div>
+            </div>
+            <div class="hw-info">
+              <div class="big mem"></div>
+              <div class="detail">en uso</div>
+              <ul class="rows hw-rows" id="ram-rows"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AJOLOCODE fork: "Mis créditos", the three AI credits in big cards (27-credits.js) -->
+    <section class="screen" data-name="credits" data-title="Mis cr&eacute;ditos">
+      <div id="credits-grid" class="credits-grid"></div>
+    </section>
+
+    <!-- AJOLOCODE fork (6.3): "Hoy", today's agenda (Google Calendar, read-only; 30-agenda.js) -->
+    <section class="screen" data-name="agenda" data-title="Hoy">
+      <div class="card agenda-card">
+        <h2><svg class="icon"><use xlink:href="#i-calendar"></use></svg>HOY <span id="agenda-updated" class="h2-right"></span></h2>
+        <div id="agenda-list" class="agenda-list"></div>
+      </div>
+    </section>
+
+    <!-- Screen 2: AI coding tools (one card per installed tool, built by app.js) -->
+    <section class="screen" data-name="ai" data-title="AI">
+      <div class="ai-screen">
+        <div id="ai-grid" class="ai-grid"></div>
+        <!-- Tools installed but not in use today: one short line each, under the cards -->
+        <div id="ai-minor" class="ai-minor"></div>
+      </div>
+    </section>
+
+    <!-- Screen 3: what is going on on the PC -->
+    <section class="screen" data-name="pc" data-title="PC">
+      <div class="pc-grid">
+        <div class="card now">
+          <div class="now-block" id="game-block">
+            <h2><svg class="icon"><use xlink:href="#i-game"></use></svg>GAME</h2>
+            <div id="game-name" class="now-name"></div>
+            <div id="game-meta" class="detail"></div>
+          </div>
+          <div class="now-block" id="media-block">
+            <h2><svg class="icon"><use xlink:href="#i-music"></use></svg>SONANDO</h2>
+            <div id="media-title" class="now-name small"></div>
+            <div id="media-meta" class="detail"></div>
+            <div class="bar media-bar"><div id="media-bar" class="bar-fill"></div></div>
+          </div>
+          <!-- AJOLOCODE fork (6.4): small music keys and PC control; each needs a second tap -->
+          <div class="now-block" id="control-block">
+            <h2><svg class="icon"><use xlink:href="#i-sliders"></use></svg>CONTROL <span id="control-status" class="h2-right"></span></h2>
+            <div class="ctl-grid">
+              <button class="ctl" data-action="previous" aria-label="Anterior"><svg class="icon"><use xlink:href="#i-prev"></use></svg></button>
+              <button class="ctl" data-action="play_pause" aria-label="Pausa o reanudar"><svg class="icon"><use xlink:href="#i-play"></use></svg><svg class="icon"><use xlink:href="#i-pause"></use></svg></button>
+              <button class="ctl" data-action="next" aria-label="Siguiente"><svg class="icon"><use xlink:href="#i-next"></use></svg></button>
+              <button class="ctl" data-action="mute">Silenciar</button>
+              <button class="ctl" data-action="lock">Bloquear</button>
+              <button class="ctl" data-action="suspend">Suspender</button>
+            </div>
+          </div>
+          <div class="now-block" id="focus-block">
+            <h2><svg class="icon"><use xlink:href="#i-window"></use></svg>EN PRIMER PLANO</h2>
+            <div id="focus-name" class="now-name small"></div>
+            <div id="focus-meta" class="detail"></div>
+          </div>
+          <div class="now-block grow">
+            <h2><svg class="icon"><use xlink:href="#i-list"></use></svg>APPS CON M&Aacute;S USO</h2>
+            <ul id="top-list" class="rows"></ul>
+          </div>
+          <div id="uptime" class="detail small"></div>
+        </div>
+        <div class="pc-side">
+          <div class="card fans">
+            <h2><svg class="icon"><use xlink:href="#i-fan"></use></svg>FANS</h2>
+            <ul id="fan-list" class="rows"></ul>
+          </div>
+          <div class="card io" id="io-card">
+            <h2><svg class="icon"><use xlink:href="#i-net"></use></svg>RED</h2>
+            <div class="net"><span>↓ <b id="net-down">--</b></span><span>↑ <b id="net-up">--</b></span></div>
+            <div class="net-chart">
+              <svg class="spark net-spark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="spark-area down"></path><path class="spark-line down"></path><path class="spark-line up"></path></svg>
+              <div class="net-peak"><i class="sw sw-down"></i>↓ <i class="sw sw-up"></i>↑ · pico <span id="net-peak">--</span></div>
+            </div>
+            <h2 class="sub-h2"><svg class="icon"><use xlink:href="#i-disk"></use></svg>DISCOS</h2>
+            <ul id="disk-list" class="rows"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 4: what's playing (skipped in the rotation while nothing plays) -->
+    <section class="screen" data-name="music" data-title="Music">
+      <div class="card music">
+        <div class="music-art">
+          <img id="music-art" alt="">
+          <svg class="icon music-placeholder"><use xlink:href="#i-music"></use></svg>
+        </div>
+        <div class="music-info">
+          <div class="music-app"><img id="music-app-icon" alt=""><span id="music-app"></span></div>
+          <div id="music-title" class="music-title"></div>
+          <div id="music-artist" class="music-artist"></div>
+          <div id="music-album" class="detail"></div>
+          <div class="bar music-progress"><div id="music-bar" class="bar-fill"></div></div>
+          <div class="music-times"><span id="music-pos"></span><span id="music-dur"></span></div>
+          <!-- Sent to the player on the PC (paired devices only); a tap here doesn't change screens. -->
+          <div id="music-controls" class="music-controls">
+            <button class="mc" data-action="previous" aria-label="Previous"><svg class="icon"><use xlink:href="#i-prev"></use></svg></button>
+            <button class="mc mc-main" data-action="play_pause" aria-label="Play or pause"><svg class="icon"><use id="mc-play" xlink:href="#i-pause"></use></svg></button>
+            <button class="mc" data-action="next" aria-label="Next"><svg class="icon"><use xlink:href="#i-next"></use></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game mode: the only screen while a game runs (see settings) -->
+    <!-- Screen 5: photos from a folder on the PC (skipped while there are none). Two images
+         take turns, so the next one fades in over the last. -->
+    <section class="screen" data-name="photos" data-title="Photos">
+      <div class="photo-frame">
+        <img id="photo-a" class="photo" alt="">
+        <img id="photo-b" class="photo" alt="">
+      </div>
+    </section>
+
+    <section class="screen" data-name="game" data-title="Game">
+      <div class="game-grid">
+        <div class="card game-card">
+          <div class="game-art"><div id="game-art-bg" class="game-art-bg"></div><img id="game-art" alt=""><svg class="icon game-placeholder"><use xlink:href="#i-game"></use></svg>
+            <div id="g-fps" class="game-fps"><span id="g-fps-v" class="fps-v">--</span><small>FPS</small>
+              <div id="g-fps-sub" class="fps-sub"></div></div></div>
+          <div class="game-head">
+            <img id="game-icon" class="game-icon" alt="">
+            <div class="game-title">
+              <div id="g-name" class="g-name"></div>
+              <div id="g-meta" class="detail"></div>
+            </div>
+          </div>
+        </div>
+        <div class="game-stats">
+          <div class="card stat" id="st-gpu">
+            <h2><svg class="icon"><use xlink:href="#i-gpu"></use></svg>GPU</h2>
+            <div class="stat-big"><span class="v1">--</span><small>%</small><span class="v2"></span></div>
+            <div class="bar"><div class="bar-fill"></div></div>
+            <div class="detail stat-detail"></div>
+          </div>
+          <div class="card stat" id="st-cpu">
+            <h2><svg class="icon"><use xlink:href="#i-cpu"></use></svg>CPU</h2>
+            <div class="stat-big"><span class="v1">--</span><small>%</small><span class="v2"></span></div>
+            <div class="bar"><div class="bar-fill"></div></div>
+            <div class="detail stat-detail"></div>
+          </div>
+          <div class="card stat" id="st-vram">
+            <h2>VRAM</h2>
+            <div class="stat-big"><span class="v1">--</span><small class="unit"></small></div>
+            <div class="bar"><div class="bar-fill"></div></div>
+          </div>
+          <div class="card stat" id="st-ram">
+            <h2><svg class="icon"><use xlink:href="#i-ram"></use></svg>RAM</h2>
+            <div class="stat-big"><span class="v1">--</span><small class="unit"></small></div>
+            <div class="bar"><div class="bar-fill"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- AJOLOCODE fork: which screen this is, as dots along the bottom (only an indicator) -->
+  <div id="tabs" class="tabs"></div>
+
+  <!-- AJOLOCODE fork: fixed footer, one line, no movement (replaces the scrolling message):
+       last update and what's left of each credit, in the order Claude, Antigravity, DeepSeek -->
+  <div id="footer" class="footer">Sin datos</div>
+
+  <!-- Night mode: dims everything, or shows only a clock that moves around (see settings).
+       Placed before the toast so alerts still show on top at night. -->
+  <div id="night-dim" class="night-dim"></div>
+  <div id="night-clock" class="night-clock"><span id="night-time">--:--</span></div>
+
+  <!-- No data for a while (PC off, AjoloMonitor closed, Wi-Fi down): say so instead of
+       showing old numbers as if they were live. Goes away by itself when data returns.
+       When the PC said it was going to sleep, a calmer, dimmer "PC asleep" version. -->
+  <div id="offline" class="offline">
+    <div id="offline-box" class="offline-box">
+      <div id="offline-time" class="offline-time">--:--</div>
+      <div class="offline-status"><svg class="icon offline-icon icon-alert"><use xlink:href="#i-alert"></use></svg><svg class="icon offline-icon icon-moon"><use xlink:href="#i-moon"></use></svg><span id="offline-status">Sin conexi&oacute;n con la PC</span></div>
+      <div id="offline-detail" class="offline-detail">Reconectando&hellip;</div>
+      <div class="offline-hint">&iquest;AjoloMonitor est&aacute; abierto en la PC?</div>
+    </div>
+  </div>
+
+  <!-- Toast shown on top (session finished, theme changed...) -->
+  <div id="toast" class="toast">
+    <svg class="icon toast-icon"><use id="toast-icon" xlink:href="#i-check"></use></svg>
+    <div class="toast-text">
+      <div id="toast-title" class="toast-title"></div>
+      <div id="toast-sub" class="toast-sub"></div>
+    </div>
+  </div>
+
+  <!-- Pairing: shown on devices that haven't typed the code yet. -->
+  <div id="pairing" class="settings">
+    <div class="settings-panel pairing-panel">
+      <h2><svg class="icon"><use xlink:href="#i-sliders"></use></svg>PAIR THIS DEVICE</h2>
+      <p class="pair-help">Type the pairing code shown in the AjoloMonitor terminal on your PC.</p>
+      <input id="pair-code" class="pair-input" type="tel" maxlength="6" placeholder="000000" autocomplete="off">
+      <button id="pair-send" class="set-close pair-send">Pair</button>
+      <p id="pair-msg" class="pair-msg"></p>
+    </div>
+  </div>
+
+  <!-- Settings (gear in the top corner). Saved on the PC. -->
+  <div id="settings" class="settings">
+    <div class="settings-panel">
+      <h2><svg class="icon"><use xlink:href="#i-sliders"></use></svg>SETTINGS</h2>
+      <div id="set-connect" class="set-connect"></div>
+      <!-- AJOLOCODE fork: no theme row; AJOLOCODE is the only theme -->
+      <div class="set-row"><span class="set-label">Screens</span><div id="set-screens" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Switch screens</span><div id="set-rotate" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Each photo</span><div id="set-photo-seconds" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Claude alerts</span><div id="set-notify" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Alert sound</span><div id="set-sound" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Check Claude limits</span><div id="set-claude-limits" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Heat alerts</span><div id="set-heat-alerts" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">GPU card<small>only with a GPU found</small></span><div id="set-show-gpu" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Fans card<small>only with fan sensors</small></span><div id="set-show-fans" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Game mode</span><div id="set-game-mode" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Burn-in protection</span><div id="set-burn-in" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Night mode</span><div id="set-night-mode" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Night hours</span><div id="set-night-hours" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Phone screen (USB)<small>PC locked or night</small></span><div id="set-usb-screen" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Fan names</span><div id="set-fans" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Fan on CPU card</span><div id="set-cpu-fan" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Check for updates<small id="set-update-note"></small></span><div id="set-update-check" class="chips"></div></div>
+      <!-- AJOLOCODE fork (4): MIT credit to the original project, as the license asks -->
+      <p class="set-credits">AjoloMonitor &middot; AJOLOCODE &middot; sobre <a href="https://github.com/gustacassel/SpareScreen" target="_blank" rel="noopener">SpareScreen</a> (MIT)</p>
+      <button id="set-close" class="set-close">Close</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

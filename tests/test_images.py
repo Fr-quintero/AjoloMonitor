@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from sparescreen import gameart, icons, images
+from ajolomonitor import gameart, icons, images
 
 
 class ImagesTest(unittest.TestCase):
@@ -104,7 +104,7 @@ class IconsTest(unittest.TestCase):
             self.assertEqual(icons.exe_icon_png(r"C:\Games\My Game\game.exe"), b"\x89PNG")
             self.assertEqual(icons.exe_icon_png(r"C:\Games\My Game\game.exe"), b"\x89PNG")
         run.assert_called_once()
-        self.assertEqual(run.call_args.kwargs["env"]["SPARESCREEN_EXE"], r"C:\Games\My Game\game.exe")
+        self.assertEqual(run.call_args.kwargs["env"]["AJOLOMONITOR_EXE"], r"C:\Games\My Game\game.exe")
 
     def test_failures_give_none(self):
         with mock.patch.object(icons.sys, "platform", "win32"), \

@@ -10,15 +10,15 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from sparescreen import panel, update
-from sparescreen.config import ConfigStore
+from ajolomonitor import panel, update
+from ajolomonitor.config import ConfigStore
 
 RELEASE = {
     "tag_name": "v0.12.0",
     "html_url": "https://github.com/gustacassel/SpareScreen/releases/tag/v0.12.0",
     "assets": [
-        {"name": "sparescreen-windows-x64.exe", "browser_download_url": "https://example.test/win.exe"},
-        {"name": "sparescreen-linux-x64", "browser_download_url": "https://example.test/linux"},
+        {"name": "ajolomonitor-windows-x64.exe", "browser_download_url": "https://example.test/win.exe"},
+        {"name": "ajolomonitor-linux-x64", "browser_download_url": "https://example.test/linux"},
         {"name": "SHA256SUMS", "browser_download_url": "https://example.test/sums"},
     ],
 }
@@ -47,9 +47,9 @@ class VersionTest(unittest.TestCase):
 
     def test_parse_sums(self):
         digest = "a" * 64
-        text = f"{digest}  sparescreen-linux-x64\n{'B' * 64} *sparescreen-windows-x64.exe\nnot a line\n"
-        self.assertEqual(update.parse_sums(text), {"sparescreen-linux-x64": digest,
-                                                   "sparescreen-windows-x64.exe": "b" * 64})
+        text = f"{digest}  ajolomonitor-linux-x64\n{'B' * 64} *ajolomonitor-windows-x64.exe\nnot a line\n"
+        self.assertEqual(update.parse_sums(text), {"ajolomonitor-linux-x64": digest,
+                                                   "ajolomonitor-windows-x64.exe": "b" * 64})
 
 
 class CheckTest(unittest.TestCase):
@@ -82,14 +82,14 @@ class CheckTest(unittest.TestCase):
 
     def test_only_the_packaged_executable_installs(self):
         updater = update.Updater(current="0.11.0", frozen=False, platform="win32")
-        updater.latest = {"version": "0.12.0", "url": "u", "assets": {"sparescreen-windows-x64.exe": "x",
+        updater.latest = {"version": "0.12.0", "url": "u", "assets": {"ajolomonitor-windows-x64.exe": "x",
                                                                       "SHA256SUMS": "s"}}
         self.assertFalse(updater.can_install())
         self.assertTrue(updater.how())
 
     def test_no_checksums_or_no_file_for_this_system(self):
         updater = update.Updater(current="0.11.0", frozen=True, platform="darwin")
-        updater.latest = {"version": "0.12.0", "url": "u", "assets": {"sparescreen-macos-arm64": "x"}}
+        updater.latest = {"version": "0.12.0", "url": "u", "assets": {"ajolomonitor-macos-arm64": "x"}}
         self.assertFalse(updater.can_install())
         self.assertIn("checksums", updater.how())
         updater.latest["assets"] = {"SHA256SUMS": "s"}
@@ -109,7 +109,7 @@ class CheckTest(unittest.TestCase):
 class InstallTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.exe = Path(self.tmp.name) / "sparescreen-windows-x64.exe"
+        self.exe = Path(self.tmp.name) / "ajolomonitor-windows-x64.exe"
         self.exe.write_bytes(b"the old version")
         self.updater = update.Updater(current="0.11.0", frozen=True, executable=str(self.exe), platform="win32")
         self.updater.latest = {"version": "0.12.0", "url": "u",
@@ -119,7 +119,7 @@ class InstallTest(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def run_install(self, data=NEW, listed="sparescreen-windows-x64.exe", version_output="SpareScreen 0.12.0\n"):
+    def run_install(self, data=NEW, listed="ajolomonitor-windows-x64.exe", version_output="AjoloMonitor 0.12.0\n"):
         sums = f"{hashlib.sha256(NEW).hexdigest()}  {listed}\n"
         ran = subprocess.CompletedProcess([], 0, stdout=version_output, stderr="")
         with mock.patch.object(update, "_get", return_value=sums.encode()), \
@@ -153,7 +153,7 @@ class InstallTest(unittest.TestCase):
         self.check_untouched("checksum")
 
     def test_checksums_without_this_file(self):
-        self.run_install(listed="sparescreen-linux-x64")
+        self.run_install(listed="ajolomonitor-linux-x64")
         self.check_untouched("don't list")
 
     def test_a_file_that_does_not_start_is_not_installed(self):
@@ -171,22 +171,22 @@ class InstallTest(unittest.TestCase):
 class RelaunchTest(unittest.TestCase):
     def test_windows_starts_a_windowless_copy(self):
         with mock.patch.object(sys, "platform", "win32"), \
-                mock.patch.object(sys, "argv", ["sparescreen.exe", "--no-usb"]), \
-                mock.patch.object(sys, "executable", r"C:\Apps\sparescreen.exe"), \
+                mock.patch.object(sys, "argv", ["ajolomonitor.exe", "--no-usb"]), \
+                mock.patch.object(sys, "executable", r"C:\Apps\ajolomonitor.exe"), \
                 mock.patch.object(update.subprocess, "Popen") as popen:
             update.relaunch({"EXTRA": "1"})
         args, kwargs = popen.call_args
-        self.assertEqual(args[0], [r"C:\Apps\sparescreen.exe", "--no-usb", "--background"])
+        self.assertEqual(args[0], [r"C:\Apps\ajolomonitor.exe", "--no-usb", "--background"])
         self.assertEqual(kwargs["env"]["EXTRA"], "1")
         self.assertEqual(kwargs["env"]["PYINSTALLER_RESET_ENVIRONMENT"], "1")
 
     def test_others_replace_the_process(self):
         with mock.patch.object(sys, "platform", "linux"), \
-                mock.patch.object(sys, "argv", ["sparescreen", "--no-usb"]), \
-                mock.patch.object(sys, "executable", "/opt/sparescreen"), \
+                mock.patch.object(sys, "argv", ["ajolomonitor", "--no-usb"]), \
+                mock.patch.object(sys, "executable", "/opt/ajolomonitor"), \
                 mock.patch.object(update.os, "execve", create=True) as execve:
             update.relaunch()
-        self.assertEqual(execve.call_args[0][:2], ("/opt/sparescreen", ["/opt/sparescreen", "--no-usb"]))
+        self.assertEqual(execve.call_args[0][:2], ("/opt/ajolomonitor", ["/opt/ajolomonitor", "--no-usb"]))
 
 
 class PanelTest(unittest.TestCase):
@@ -245,7 +245,7 @@ class ForkDisabledTest(unittest.TestCase):
 
     def test_disabled_never_asks_or_installs(self):
         up = update.Updater(frozen=True, platform="win32", latest_url="http://127.0.0.1:9/never", disabled=True)
-        up.latest = {"version": "99.0.0", "url": "", "assets": {"sparescreen-windows-x64.exe": "x", "SHA256SUMS": "y"}}
+        up.latest = {"version": "99.0.0", "url": "", "assets": {"ajolomonitor-windows-x64.exe": "x", "SHA256SUMS": "y"}}
         up.check()  # returns at once: no request to the unreachable URL
         self.assertFalse(up.enabled())
         self.assertFalse(up.can_install())

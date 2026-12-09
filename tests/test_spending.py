@@ -8,8 +8,8 @@ from datetime import date, datetime
 from pathlib import Path
 from unittest import mock
 
-from sparescreen import spending
-from sparescreen.spending import Ledger
+from ajolomonitor import spending
+from ajolomonitor.spending import Ledger
 
 
 class LedgerTest(unittest.TestCase):

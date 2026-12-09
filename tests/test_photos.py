@@ -10,10 +10,10 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
-from sparescreen import panel, photos
-from sparescreen.config import ConfigStore, clean
-from sparescreen.pairing import Pairing
-from sparescreen.server import serve
+from ajolomonitor import panel, photos
+from ajolomonitor.config import ConfigStore, clean
+from ajolomonitor.pairing import Pairing
+from ajolomonitor.server import serve
 
 
 def write_jpeg(path, size=(3000, 2000)):

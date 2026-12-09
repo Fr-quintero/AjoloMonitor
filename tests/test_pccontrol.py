@@ -11,9 +11,9 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
-from sparescreen import pccontrol
-from sparescreen.config import ConfigStore
-from sparescreen.server import _local, serve
+from ajolomonitor import pccontrol
+from ajolomonitor.config import ConfigStore
+from ajolomonitor.server import _local, serve
 
 
 class RunTest(unittest.TestCase):
@@ -66,7 +66,7 @@ class EndpointTest(unittest.TestCase):
         run.assert_called_once_with("mute")
 
     def test_public_address_refused(self):
-        with mock.patch("sparescreen.server._local", return_value=False), \
+        with mock.patch("ajolomonitor.server._local", return_value=False), \
                 mock.patch.object(pccontrol, "run") as run:
             with self.assertRaises(urllib.error.HTTPError) as err:
                 self.post({"action": "lock"})

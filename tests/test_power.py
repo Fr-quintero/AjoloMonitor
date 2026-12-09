@@ -6,7 +6,7 @@ import time
 import unittest
 from unittest import mock
 
-from sparescreen import power
+from ajolomonitor import power
 from tests.test_usb import FakeAdbBridge
 
 

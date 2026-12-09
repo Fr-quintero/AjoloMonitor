@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from sparescreen import activity, fps, games, panel
-from sparescreen.config import ConfigStore, clean
+from ajolomonitor import activity, fps, games, panel
+from ajolomonitor.config import ConfigStore, clean
 
 STEAM = r"D:\SteamLibrary\steamapps\common\Hollow Peaks\game.exe"
 MINE = r"C:\Games\Minecraft\javaw.exe"

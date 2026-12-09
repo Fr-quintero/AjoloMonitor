@@ -8,11 +8,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from sparescreen import names, pairing as pairing_module
-from sparescreen.config import ConfigStore
-from sparescreen.pairing import COOKIE, Pairing
-from sparescreen.panel import Panel
-from sparescreen.server import serve
+from ajolomonitor import names, pairing as pairing_module
+from ajolomonitor.config import ConfigStore
+from ajolomonitor.pairing import COOKIE, Pairing
+from ajolomonitor.panel import Panel
+from ajolomonitor.server import serve
 
 
 class CandidatesTest(unittest.TestCase):

@@ -6,9 +6,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from sparescreen import images
-from sparescreen.config import DEFAULTS, ConfigStore
-from sparescreen.server import serve
+from ajolomonitor import images
+from ajolomonitor.config import DEFAULTS, ConfigStore
+from ajolomonitor.server import serve
 
 
 class StaticSource:
@@ -106,7 +106,7 @@ class DnsRebindingTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        from sparescreen.pairing import Pairing
+        from ajolomonitor.pairing import Pairing
 
         cls.tmp = tempfile.TemporaryDirectory()
         cls.config = ConfigStore(Path(cls.tmp.name) / "config.json")
