@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ipaddress
 import itertools
 import json
 import mimetypes
@@ -12,7 +13,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Iterable, List, Optional
 from urllib.parse import parse_qs, urlparse
 
-from . import images, names
+from . import images, names, pccontrol
 from .history import History
 from .pairing import LOCAL_ADDRESSES, LOCAL_HOSTS, host_name
 from .shapes import Json, Source
@@ -24,6 +25,18 @@ if TYPE_CHECKING:
 
 WEB_DIR = Path(__file__).parent / "web"
 APP_DIR = WEB_DIR / "app"
+
+
+def _local(address: str) -> bool:
+    """AJOLOCODE fork: this PC (USB arrives as localhost) or the home network, never a public
+    address. The PC control (pccontrol.py) only answers these."""
+    try:
+        ip = ipaddress.ip_address(address.split("%")[0])
+    except ValueError:
+        return False
+    mapped = getattr(ip, "ipv4_mapped", None)
+    ip = mapped or ip
+    return ip.is_loopback or ip.is_private or ip.is_link_local
 
 
 def app_js() -> str:
@@ -244,6 +257,13 @@ def make_handler(hub: Hub, config: Optional[ConfigStore], pairing: Optional[Pair
                     self.send_error(401)
                     return
                 self._send_json(200, {"ok": media.control(str(data.get("action", "")))})
+            elif path == "/control":
+                # AJOLOCODE fork (6.4): music keys, mute, lock and suspend. Only a paired device
+                # (or this PC / USB) on the local network: never from the internet.
+                if not self._trusted() or not _local(self.client_address[0]) or not isinstance(data, dict):
+                    self.send_error(401)
+                    return
+                self._send_json(200, pccontrol.run(str(data.get("action", ""))))
             elif path == "/config" and config is not None:
                 if not self._trusted():
                     self.send_error(401)

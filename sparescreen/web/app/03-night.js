@@ -6,14 +6,21 @@
   var nightOn = false;
   var nightWakeUntil = 0;  // a tap at night shows the dashboard for a while
 
+  // AJOLOCODE fork (6.5): 2-3 px in a random direction every 5 minutes (upstream: up to
+  // 3 px every minute), never 0, so it always moves but too little to notice.
+  function burnStep() {
+    var px = 2 + Math.round(Math.random());
+    return Math.random() < 0.5 ? -px : px;
+  }
+
   function shiftContent() {
-    var x = cfg.burn_in ? Math.round(Math.random() * 6 - 3) : 0;
-    var y = cfg.burn_in ? Math.round(Math.random() * 6 - 3) : 0;
+    var x = cfg.burn_in ? burnStep() : 0;
+    var y = cfg.burn_in ? burnStep() : 0;
     var t = "translate(" + x + "px," + y + "px)";
     document.body.style.webkitTransform = t;
     document.body.style.transform = t;
   }
-  setInterval(shiftContent, 60000);
+  setInterval(shiftContent, 5 * 60000);
 
   function isNightTime(now) {
     var parts = (cfg.night_hours || "23-7").split("-");

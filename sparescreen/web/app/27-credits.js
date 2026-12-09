@@ -3,7 +3,11 @@
   // Each: what's left in big type, the detail in one line, the time of the last good
   // reading, and red when it's low. Never a made-up number: missing data says why.
 
-  var CREDIT_LOW_PCT = 15;  // % left under which Claude / Antigravity turn red
+  var CREDIT_LOW_PCT = 15;  // fallback; the real one comes from config.py (cfg.alert_limits.credit_pct)
+
+  function creditLowPct() {
+    return (cfg.alert_limits && cfg.alert_limits.credit_pct) || CREDIT_LOW_PCT;
+  }
 
   function creditCard(name, info) {
     // info: {big, unit, sub, lines[], updated, low, note, na}
@@ -36,7 +40,7 @@
     for (var i = 0; i < limits.length; i++) {
       var w = limits[i];
       var left = w.renewed ? 100 : Math.max(0, 100 - Math.round(w.percent));
-      if (!w.renewed && left < CREDIT_LOW_PCT) low = true;
+      if (!w.renewed && left < creditLowPct()) low = true;
       if (w !== main) {
         lines.push((w.weekly ? w.label.replace("Week", "Semana") : w.label) + " " + left + "%" +
                    (w.renewed ? " (renovado)" : " \u00b7 reinicia " + resetText(w.resets_at, w.weekly)));

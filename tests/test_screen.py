@@ -6,7 +6,7 @@ from unittest import mock
 
 from sparescreen import screen
 from sparescreen.config import clean
-from sparescreen.usb import UsbBridge
+from sparescreen.usb import NIGHT_BRIGHTNESS, UsbBridge
 
 
 class Config:
@@ -65,7 +65,8 @@ class HowTest(unittest.TestCase):
     def test_dim_then_back_to_the_users_brightness(self):
         bridge = self.bridge()
         bridge._rest_screen("SER1", "dim")
-        self.assertEqual(bridge._run.settings, {"screen_brightness": "1", "screen_brightness_mode": "0"})
+        # AJOLOCODE fork (6.5): dims to 30%, not to 1
+        self.assertEqual(bridge._run.settings, {"screen_brightness": str(NIGHT_BRIGHTNESS), "screen_brightness_mode": "0"})
         bridge._rest_screen("SER1", "dim")  # nothing new while it stays dimmed
         calls = len(bridge._run.calls)
         bridge._rest_screen("SER1", None)

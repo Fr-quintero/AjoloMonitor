@@ -25,15 +25,16 @@ import urllib.request
 from typing import Callable, Optional
 
 from . import __version__, envfile
+from .config import ALERT_DEEPSEEK_USD, CNY_PER_USD
 from .shapes import Json
 from .update import ssl_context
 
 URL = "https://api.deepseek.com/user/balance"
 KEY_NAME = "DEEPSEEK_API_KEY"
 REFRESH = 60  # seconds between requests (the fork's rule: balances at most once a minute)
-# Below this the card turns red: 5 USD, and about the same in yuan (5 USD ~ 36 CNY at
-# ~7.2 CNY per dollar; a fixed approximation, not a live exchange rate).
-LOW = {"USD": 5.0, "CNY": 36.0}
+# Below this the card turns red: ALERT_DEEPSEEK_USD (config.py), and about the same in yuan
+# (a fixed approximation, CNY_PER_USD, not a live exchange rate).
+LOW = {"USD": ALERT_DEEPSEEK_USD, "CNY": round(ALERT_DEEPSEEK_USD * CNY_PER_USD, 2)}
 
 Fetch = Callable[[str, str], bytes]  # (url, key) -> response body; raises on failure
 

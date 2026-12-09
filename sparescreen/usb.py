@@ -21,6 +21,7 @@ from .shapes import Json
 
 # On Windows, avoids opening a console window on every adb call.
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+NIGHT_BRIGHTNESS = round(255 * 0.30)  # AJOLOCODE fork (6.5): night / PC locked, 30% backlight
 
 
 def find_adb(explicit: str | None = None) -> str | None:
@@ -195,7 +196,9 @@ class UsbBridge:
             saved = {name: self._run("-s", serial, "shell", "settings", "get", "system", name).strip()
                      for name in ("screen_brightness", "screen_brightness_mode")}
             self._run("-s", serial, "shell", "settings", "put", "system", "screen_brightness_mode", "0")
-            self._run("-s", serial, "shell", "settings", "put", "system", "screen_brightness", "1")
+            # AJOLOCODE fork (6.5): 30% of full brightness (Android's scale is 0-255), so the
+            # dark night mode stays readable. Upstream dropped it to 1.
+            self._run("-s", serial, "shell", "settings", "put", "system", "screen_brightness", str(NIGHT_BRIGHTNESS))
             self._rested[serial] = {"how": "dim", "saved": saved}
         elif wanted == "off":
             self._run("-s", serial, "shell", "input", "keyevent", "KEYCODE_SLEEP")

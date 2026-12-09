@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import time
 from typing import TYPE_CHECKING, Optional
@@ -83,6 +84,9 @@ class SystemSource:
             return self._disks
         self._disks_at = time.time()
         disks: list[Json] = []
+        # AJOLOCODE fork: the system disk (C: on Windows, / elsewhere) is the one the
+        # "disk almost full" alert watches.
+        system = (os.environ.get("SystemDrive", "C:") + "\\") if sys.platform == "win32" else "/"
         for part in psutil.disk_partitions(all=False):
             if "cdrom" in part.opts or part.fstype in ("", "squashfs", "tmpfs"):
                 continue
@@ -95,6 +99,7 @@ class SystemSource:
                 "percent": usage.percent,
                 "free": usage.free,
                 "total": usage.total,
+                "system": part.mountpoint.lower() == system.lower(),
             })
         self._disks = disks
         return disks

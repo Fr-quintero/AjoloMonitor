@@ -52,6 +52,8 @@
     <span id="status" class="dot" title="connection to the PC"></span>
     <span id="gear" class="gear" title="settings"><svg class="icon"><use xlink:href="#i-sliders"></use></svg></span>
   </header>
+  <!-- AJOLOCODE fork (6.1): active alerts, on every screen, until the problem is gone -->
+  <div id="alert-bar" class="alert-bar"></div>
 
   <main>
     <!-- Screen 1: hardware -->
@@ -124,7 +126,10 @@
 
     <!-- AJOLOCODE fork: "Mis créditos", the three AI credits in big cards (27-credits.js) -->
     <section class="screen" data-name="credits" data-title="Mis cr&eacute;ditos">
-      <div id="credits-grid" class="credits-grid"></div>
+      <div class="credits-screen">
+        <div id="credits-alerts" class="credits-alerts"></div>
+        <div id="credits-grid" class="credits-grid"></div>
+      </div>
     </section>
 
     <!-- Screen 2: AI coding tools (one card per installed tool, built by app.js) -->
@@ -151,6 +156,18 @@
             <div id="media-meta" class="detail"></div>
             <div class="bar media-bar"><div id="media-bar" class="bar-fill"></div></div>
           </div>
+          <!-- AJOLOCODE fork (6.4): control the PC; every button needs a second tap to act -->
+          <div class="now-block" id="control-block">
+            <h2><svg class="icon"><use xlink:href="#i-sliders"></use></svg>CONTROL <span id="control-status" class="h2-right"></span></h2>
+            <div class="ctl-grid">
+              <button class="ctl" data-action="previous" data-label="Anterior">Anterior</button>
+              <button class="ctl" data-action="play_pause" data-label="Pausa / Play">Pausa / Play</button>
+              <button class="ctl" data-action="next" data-label="Siguiente">Siguiente</button>
+              <button class="ctl" data-action="mute" data-label="Silenciar">Silenciar</button>
+              <button class="ctl" data-action="lock" data-label="Bloquear">Bloquear</button>
+              <button class="ctl" data-action="suspend" data-label="Suspender">Suspender</button>
+            </div>
+          </div>
           <div class="now-block" id="focus-block">
             <h2><svg class="icon"><use xlink:href="#i-window"></use></svg>IN FOCUS</h2>
             <div id="focus-name" class="now-name small"></div>
@@ -167,7 +184,7 @@
             <h2><svg class="icon"><use xlink:href="#i-fan"></use></svg>FANS</h2>
             <ul id="fan-list" class="rows"></ul>
           </div>
-          <div class="card io">
+          <div class="card io" id="io-card">
             <h2><svg class="icon"><use xlink:href="#i-net"></use></svg>NETWORK</h2>
             <div class="net"><span>↓ <b id="net-down">--</b></span><span>↑ <b id="net-up">--</b></span></div>
             <div class="net-chart">

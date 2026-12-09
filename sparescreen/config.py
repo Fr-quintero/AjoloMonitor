@@ -23,6 +23,16 @@ USB_SCREEN = ("keep", "dim", "off")  # what to do with a USB phone's screen (see
 PHOTO_SECONDS = (5, 10, 20, 30, 60)  # how long each photo stays on the Photos screen
 BANNER_MAX = 200  # characters of the scrolling message
 
+# AJOLOCODE fork: alert thresholds (6.1). Past these the card turns red, pulses and chimes,
+# and the alert stays until the problem is gone.
+ALERT_TEMP = 85          # °C, CPU or GPU
+ALERT_DISK_FREE = 10     # % free on the system disk
+ALERT_DEEPSEEK_USD = 5.0  # DeepSeek balance, in USD (or its equivalent)
+ALERT_CREDIT_PCT = 15    # % left of a Claude / Antigravity window
+CNY_PER_USD = 7.2        # fixed rate, only to compare a yuan balance with ALERT_DEEPSEEK_USD
+ALERT_LIMITS: Json = {"temp": ALERT_TEMP, "disk_free": ALERT_DISK_FREE,
+                      "deepseek_usd": ALERT_DEEPSEEK_USD, "credit_pct": ALERT_CREDIT_PCT}
+
 DEFAULTS: Json = {
     "theme": "ajolocode",  # AJOLOCODE fork (upstream: "graphite")
     "screens": list(SCREENS),
@@ -35,12 +45,13 @@ DEFAULTS: Json = {
     "burn_in": True,  # shift the content a few pixels every minute (protects OLED screens)
     "game_mode": True,  # while a game runs, show only the game screen
     "heat_alerts": True,  # alert when the CPU, GPU or a drive stays near its limit
-    "usb_screen": "keep",  # phone on USB while the PC is locked or at night: keep, dim or off
-    "night_mode": "off",
-    "night_hours": "23-7",
+    "usb_screen": "dim",  # AJOLOCODE fork (6.5): at night the USB phone's backlight drops to 30% (upstream: keep)
+    "night_mode": "dim",  # AJOLOCODE fork (6.5): automatic dark night mode (upstream: off)
+    "night_hours": "22-7",  # AJOLOCODE fork (6.5): 22:00-07:00 (upstream: 23-7)
     "update_check": True,  # ask GitHub now and then for a newer release (see update.py)
     "photo_seconds": 10,
     "banner": "",  # the scrolling message at the bottom; written in the PC window only
+    "alert_limits": ALERT_LIMITS,  # AJOLOCODE fork: read-only here, change the constants above
 }
 
 CONFIG_FILE = Path.home() / ".sparescreen" / "config.json"

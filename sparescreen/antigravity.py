@@ -32,10 +32,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
+from .config import ALERT_CREDIT_PCT
 from .shapes import Json
 
 REFRESH = 120  # seconds; each run takes ~5 s of the agy process
-LOW = 15.0     # % remaining under which the card turns red
+LOW = float(ALERT_CREDIT_PCT)  # % remaining under which the card turns red (config.py)
 COMMAND = ["usage", "--json"]
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 _LOGGED_OUT = re.compile(r"sign.?in|log.?in|not authenticated|unauthenticated|credentials", re.I)
