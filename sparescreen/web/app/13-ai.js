@@ -165,6 +165,7 @@
     renderMinor(active.length ? earlier : []);
     // AJOLOCODE fork: API balances (DeepSeek) get their own card under the CLI tools.
     var balances = data.deepseek && data.deepseek.installed ? [deepseekCard(data.deepseek)] : [];
+    if (data.antigravity && data.antigravity.installed) balances.push(antigravityCard(data.antigravity));
     // No Claude Code CLI on this PC (Claude only through Hermes): say so, without numbers.
     if (data.claude && data.claude.installed === false) {
       var noCli = el("div", "card ai-card ds-card");

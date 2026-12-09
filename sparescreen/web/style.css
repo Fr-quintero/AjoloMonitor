@@ -189,6 +189,12 @@ small { font-size: .5em; color: var(--muted); margin-left: 2px; }
 .limit-left { margin-top: 2px; }
 .ai-grid.single .ll-when { display: none; }
 .ai-grid.triple .ai-model, .ai-grid.triple .limit-left { display: none; }  /* three tools: as upstream */
+/* Antigravity: one row per model group, the % left of its tightest window */
+.ag-row { margin-top: 6px; }
+.ag-head { display: flex; align-items: baseline; }
+.ag-name { font-size: 16px; }
+.ag-pct { margin-left: auto; font-size: 30px; font-weight: 300; font-variant-numeric: tabular-nums; }
+.ag-row.low .ag-pct, .ag-row.low .ag-name { color: var(--hot); }
 
 .sessions { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; overflow: hidden; }
 .sessions li { display: flex; align-items: center; padding: 5px 0; font-size: 15px; }
@@ -492,6 +498,8 @@ small { font-size: .5em; color: var(--muted); margin-left: 2px; }
   .ds-total.na { font-size: 7vh; }
   .ds-split { font-size: 4vh; }
   .ds-note { font-size: 4.5vh; }
+  .ag-pct { font-size: 8vh; }
+  .ag-name { font-size: 4.5vh; }
 
   .music { flex-direction: row; }
   .music-art { width: 72vh; height: 72vh; max-width: none; max-height: none; margin: 0 20px 0 4px; }
