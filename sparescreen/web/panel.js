@@ -203,6 +203,25 @@
     $("photos-status").textContent = status;
   }
 
+  // AJOLOCODE fork (6.3): Google sign-in for the "Hoy" screen
+  function renderGoogle(g) {
+    if (!g) return;
+    var text;
+    if (g.login === "waiting") text = "Esperando a Google en el navegador\u2026";
+    else if (g.signed_in) text = "Conectado" + (g.account ? " como " + g.account : "") + ".";
+    else if (!g.client) text = "Sin configurar.";
+    else text = "Inicia sesi\u00f3n para ver tu agenda en el tel\u00e9fono.";
+    if (g.login && g.login !== "waiting") text += " " + g.login;
+    $("google-status").textContent = text;
+    $("google-login").style.display = g.client && !g.signed_in ? "" : "none";
+    $("google-logout").style.display = g.signed_in ? "" : "none";
+    $("google-setup").style.display = g.client ? "none" : "";
+    $("dot-agenda").className = "tab-dot" + (g.signed_in ? "" : " warn");
+  }
+  $("google-login").addEventListener("click", function () { act("google_login"); });
+  $("google-logout").addEventListener("click", function () { act("google_logout"); });
+  $("google-folder").addEventListener("click", function (e) { e.preventDefault(); act("google_client_folder"); });
+
   $("photos-pick").addEventListener("click", function () { act("photos_pick"); });
   $("photos-save").addEventListener("click", function () { act("photos_set", { folder: $("photos-folder").value }); });
   $("photos-clear").addEventListener("click", function () { act("photos_clear"); });
@@ -325,6 +344,7 @@
     }
     renderDevices(state.devices);
     if (state.games) renderGames(state.games);
+    renderGoogle(state.google);
     renderChecks(state.checks);
     renderUpdate(state.update);
     renderDisplay(state.display);

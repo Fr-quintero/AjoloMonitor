@@ -3,7 +3,8 @@
   // All-day ones first. On Saturdays the workshop's maintenance jobs (Piedras Negras) get
   // their own group. Missing setup or network says so, never invents.
 
-  var AGENDA_STATE = { no_key: "Sin configurar", bad_key: "Direcci\u00f3n del calendario inv\u00e1lida",
+  var AGENDA_STATE = { no_key: "Sin configurar", no_login: "Inicia sesi\u00f3n en Google en la PC",
+                       api_off: "Activa Google Calendar API", bad_key: "Direcci\u00f3n del calendario inv\u00e1lida",
                        offline: "Sin conexi\u00f3n", error: "Error al leer el calendario", loading: "Cargando\u2026" };
   var agendaShown = null;
 
@@ -66,8 +67,10 @@
     var stamp = "";
     if (!ag || ag.error) {
       agendaMessage(box, "Sin datos");
-    } else if (ag.state === "no_key") {
-      agendaMessage(box, "Sin configurar", "Falta GOOGLE_CALENDAR_ICS en .env");
+    } else if (ag.state === "no_login") {
+      agendaMessage(box, "Inicia sesi\u00f3n en Google en la PC", "Ventana de SpareScreen en la PC \u203a pesta\u00f1a Agenda");
+    } else if (ag.state === "api_off") {
+      agendaMessage(box, "Activa Google Calendar API", "En tu proyecto de Google Cloud \u203a APIs y servicios");
     } else if (ag.state !== "ok" && !ag.updated_at) {
       agendaMessage(box, AGENDA_STATE[ag.state] || "Sin datos");
     } else {

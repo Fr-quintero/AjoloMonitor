@@ -27,7 +27,7 @@ try:
 except ImportError:  # a git checkout updated without reinstalling: no QR, the code still works
     qrcode = None  # type: ignore[assignment]
 
-from . import autostart, fps, lhm, names
+from . import autostart, fps, google_auth, lhm, names
 from . import photos as photo_folder
 from .games import same_exe
 from .shapes import Activity, Check, Json
@@ -155,6 +155,7 @@ class Panel:
             "update": self.updater.state() if self.updater else None,
             "display": self.display(),
             "autostart": bool(autostart.status()),
+            "google": google_auth.shared().status(),  # AJOLOCODE fork (6.3): the Agenda tab
             "autostart_label": "Start with Windows" if sys.platform == "win32" else "Start when I log in",
             "message": message,
         }
@@ -422,6 +423,15 @@ class Panel:
             text = data.get("text")
             self.config.set_banner(text if isinstance(text, str) else "")
             self.message = "Message saved." if self.config.read()["banner"] else "Message removed."
+        elif action == "google_login":  # AJOLOCODE fork (6.3)
+            self.message = google_auth.shared().start_login() or \
+                "Se abri\u00f3 el navegador: elige tu cuenta de Google y da permiso de solo lectura."
+        elif action == "google_logout":
+            google_auth.shared().logout()
+            self.message = "Sesi\u00f3n de Google cerrada en esta PC."
+        elif action == "google_client_folder":
+            os.makedirs(google_auth.HOME, exist_ok=True)
+            webbrowser.open(google_auth.HOME.as_uri())
         elif action == "update_install" and self.updater:
             self.updater.install()
         elif action == "update_check_now" and self.updater:

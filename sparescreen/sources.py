@@ -116,10 +116,11 @@ def default_sources(config: Optional[ConfigStore] = None) -> list[Source]:
     from .media import MediaSource
     from .spending import Ledger
     from .agenda import AgendaSource
+    from .google_auth import shared as google_auth
 
     claude = ClaudeSource(probe=LimitsProbe(), probe_enabled=lambda: bool(config and config.read()["claude_limits"]),
                           usage=UsageReader())
     activity = ActivitySource(config=config, auto=AutoDetect() if sys.platform == "win32" else None)
     # AJOLOCODE fork (7): no CodexSource / GeminiSource (not used; their modules stay).
-    return [SystemSource(), claude, AntigravitySource(), DeepSeekSource(ledger=Ledger()), AgendaSource(),
+    return [SystemSource(), claude, AntigravitySource(), DeepSeekSource(ledger=Ledger()), AgendaSource(google=google_auth()),
             activity, FpsSource(activity), MediaSource()]

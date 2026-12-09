@@ -85,7 +85,7 @@ class SourceTest(unittest.TestCase):
         self.assertEqual(AgendaSource(urls=lambda: None, background=False).read()["state"], "loading")
         src = AgendaSource(urls=lambda: "", background=False)
         src.refresh()
-        self.assertEqual(src.read()["state"], "no_key")
+        self.assertEqual(src.read()["state"], "no_login")
 
         good = ics(f"UID:a\nSUMMARY:Cita\nDTSTART:{stamp(datetime.now().astimezone() + timedelta(hours=1))}")
         answers = [good]

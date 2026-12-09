@@ -32,6 +32,7 @@
   <nav class="tabs">
     <button class="tab" data-tab="phone">Phone<span id="dot-phone" class="tab-dot"></span></button>
     <button class="tab" data-tab="games">Games<span id="dot-games" class="tab-dot"></span></button>
+    <button class="tab" data-tab="agenda">Agenda<span id="dot-agenda" class="tab-dot"></span></button>
     <button class="tab" data-tab="display">Display<span id="dot-display" class="tab-dot"></span></button>
     <button class="tab" data-tab="status">Status<span id="dot-status" class="tab-dot"></span></button>
   </nav>
@@ -91,6 +92,25 @@
       <section class="card" id="not-games-card">
         <h2>Never a game</h2>
         <ul id="not-games" class="rows"></ul>
+      </section>
+    </div>
+
+    <!-- AJOLOCODE fork (6.3): sign in with Google to read the calendar (read-only) -->
+    <div class="page" data-page="agenda">
+      <section class="card">
+        <h2>Google Calendar <span class="muted small plain">la pantalla "Hoy" del tel&eacute;fono, solo lectura</span></h2>
+        <p id="google-status" class="big-line"></p>
+        <p>
+          <button id="google-login" class="btn">Iniciar sesi&oacute;n con Google</button>
+          <button id="google-logout" class="btn small">Cerrar sesi&oacute;n</button>
+        </p>
+        <p id="google-setup" class="muted small">
+          Falta el cliente OAuth: crea uno gratis en Google Cloud (tipo "App de escritorio"), descarga su JSON
+          y gu&aacute;rdalo como <code>google-client.json</code> en
+          <a href="#" id="google-folder">tu carpeta .sparescreen</a>. Luego vuelve a esta pesta&ntilde;a.
+        </p>
+        <p class="muted small">SpareScreen nunca ve tu contrase&ntilde;a: inicias sesi&oacute;n en la p&aacute;gina de Google.
+          El permiso se guarda solo en esta PC (<code>.sparescreen\google-token.json</code>).</p>
       </section>
     </div>
 

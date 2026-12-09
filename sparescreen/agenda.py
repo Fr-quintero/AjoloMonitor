@@ -1,6 +1,9 @@
 """Today's and tomorrow's agenda from Google Calendar (AJOLOCODE fork, 6.3). Read-only.
 
-No OAuth and no Google Cloud project: Google Calendar gives each calendar a "secret address
+Two ways, the first one that is set up wins:
+1. Signed in with Google on this PC (google_auth.py, the PC window's "Agenda" tab): the
+   Calendar API, read-only scope, every calendar checked in Google Calendar.
+2. Without signing in: Google Calendar gives each calendar a "secret address
 in iCal format" (Settings > your calendar > Integrate calendar). That URL goes in .env as
 GOOGLE_CALENDAR_ICS (several calendars: separate them with spaces). It can only READ, it
 never writes to the calendar, and it is never shown on the page or saved anywhere else.
@@ -13,16 +16,19 @@ cancelled single occurrences (RECURRENCE-ID) are respected.
 
 from __future__ import annotations
 
+import json
 import re
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone, tzinfo
 from typing import Callable, Iterator, Optional
 
 from . import __version__, envfile
 from .config import WORKSHOP_WORDS
+from .google_auth import GoogleAuth
 from .shapes import Json
 from .update import ssl_context
 
@@ -227,13 +233,53 @@ def upcoming(events: list[Json], now: Optional[datetime] = None, limit: int = MA
     return out[:limit]
 
 
+API = "https://www.googleapis.com/calendar/v3"
+
+
+def _api_time(value: Json) -> tuple[datetime, bool]:
+    """A Calendar API start/end ({"dateTime": ...} or {"date": ...}) -> (datetime, all_day)."""
+    if value.get("dateTime"):
+        return datetime.fromisoformat(str(value["dateTime"]).replace("Z", "+00:00")).astimezone(), False
+    return datetime.strptime(str(value["date"]), "%Y-%m-%d").astimezone(), True
+
+
+def api_events(items: list[Json]) -> list[Json]:
+    """Calendar API events (already expanded, singleEvents=true) in parse_events()' shape."""
+    out: list[Json] = []
+    for item in items:
+        if not isinstance(item, dict) or item.get("status") == "cancelled":
+            continue
+        try:
+            start, all_day = _api_time(item.get("start") or {})
+            end = _api_time(item["end"])[0] if isinstance(item.get("end"), dict) else None
+        except (KeyError, ValueError, TypeError):
+            continue
+        out.append({"uid": item.get("id"), "title": str(item.get("summary") or ""), "start": start, "end": end,
+                    "all_day": all_day, "rrule": None, "exdates": set(), "recurrence_id": None})
+    return out
+
+
+def _api_get(path: str, token: str, params: Json) -> Json:
+    url = API + path + "?" + urllib.parse.urlencode(params)
+    req = urllib.request.Request(url, headers={"Authorization": "Bearer " + token,
+                                               "User-Agent": f"SpareScreen/{__version__}"})
+    with urllib.request.urlopen(req, timeout=20, context=ssl_context()) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("unexpected answer")
+    return data
+
+
 class AgendaSource:
     name = "agenda"
 
     def __init__(self, fetch: Fetch = _fetch, urls: Callable[[], Optional[str]] = lambda: envfile.get(KEY_NAME),
-                 refresh: float = REFRESH, background: bool = True) -> None:
+                 refresh: float = REFRESH, background: bool = True, google: Optional[GoogleAuth] = None,
+                 api_get: Callable[[str, str, Json], Json] = _api_get) -> None:
         self.fetch = fetch
         self.urls = urls
+        self.google = google
+        self.api_get = api_get
         self.refresh_every = refresh
         self.background = background
         self._lock = threading.Lock()
@@ -242,18 +288,44 @@ class AgendaSource:
         self.events: list[Json] = []       # raw, re-filtered on every read (time moves on)
         self.updated_at: Optional[float] = None
 
+    def _from_google(self, token: str) -> list[Json]:
+        now = datetime.now().astimezone()
+        start = datetime.combine(now.date(), datetime.min.time()).astimezone()
+        params = {"timeMin": start.isoformat(), "timeMax": (start + timedelta(days=2)).isoformat(),
+                  "singleEvents": "true", "orderBy": "startTime", "maxResults": "50"}
+        calendars = self.api_get("/users/me/calendarList", token, {"minAccessRole": "reader"}).get("items") or []
+        events: list[Json] = []
+        for cal in calendars:
+            if not isinstance(cal, dict) or not cal.get("id") or cal.get("selected") is False:
+                continue
+            if cal.get("primary") and self.google is not None:
+                self.google.remember_account(str(cal["id"]))
+            path = "/calendars/" + urllib.parse.quote(str(cal["id"]), safe="") + "/events"
+            events.extend(api_events(self.api_get(path, token, params).get("items") or []))
+        return events
+
     def refresh(self) -> None:
         raw = (self.urls() or "").split()
-        if not raw:
-            with self._lock:
-                self.state, self.events, self.updated_at = "no_key", [], None
-            return
         events: list[Json] = []
         try:
-            for url in raw:
-                events.extend(parse_events(self.fetch(url)))
+            token = self.google.access_token() if self.google is not None else None
+            if token:
+                events = self._from_google(token)
+            elif raw:
+                for url in raw:
+                    events.extend(parse_events(self.fetch(url)))
+            else:
+                with self._lock:
+                    self.state, self.events, self.updated_at = "no_login", [], None
+                return
+        except PermissionError:  # the Google sign-in was revoked or expired
+            with self._lock:
+                self.state, self.events, self.updated_at = "no_login", [], None
+            return
         except urllib.error.HTTPError as e:
-            state = "bad_key" if e.code in (401, 403, 404) else "error"
+            # 403 from the API usually means "Google Calendar API" isn't enabled in the project
+            state = "api_off" if e.code == 403 and "googleapis" in str(e.url) else \
+                "bad_key" if e.code in (401, 403, 404) else "error"
         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError):
             state = "offline"
         except ValueError:
