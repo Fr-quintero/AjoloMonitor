@@ -80,13 +80,25 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 - Windows deja que **dos procesos escuchen el mismo puerto** (8766): antes de relanzar el agente
   de código, mata todos los PID de `netstat -ano | grep ':8766 '`, no solo uno.
 
+## Google Calendar: crear el cliente OAuth (una sola vez, gratis)
+
+1. https://console.cloud.google.com → crear proyecto (p. ej. "SpareScreen").
+2. APIs y servicios → Biblioteca → **Google Calendar API** → Habilitar.
+3. Google Auth Platform (pantalla de consentimiento) → Comenzar: nombre de la app, tu correo,
+   público **Externo**. En **Público**, pulsa **Publicar app** (En producción): en modo "Prueba"
+   Google borra el permiso cada 7 días. Al iniciar sesión saldrá "Google no verificó esta app":
+   Configuración avanzada → Ir a SpareScreen (es tu propia app).
+4. Clientes → Crear cliente → tipo **App de escritorio** → Crear → **Descargar JSON**.
+5. Guardar ese archivo como `%USERPROFILE%\.sparescreen\google-client.json`.
+6. Ventana de SpareScreen en la PC → pestaña **Agenda** → **Iniciar sesión con Google**.
+
 ## Fase 6 (qué hay y dónde)
 
 | Parte | Dónde | Notas |
 |---|---|---|
 | 6.1 Alertas | `config.py` (`ALERT_*`), `web/app/28-alerts.js` | CPU/GPU ≥ 85 °C, disco del sistema < 10 % libre, DeepSeek < 5 USD, Claude/Antigravity < 15 %. Etiqueta roja en la barra superior (en lugar de la fecha) en todas las pantallas, tarjeta con borde rojo que pulsa, un sonido solo cuando aparece una alerta nueva. |
 | 6.2 Gasto en pesos | `spending.py`, `~/.sparescreen/gasto.json` | Solo cuenta lo que baja el saldo de DeepSeek (las recargas no). `MXN_POR_USD` en `.env` (17 por defecto). Claude y Antigravity son suscripción: $0 extra. Línea "Hoy $X / Semana $Y MXN · corte DD/MM" (corte = lunes de la semana). |
-| 6.3 Hoy (agenda) | `agenda.py`, `web/app/30-agenda.js`, pantalla `agenda` (título "Hoy") | Dirección secreta iCal de Google Calendar en `GOOGLE_CALENDAR_ICS` (`.env`). Solo lectura, sin OAuth. Citas de hoy con hora y duración, cada 15 min; "Sin citas hoy" si no hay. Sábados: grupo aparte "TALLER · PIEDRAS NEGRAS" con los eventos cuyo título tenga `WORKSHOP_WORDS` (`config.py`). Necesita `tzdata` en Windows. |
+| 6.3 Hoy (agenda) | `agenda.py`, `google_auth.py`, `web/app/30-agenda.js`, pestaña "Agenda" de la ventana de la PC | Inicio de sesión con Google (OAuth de escritorio con PKCE y retorno a 127.0.0.1, permiso `calendar.readonly`); token en `~/.sparescreen/google-token.json`. Lee todos los calendarios marcados. Sin sesión: "Inicia sesión en Google en la PC". Alternativa sin sesión: dirección secreta iCal en `GOOGLE_CALENDAR_ICS`. Citas de hoy con hora y duración, cada 15 min; "Sin citas hoy" si no hay. Sábados: grupo aparte "TALLER · PIEDRAS NEGRAS" con los eventos cuyo título tenga `WORKSHOP_WORDS` (`config.py`). Necesita `tzdata` en Windows. |
 | 6.4 Control | `pccontrol.py`, `POST /control`, `web/app/29-control.js` | Bloque "CONTROL" dentro de la pantalla PC: anterior, pausa/play, siguiente, silenciar, bloquear, suspender. Doble toque para confirmar. Sin apagar ni reiniciar. Solo dispositivos emparejados en la red local. **Solo Windows** (en otros sistemas responde "not supported"). |
 | 7 Limpieza | `config.py` (`DEFAULT_SCREENS`, `game_mode`), `sources.py`, `13-ai.js` | Rotan solo Hardware, Mis créditos, Hoy y PC. AI, Música y Fotos siguen en el código, apagadas (se encienden en ajustes). Modo juego apagado. Sin Codex ni Gemini CLI (módulos intactos, solo no se registran). Un solo tema. |
 | 6.5 Modo noche | `config.py` (`night_mode`, `night_hours`, `usb_screen`), `usb.py` (`NIGHT_BRIGHTNESS`), `03-night.js` | 22:00–07:00 oscuro y atenuado; por USB el brillo del teléfono baja al 30 % y vuelve solo. Antiquemado: 2–3 px cada 5 min. |
