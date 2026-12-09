@@ -28,6 +28,7 @@ except ImportError:  # a git checkout updated without reinstalling: no QR, the c
     qrcode = None  # type: ignore[assignment]
 
 from . import autostart, fps, google_auth, lhm, names
+from .sensors import LibreHardwareMonitor, lhm_url
 from . import photos as photo_folder
 from .games import same_exe
 from .shapes import Activity, Check, Json
@@ -245,6 +246,12 @@ class Panel:
                 return self._check("sensors", "warn", "CPU sensors",
                                    "LibreHardwareMonitor is installed but closed. Windows will ask for "
                                    "admin rights to open it.", "lhm_start", "Open it")
+            # AJOLOCODE fork (9): it may be running fine and this PC simply not expose the sensor
+            reading = LibreHardwareMonitor(lhm_url()).read()
+            if reading is not None:
+                return self._check("sensors", "info", "CPU sensors",
+                                   "LibreHardwareMonitor is running, but this PC's CPU doesn't report a "
+                                   "temperature (common on laptops), so Hardware shows no temperature or fans.")
             return self._check("sensors", "warn", "CPU sensors",
                                "LibreHardwareMonitor is open but its web server is off: in it, "
                                "Options > Remote Web Server > Run.")
@@ -323,7 +330,7 @@ class Panel:
         return Panel._check("media", "info", "Now playing", "Not available on this system (see the README).")
 
     def _update_check(self) -> Optional[Check]:
-        if not self.updater:
+        if not self.updater or self.updater.disabled:  # AJOLOCODE fork (4): never updates itself
             return None
         update = self.updater.state()
         if update["latest"]:

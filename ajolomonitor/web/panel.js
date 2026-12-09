@@ -236,6 +236,8 @@
     $("update").className = "update" + (update && update.latest ? " shown" : "");
     if (!update) return;
     $("update-auto").checked = update.enabled;
+    // AJOLOCODE fork (4): this app never updates itself; the option isn't offered at all
+    $("update-label").style.display = update.disabled ? "none" : "";
     if (!update.latest) return;
     var title = "AjoloMonitor " + update.latest + " is available";
     var detail = "You have " + update.current + ".";

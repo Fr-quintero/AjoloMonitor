@@ -101,6 +101,8 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 - Iconos: ajolote pixel en `assets/icon.ico`, `assets/icon-256.png`, `web/icon-180.png` y `web/icon.svg`
   (script: `scratch/make_ajolo_icons.py`). El `.exe` es `ajolomonitor.exe`; el asset de release,
   `ajolomonitor-windows-x64.exe`.
+- La ventana de la PC y la bandeja dicen AjoloMonitor con el ajolote; la opción "Check for updates"
+  no aparece (el fork no se actualiza) y en Status el chequeo de actualizaciones tampoco.
 - Instalado en `C:\Users\lquinteroa\AjoloMonitor\AjoloMonitor.exe` (puerto 8765, arranque con Windows
   en `HKCU\...\Run` como `AjoloMonitor`).
 

@@ -209,6 +209,7 @@ class Updater:
         latest = self.latest
         return {"current": self.current, "latest": self.available(), "url": latest["url"] if latest else RELEASES_URL,
                 "enabled": self.enabled(), "checked_at": self.checked_at, "error": self.error,
+                "disabled": self.disabled,
                 "status": self.status, "progress": self.progress, "can_install": self.can_install(),
                 "how": "" if self.can_install() else self.how()}
 
