@@ -1,0 +1,75 @@
+# SpareScreen — mapa del código (fork AJOLOCODE)
+
+Base: `gustacassel/SpareScreen` v0.18.0 (commit `52e1aae`), rama `feature/panel-ajolocode`.
+
+## Cómo fluye un dato
+
+```
+sources.py / claude.py / ...      server.py                      web/app/*.js (teléfono)
+  Source.read()  ── cada 1 s ──►  start_sampler() arma un        20-data.js render(data)
+  (una por fuente)                snapshot {nombre: read()}  ──►  ──► renderHardware / renderAi /
+                                  y lo empuja por SSE /events     renderPc / renderBanner ...
+```
+
+- El sampler llama **todas** las fuentes en **un solo hilo, cada segundo**. Si una fuente
+  lanza excepción, solo esa queda como `{"error": ...}`; las demás siguen.
+- **Consecuencia:** una fuente que hace peticiones HTTP (DeepSeek, etc.) **no** puede pedir
+  dentro de `read()`: debe pedir en su propio hilo con caché (patrón de `update.py`) y que
+  `read()` solo devuelva lo último guardado.
+
+## Qué archivo hace qué
+
+| Archivo | Qué hace |
+|---|---|
+| `cli.py` | Punto de entrada `sparescreen`: lee argumentos (`--port`, `--no-usb`, `--background`, `--autostart`…), arma la lista de fuentes, arranca USB (`usb.py`), servidor, bandeja y ventana de PC. |
+| `server.py` | Servidor HTTP: sirve `web/`, une `web/app/*.js` en un solo `app.js`, transmite los datos por SSE (`/events`), recibe ajustes (`POST /config`) y valida emparejamiento. |
+| `sources.py` | `SystemSource` (CPU, RAM, red, discos) y `default_sources()`: **la lista de fuentes que se registran**. |
+| `shapes.py` | Contrato de una fuente: objeto con `name: str` y `read() -> dict`. |
+| `claude.py` | Fuente `claude`: lee archivos locales de Claude Code (`~/.claude/sessions`, `projects/*.jsonl`) y límites 5 h/semana de `~/.sparescreen/claude-limits.json`. No usa red. |
+| `codex.py`, `gemini.py` | Igual que `claude.py` para Codex y Gemini CLI; misma forma de salida (`installed`, `limits`, `today`, `sessions`…). |
+| `config.py` | Preferencias en `~/.sparescreen/config.json`: temas (`THEMES`), pantallas (`SCREENS`), rotación, modo noche, `banner` (mensaje inferior). `clean()` descarta valores no válidos. También es una fuente (`config`) que viaja con cada lectura. |
+| `panel.py` | Ventana de la PC (`panel.html`): chequeos de estado, dispositivos, emparejamiento, juegos, carpeta de fotos y edición del mensaje inferior (`banner_set`). Solo responde en esta PC con su llave. |
+| `usb.py` | Busca `adb`, hace `adb reverse tcp:PUERTO`, abre la página en el teléfono, lee su batería y aplica `usb_screen` (mantener/atenuar/apagar). Revisa cada 3 s: reconecta solo al volver el cable. |
+| `update.py` | Busca nuevas versiones en GitHub cada 6 h (y en el `.exe` se reemplaza a sí mismo). |
+| `web/app.html` | HTML del tablero: una `<section class="screen" data-name=… data-title=…>` por pantalla, barra superior, `#banner` y ajustes. |
+| `web/style.css` | Estilos; los temas son bloques `html[data-theme="…"]` que cambian variables CSS. |
+| `web/app/00-core.js` | Utilidades y constantes: `THEMES`, `THEME_INFO`, `SCREEN_NAMES`, `levelColor`, `el()`, `$()`. |
+| `web/app/01-config.js` | Config por defecto en la página y `saveConfig()`. |
+| `web/app/03-night.js` | Modo noche (atenuar / solo reloj). |
+| `web/app/07-screens.js` | Rotación de pantallas: `enabledScreens()`, `show()`, `startRotation()`. `?screen=x` en la URL fija una pantalla. |
+| `web/app/08-themes.js` | `applyTheme()` / `nextTheme()` (pulsación larga = siguiente tema). |
+| `web/app/09-settings.js` | Pantalla de ajustes (engrane). |
+| `web/app/10-gestures.js` | Toque = siguiente pantalla; pulsación larga = siguiente tema; pide pantalla completa. |
+| `web/app/11-hardware.js`, `12-pc.js`, `13-ai.js`, `16-music.js`, `17-game.js`, `24-photos.js` | Dibujan cada pantalla con los datos. `13-ai.js` arma una tarjeta por herramienta de `AI_TOOLS`. `24-photos.js` también dibuja el `banner`. |
+| `web/app/20-data.js` | `render(data)`: recibe cada snapshot y llama a cada `render…()`. |
+| `web/app/04-offline.js` | Aviso "sin conexión" cuando dejan de llegar datos. |
+| `tests/` | 301 pruebas (`pytest`). `test_web.py` **prohíbe sintaxis JS moderna** (`let/const`, `=>`, plantillas, `?.`, `??`) y CSS `gap`/`grid`: la página debe correr en navegadores viejos. |
+| `packaging/entry.py` + `.github/workflows/release.yml` | Generación del `.exe` con PyInstaller (Python 3.12, `--onefile`, incluye `sparescreen/web`). |
+
+## Dónde se agrega una **fuente nueva** (p. ej. `deepseek.py`)
+
+1. Crear `sparescreen/<fuente>.py` con una clase `name = "<fuente>"` y `read() -> dict`.
+   Si usa red: hilo propio + caché + intervalo mínimo (60 s), y `read()` sin red.
+2. Registrarla en `default_sources()` de `sources.py`.
+3. Leerla en la página: en `20-data.js` → `render(data)` con `data.<fuente>`, o dentro de
+   un render existente (p. ej. `13-ai.js` para una tarjeta en la pantalla AI).
+4. Pruebas en `tests/test_<fuente>.py` (sin red: respuesta simulada).
+5. Claves: solo en `.env` (fuera de Git); `.env.example` con los nombres.
+
+## Dónde se agrega una **pantalla nueva** (p. ej. "Mis créditos")
+
+1. `web/app.html`: nueva `<section class="screen" data-name="creditos" data-title="…">`.
+2. `config.py`: añadir el nombre a `SCREENS` (para que rote y se pueda activar en ajustes;
+   `screens_known` la enciende sola en configs existentes).
+3. `web/app/00-core.js`: añadir a `SCREEN_NAMES`; `01-config.js`: a `cfg.screens` por defecto.
+4. `web/app/NN-<pantalla>.js` con su `render…()` y llamarlo desde `20-data.js`.
+5. Estilos en `web/style.css` (sin `gap` ni `grid`).
+
+## Notas para este fork
+
+- `~/.sparescreen/` (config, emparejados, llave) **lo comparten** el `.exe` y la versión de
+  código: un cambio de ajustes en uno se ve en el otro.
+- Correr desde código sin chocar con el `.exe`: `.\.venv\Scripts\sparescreen.exe --port 8766`
+  (el puente USB añade `adb reverse tcp:8766` y abre `localhost:8766` en el teléfono).
+- **Riesgo al generar nuestro `.exe`:** `update.py` busca versiones en el repo original y el
+  `.exe` se reemplaza solo con el oficial. En la Fase 5 hay que desactivarlo o apuntarlo al fork.

@@ -7,3 +7,6 @@ dist/
 
 # Developer-local settings (editor preview, machine paths)
 .claude/
+
+# Claves locales del fork AJOLOCODE (nunca en Git)
+.env
