@@ -145,9 +145,10 @@
     mem.innerHTML = "";
     mem.appendChild(document.createTextNode(gb(sys.ram.used)));
     mem.appendChild(el("small", "", "/ " + gb(sys.ram.total) + " GB"));
+    // AJOLOCODE fork (10): in Spanish, and two rows so they fit the phone lying down
+    // (upstream also listed the number of processes).
     setRows("ram-rows", [
-      ["Available", sys.ram.available !== undefined ? size(sys.ram.available) : null],
-      ["Swap", sys.ram.swap_total ? Math.round(sys.ram.swap_percent) + "% of " + size(sys.ram.swap_total) : null],
-      ["Processes", sys.ram.processes]
+      ["Disponible", sys.ram.available !== undefined ? size(sys.ram.available) : null],
+      ["Intercambio", sys.ram.swap_total ? Math.round(sys.ram.swap_percent) + "% de " + size(sys.ram.swap_total) : null]
     ]);
   }

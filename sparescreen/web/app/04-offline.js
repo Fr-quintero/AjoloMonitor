@@ -26,9 +26,9 @@
     $("offline-time").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes());
     var last = new Date(lastData);
     var at = pad(last.getHours()) + ":" + pad(last.getMinutes());
-    $("offline-status").textContent = pcAsleep ? "The PC is asleep" : "Disconnected from the PC";
-    if (pcAsleep) $("offline-detail").textContent = "Since " + at + " · the dashboard comes back when it wakes up";
-    else $("offline-detail").textContent = lastData ? "No data since " + at + " · trying again..." : "Waiting for the PC...";
+    $("offline-status").textContent = pcAsleep ? "La PC est\u00e1 suspendida" : "Sin conexi\u00f3n con la PC";
+    if (pcAsleep) $("offline-detail").textContent = "Desde las " + at + " \u00b7 el panel vuelve cuando despierte";
+    else $("offline-detail").textContent = lastData ? "Sin datos desde las " + at + " \u00b7 reintentando\u2026" : "Esperando a la PC\u2026";
     if (!wasOn || now.getSeconds() === 0) moveOfflineBox();
   }
 

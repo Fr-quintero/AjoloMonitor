@@ -92,6 +92,24 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 5. Guardar ese archivo como `%USERPROFILE%\.sparescreen\google-client.json`.
 6. Ventana de SpareScreen en la PC → pestaña **Agenda** → **Iniciar sesión con Google**.
 
+## Fase 10: el Moto sin "Sin conexión a Internet" y sin notch encima
+
+- El aviso "Sin conexión a Internet" es de **Chrome**, no de SpareScreen: sale cuando el teléfono
+  no tiene ninguna red con internet. El panel funciona igual por USB (`adb reverse` a `localhost`):
+  todo se carga del agente de la PC (fuentes, estilos, scripts; nada de CDN, sin service worker).
+  Solo DeepSeek y la agenda usan internet, **en la PC**, y si falla su tarjeta dice "Sin conexión".
+- **Uso:** deja el **WiFi del Moto encendido y conectado a la misma red que la PC**, aunque esté por USB.
+  Así Chrome no marca offline y además funciona la conexión por WiFi.
+- **Notch:** ya no se pide pantalla completa inmersiva al tocar (escondía la barra de estado y metía
+  el contenido bajo la cámara). `viewport-fit=cover` + `env(safe-area-inset-*)` + mínimo 28 px arriba.
+- **Modo app (standalone):** con el Moto conectado a internet, en Chrome: ⋮ → **Instalar y crear acceso
+  directo** → **Instalar**. Se abre sin barra de direcciones, con la barra de estado negra visible
+  (`web/manifest.json`, `display: standalone`). Instálalo desde la URL definitiva
+  (`http://localhost:8765` cuando el `.exe` nuevo reemplace al viejo; `8766` es la versión de código).
+  Sin internet, Chrome no puede crear la app (lo intenta y no aparece el ícono).
+- La pantalla propia de SpareScreen "Sin conexión con la PC" solo sale si el agente de la PC deja de
+  mandar datos 30 s (PC apagada, agente cerrado o cable suelto).
+
 ## Fase 6 (qué hay y dónde)
 
 | Parte | Dónde | Notas |

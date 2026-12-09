@@ -41,14 +41,14 @@
       $("net-down").textContent = rate(sys.net.down);
       $("net-up").textContent = rate(sys.net.up);
     }
-    $("uptime").textContent = sys.uptime ? "PC up for " + duration(sys.uptime) : "";
+    $("uptime").textContent = sys.uptime ? "PC encendida hace " + duration(sys.uptime) : "";
 
     var drives = sys.drives || [];
     var temps = drives.filter(function (d) { return d.temp !== null; })
       .map(function (d) { return Math.round(d.temp) + "°"; }).join(" · ");
     var rows = (sys.disks || []).map(function (d) {
       var color = d.percent >= 95 ? "var(--hot)" : d.percent >= 85 ? "var(--warn)" : "var(--accent)";
-      return row(d.name, size(d.free) + " free", d.percent, color);
+      return row(d.name, size(d.free) + " libres", d.percent, color);
     });
     if (temps) rows.push(row("Temp.", temps));
     fillList($("disk-list"), rows, "--");

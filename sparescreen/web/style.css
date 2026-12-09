@@ -30,6 +30,17 @@ body {
   display: flex;
   flex-direction: column;
   padding: 8px 10px 10px;
+  /* AJOLOCODE fork (10.3): never under the notch / rounded corners: the safe areas where the
+     phone reports them (landscape puts the Motorola One's notch on a side). Old browsers keep
+     the line above. */
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+           max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+/* Installed as an app or in fullscreen nothing sits between the notch / status bar and the
+   page, so at least 28 px on top (black, like the bar). In a normal Chrome tab the address bar
+   already does that, and the 28 px would only take room from the cards. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  body { padding-top: 28px; padding-top: max(28px, env(safe-area-inset-top)); }
 }
 
 /* Top bar: time, date, current screen and connection */
@@ -514,7 +525,7 @@ html[data-theme="ajolocode"] .footer { font-family: "JetBrains Mono", Consolas, 
   .hw .ring-label { font-size: 8vh; }
   .hw-info { margin: 4px 0 0; text-align: center; }
   .temp { font-size: 9vh; }
-  .hw .big { font-size: 7vh; }
+  .hw .big { font-size: 6vh; }  /* AJOLOCODE fork (10): leaves room for the RAM rows */
   .core-box { height: 7vh; }
 
   .cl-grid { flex-direction: row; }
@@ -526,6 +537,12 @@ html[data-theme="ajolocode"] .footer { font-family: "JetBrains Mono", Consolas, 
   .pc-grid { flex-direction: row; }
   .now { flex: 1.15; }
   .pc-side { flex: 1.6; margin: 0 0 0 10px; }
+  /* AJOLOCODE fork (10): a lower network chart so two disks fit under it in app mode */
+  .net-spark { height: 24px; }
+  .net-chart { margin: 4px 0 2px; }
+  .sub-h2 { margin-top: 4px !important; }
+  .net-peak { display: none; }  /* the legend line; the chart and the two speeds stay */
+  #disk-list li { padding: 0; }
   .now-name { font-size: 7vh; }
   .now-name.small { font-size: 5vh; }
 

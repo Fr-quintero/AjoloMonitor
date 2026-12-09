@@ -80,16 +80,8 @@
       updateNight(new Date());
       return;
     }
-    // Fullscreen is requested on the frame (index.html), so it survives reloads of this page.
-    var doc = window.parent !== window ? parent.document : document;
-    var root = doc.documentElement;
-    var req = root.requestFullscreen || root.webkitRequestFullscreen;
-    if (req && !(doc.fullscreenElement || doc.webkitFullscreenElement)) {
-      try {
-        var p = req.call(root);
-        if (p && p.catch) p.catch(function () {});
-      } catch (e) { /* no fullscreen in this browser */ }
-    }
+    // AJOLOCODE fork (10.3): no immersive fullscreen on tap (it hid the status bar and put the
+    // notch over the content). Use Chrome's "Add to home screen": it opens standalone.
     if (toastBusy) { hideToast(); return; }  // tap closes the toast
     // A tap never changes the screen; with automatic rotation on, it pins this one.
     if (!fixed && cfg.rotate > 0) {

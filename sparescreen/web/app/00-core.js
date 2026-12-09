@@ -69,7 +69,7 @@
 
   function weekdayTime(epoch) {
     var d = new Date(epoch * 1000);
-    return d.toLocaleDateString("en-US", { weekday: "short" }).replace(".", "") + ", " + clockTime(epoch);
+    return d.toLocaleDateString("es-MX", { weekday: "short" }).replace(".", "") + ", " + clockTime(epoch);  // AJOLOCODE fork
   }
 
   function el(tag, cls, text) {
