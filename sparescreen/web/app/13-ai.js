@@ -146,11 +146,14 @@
     }
     var tools = active.length ? active : installed;
     renderMinor(active.length ? earlier : []);
+    // AJOLOCODE fork: API balances (DeepSeek) get their own card under the CLI tools.
+    var balances = data.deepseek && data.deepseek.installed ? [deepseekCard(data.deepseek)] : [];
+    var count = tools.length + balances.length;
     var grid = $("ai-grid");
     // "dual" is the compact layout for two or more; "triple" squeezes it a little further.
-    grid.className = "ai-grid " + (tools.length > 1 ? "dual" : "single") + (tools.length > 2 ? " triple" : "");
+    grid.className = "ai-grid " + (count > 1 ? "dual" : "single") + (count > 2 ? " triple" : "");
     grid.innerHTML = "";
-    if (!tools.length) {
+    if (!tools.length && !balances.length) {
       var empty = el("div", "card ai-card");
       empty.appendChild(el("h2", "", "AI TOOLS"));
       empty.appendChild(el("div", "detail", "No AI coding tool found on this PC. SpareScreen shows " +
@@ -159,4 +162,5 @@
       return;
     }
     for (var j = 0; j < tools.length; j++) grid.appendChild(toolCard(tools[j], now));
+    for (var k = 0; k < balances.length; k++) grid.appendChild(balances[k]);
   }
