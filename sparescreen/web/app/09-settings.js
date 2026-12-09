@@ -33,7 +33,7 @@
     fillChips("set-game-mode", [[true, "On"], [false, "Off"]].map(function (opt) {
       return chip(opt[1], cfg.game_mode === opt[0], function () { saveConfig({ game_mode: opt[0] }); });
     }));
-    fillChips("set-screens", ["hardware", "ai", "pc", "music", "photos"].map(function (name) {
+    fillChips("set-screens", ["hardware", "credits", "ai", "pc", "music", "photos"].map(function (name) {
       var on = cfg.screens.indexOf(name) >= 0;
       return chip(SCREEN_NAMES[name], on, function () {
         var list = cfg.screens.filter(function (s) { return s !== name; });

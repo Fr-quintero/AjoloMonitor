@@ -56,7 +56,7 @@
         var done = s.status === "idle";
         justDone[s.id] = Date.now() + 20000;
         if (cfg.notify) {
-          showNamed("ai");
+          // AJOLOCODE fork: no jump to the AI screen; screens change only by swiping.
           chime();
           toast(done ? "done" : "attention",
                 tool.name + (done ? " · session finished" : " · session needs you"),
@@ -163,9 +163,10 @@
     }
     var tools = active.length ? active : installed;
     renderMinor(active.length ? earlier : []);
-    // AJOLOCODE fork: API balances (DeepSeek) get their own card under the CLI tools.
-    var balances = data.deepseek && data.deepseek.installed ? [deepseekCard(data.deepseek)] : [];
+    // AJOLOCODE fork: credits always in this order: Claude (the CLI card above), Antigravity, DeepSeek.
+    var balances = [];
     if (data.antigravity && data.antigravity.installed) balances.push(antigravityCard(data.antigravity));
+    if (data.deepseek && data.deepseek.installed) balances.push(deepseekCard(data.deepseek));
     // No Claude Code CLI on this PC (Claude only through Hermes): say so, without numbers.
     if (data.claude && data.claude.installed === false) {
       var noCli = el("div", "card ai-card ds-card");

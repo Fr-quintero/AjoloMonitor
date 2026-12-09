@@ -25,6 +25,7 @@
     renderHardware(data.system);
     checkHeat(data.system);
     renderAi(data, data.time);
+    renderCredits(data);  // AJOLOCODE fork
     renderPc(data.system, data.activity, data.time);
     recordTrend(data);
     renderPhone(data.phone);

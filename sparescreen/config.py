@@ -14,7 +14,8 @@ from pathlib import Path
 from .shapes import Json
 
 THEMES = ("ajolocode", "graphite", "oled", "terracotta", "neon", "terminal", "light")  # AJOLOCODE fork: its theme first
-SCREENS = ("hardware", "ai", "pc", "music", "photos")  # the game screen only shows in game mode
+SCREENS = ("hardware", "credits", "ai", "pc", "music", "photos")  # the game screen only shows in game mode
+# AJOLOCODE fork: "credits" is the "Mis créditos" screen (Claude, Antigravity, DeepSeek).
 ROTATE = (0, 10, 20, 30, 60)  # seconds; 0 = does not switch by itself
 NIGHT_MODES = ("off", "dim", "clock")  # what the screen shows during night hours
 NIGHT_HOURS = ("22-7", "23-7", "0-8")  # "start-end", in the phone's local time
@@ -25,7 +26,7 @@ BANNER_MAX = 200  # characters of the scrolling message
 DEFAULTS: Json = {
     "theme": "ajolocode",  # AJOLOCODE fork (upstream: "graphite")
     "screens": list(SCREENS),
-    "rotate": 20,
+    "rotate": 0,  # AJOLOCODE fork: screens change only by swiping (upstream: 20 s)
     "notify": True,
     "sound": True,
     "fan_names": {},  # original name -> user-given name (e.g. "Fan 2" -> "Radiator")

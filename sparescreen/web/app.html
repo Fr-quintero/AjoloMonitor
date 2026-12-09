@@ -48,7 +48,6 @@
     <span id="time" class="time">--:--</span>
     <span id="date" class="date"></span>
     <span id="screen-title" class="screen-title"></span>
-    <span id="tabs" class="tabs"></span>
     <span id="phone-batt" class="phone-batt" title="this phone's battery"></span>
     <span id="status" class="dot" title="connection to the PC"></span>
     <span id="gear" class="gear" title="settings"><svg class="icon"><use xlink:href="#i-sliders"></use></svg></span>
@@ -121,6 +120,11 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- AJOLOCODE fork: "Mis créditos", the three AI credits in big cards (27-credits.js) -->
+    <section class="screen" data-name="credits" data-title="Mis cr&eacute;ditos">
+      <div id="credits-grid" class="credits-grid"></div>
     </section>
 
     <!-- Screen 2: AI coding tools (one card per installed tool, built by app.js) -->
@@ -252,6 +256,9 @@
       </div>
     </section>
   </main>
+
+  <!-- AJOLOCODE fork: which screen this is, as dots along the bottom (only an indicator) -->
+  <div id="tabs" class="tabs"></div>
 
   <!-- The message written in the PC window, scrolling along the bottom (hidden when empty) -->
   <div id="banner" class="banner"><span id="banner-text"></span></div>

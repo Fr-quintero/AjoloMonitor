@@ -115,5 +115,5 @@ def default_sources(config: Optional[ConfigStore] = None) -> list[Source]:
     claude = ClaudeSource(probe=LimitsProbe(), probe_enabled=lambda: bool(config and config.read()["claude_limits"]),
                           usage=UsageReader())
     activity = ActivitySource(config=config, auto=AutoDetect() if sys.platform == "win32" else None)
-    return [SystemSource(), claude, CodexSource(), GeminiSource(), DeepSeekSource(), AntigravitySource(),
+    return [SystemSource(), claude, CodexSource(), GeminiSource(), AntigravitySource(), DeepSeekSource(),
             activity, FpsSource(activity), MediaSource()]

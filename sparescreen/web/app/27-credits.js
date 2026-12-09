@@ -1,0 +1,106 @@
+  // ---- "Mis créditos" (AJOLOCODE fork) ----------------------------------------
+  // The three AI credits in big cards, always in this order: Claude, Antigravity, DeepSeek.
+  // Each: what's left in big type, the detail in one line, the time of the last good
+  // reading, and red when it's low. Never a made-up number: missing data says why.
+
+  var CREDIT_LOW_PCT = 15;  // % left under which Claude / Antigravity turn red
+
+  function creditCard(name, info) {
+    // info: {big, unit, sub, lines[], updated, low, note, na}
+    var card = el("div", "card cr-card" + (info.low ? " low" : ""));
+    var h2 = el("h2");
+    if (info.updated) h2.appendChild(el("span", "h2-right", "act. " + hourMinute(info.updated)));
+    h2.appendChild(document.createTextNode(name));
+    card.appendChild(h2);
+    var big = el("div", "cr-big" + (info.na ? " na" : ""));
+    big.appendChild(document.createTextNode(info.big));
+    if (info.unit) big.appendChild(el("small", "cr-unit", info.unit));
+    card.appendChild(big);
+    if (info.sub) card.appendChild(el("div", "cr-sub", info.sub));
+    for (var i = 0; info.lines && i < info.lines.length; i++) card.appendChild(el("div", "detail cr-line", info.lines[i]));
+    if (info.note) card.appendChild(el("div", "cr-note", info.note));
+    return card;
+  }
+
+  function resetText(epoch, weekly) {
+    return epoch ? (weekly ? weekdayTime(epoch) : clockTime(epoch)) : "";
+  }
+
+  function claudeCredit(c) {
+    if (c && c.error) return { big: "Sin datos", na: true, lines: ["Error al leer Claude"] };
+    if (!c || !c.installed) return { big: "Inicia sesi\u00f3n en la PC", na: true, lines: ["Solo Hermes, sin datos de CLI"] };
+    if (c.signed_in === false) return { big: "Inicia sesi\u00f3n en la PC", na: true, lines: ["Claude Code sin sesi\u00f3n en esta PC"] };
+    var limits = c.limits || [];
+    if (!limits.length) return { big: "Sin datos", na: true, lines: [c.limits_hint || ""] };
+    var main = limits[0], low = false, lines = [];
+    for (var i = 0; i < limits.length; i++) {
+      var w = limits[i];
+      var left = w.renewed ? 100 : Math.max(0, 100 - Math.round(w.percent));
+      if (!w.renewed && left < CREDIT_LOW_PCT) low = true;
+      if (w !== main) {
+        lines.push((w.weekly ? w.label.replace("Week", "Semana") : w.label) + " " + left + "%" +
+                   (w.renewed ? " (renovado)" : " \u00b7 reinicia " + resetText(w.resets_at, w.weekly)));
+      }
+    }
+    var mainLeft = main.renewed ? 100 : Math.max(0, 100 - Math.round(main.percent));
+    return {
+      big: mainLeft + "%", unit: "quedan",
+      sub: (main.weekly ? "semana" : "5 horas") + (main.renewed ? " \u00b7 renovado" : " \u00b7 reinicia " + resetText(main.resets_at, main.weekly)),
+      lines: lines, updated: c.limits_updated, low: low,
+      note: low ? "CUOTA BAJA" : ""
+    };
+  }
+
+  function antigravityCredit(ag) {
+    if (ag && ag.error) return { big: "Sin datos", na: true, lines: ["Error al leer Antigravity"] };
+    if (!ag || !ag.installed) return { big: "No se puede leer", na: true, lines: ["Antigravity: no se puede leer autom\u00e1ticamente"] };
+    if (!ag.groups || !ag.groups.length) {
+      return { big: AG_STATE[ag.state] || "Sin datos", na: true, updated: ag.updated_at };
+    }
+    var tight = null, tightGroup = null, lines = [];
+    for (var i = 0; i < ag.groups.length; i++) {
+      var g = ag.groups[i], gMin = null;
+      for (var j = 0; j < g.windows.length; j++) {
+        var w = g.windows[j];
+        if (!tight || w.remaining < tight.remaining) { tight = w; tightGroup = g; }
+        if (!gMin || w.remaining < gMin.remaining) gMin = w;
+      }
+      lines.push(g.name + " " + Math.round(gMin.remaining) + "%" + (gMin.resets_at ? " \u00b7 reinicia " + resetText(gMin.resets_at, gMin.weekly) : ""));
+    }
+    var stale = ag.state !== "ok" ? (AG_STATE[ag.state] || ag.state) + " \u00b7 dato de las " + hourMinute(ag.updated_at) : "";
+    return {
+      big: Math.round(tight.remaining) + "%", unit: "quedan",
+      sub: tightGroup.name + " \u00b7 " + (tight.weekly ? "semana" : "5 horas"),
+      lines: lines, updated: ag.updated_at, low: !!ag.low,
+      note: stale || (ag.low ? "CUOTA BAJA" : "")
+    };
+  }
+
+  function deepseekCredit(ds) {
+    if (ds && ds.error) return { big: "Sin datos", na: true, lines: ["Error al leer DeepSeek"] };
+    if (!ds || !ds.installed) return { big: "Sin configurar", na: true };
+    var b = ds.balances && ds.balances.length ? ds.balances[0] : null;
+    if (ds.state === "no_key") return { big: "Sin configurar", na: true, lines: ["Falta DEEPSEEK_API_KEY en .env"] };
+    if (!b) return { big: ds.state === "ok" ? "Sin datos" : "--", na: true, lines: [DEEPSEEK_STATE[ds.state] || ds.state] };
+    var stale = ds.state !== "ok" ? (DEEPSEEK_STATE[ds.state] || ds.state) + " \u00b7 dato de las " + hourMinute(ds.updated_at) : "";
+    return {
+      big: (CURRENCY_SIGN[b.currency] || "") + money(b.total), unit: b.currency,
+      sub: "saldo total",
+      lines: ["Otorgado " + money(b.granted) + " \u00b7 Recargado " + money(b.topped_up)],
+      updated: ds.updated_at, low: !!ds.low,
+      note: stale || (ds.low ? (ds.available === false ? "SIN SALDO DISPONIBLE" : "SALDO BAJO") : "")
+    };
+  }
+
+  var creditsShown = null;  // what's on screen now, so an unchanged second rebuilds nothing
+
+  function renderCredits(data) {
+    var cards = [["CLAUDE", claudeCredit(data.claude)], ["ANTIGRAVITY", antigravityCredit(data.antigravity)],
+                 ["DEEPSEEK", deepseekCredit(data.deepseek)]];
+    var shown = JSON.stringify(cards);
+    if (shown === creditsShown) return;
+    creditsShown = shown;
+    var grid = $("credits-grid");
+    grid.innerHTML = "";
+    for (var i = 0; i < cards.length; i++) grid.appendChild(creditCard(cards[i][0], cards[i][1]));
+  }

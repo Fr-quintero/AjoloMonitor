@@ -39,10 +39,11 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 | `web/app/00-core.js` | Utilidades y constantes: `THEMES`, `THEME_INFO`, `SCREEN_NAMES`, `levelColor`, `el()`, `$()`. |
 | `web/app/01-config.js` | Config por defecto en la página y `saveConfig()`. |
 | `web/app/03-night.js` | Modo noche (atenuar / solo reloj). |
-| `web/app/07-screens.js` | Rotación de pantallas: `enabledScreens()`, `show()`, `startRotation()`. `?screen=x` en la URL fija una pantalla. |
-| `web/app/08-themes.js` | `applyTheme()` / `nextTheme()` (pulsación larga = siguiente tema). |
+| `web/app/07-screens.js` | Rotación de pantallas: `enabledScreens()`, `show(i, dir)` (fork: `dir` anima la entrada deslizando), `startRotation()` (fork: apagada por defecto, `pinned` la pausa). `?screen=x` en la URL fija una pantalla. |
+| `web/app/08-themes.js` | `applyTheme()` / `nextTheme()` (pulsación larga = siguiente tema). Fork: tema `ajolocode` primero y por defecto. |
 | `web/app/09-settings.js` | Pantalla de ajustes (engrane). |
-| `web/app/10-gestures.js` | Toque = siguiente pantalla; pulsación larga = siguiente tema; pide pantalla completa. |
+| `web/app/10-gestures.js` | Fork: **solo deslizar cambia de pantalla** (izq = siguiente, der = anterior, en ciclo; ≥50 px, horizontal y rápido; dispara en `touchmove`, una vez por toque). Toque = fijar/soltar si hay rotación; pulsación larga = siguiente tema. |
+| `web/app/27-credits.js` (fork) | Pantalla "Mis créditos": 3 tarjetas grandes en orden fijo **Claude, Antigravity, DeepSeek**; solo se redibuja si cambió algo. |
 | `web/app/11-hardware.js`, `12-pc.js`, `13-ai.js`, `16-music.js`, `17-game.js`, `24-photos.js` | Dibujan cada pantalla con los datos. `13-ai.js` arma una tarjeta por herramienta de `AI_TOOLS`. `24-photos.js` también dibuja el `banner`. |
 | `web/app/20-data.js` | `render(data)`: recibe cada snapshot y llama a cada `render…()`. |
 | `web/app/04-offline.js` | Aviso "sin conexión" cuando dejan de llegar datos. |

@@ -151,7 +151,9 @@ def main() -> Optional[int]:
     usb.add_argument("--adb", help="path to adb, if it is not on the PATH")
     usb.add_argument("--no-open", action="store_true", help="do not open the page on the phone when it connects")
     usb.add_argument("--stay-awake", action="store_true",
-                     help="turn on the phone's keep-screen-on option while it is on USB")
+                     help="turn on the phone's keep-screen-on option while it is on USB (always on in the AJOLOCODE fork)")
+    usb.add_argument("--no-stay-awake", action="store_true",
+                     help="AJOLOCODE fork: don't touch the phone's keep-screen-on option")
     parser.add_argument("--dev", action="store_true",
                         help="dev mode: restart when the code changes and reload the page")
     pairing_options = parser.add_argument_group("pairing")
@@ -202,7 +204,8 @@ def main() -> Optional[int]:
     if adb:
         open_page = not args.no_open and not dev.is_restart()
         # The PC going to sleep counts as locked: a USB phone's screen rests too.
-        bridge = UsbBridge(adb, args.port, open_page=open_page, stay_awake=args.stay_awake,
+        # AJOLOCODE fork: the phone is a dedicated panel, so its screen stays on while on USB.
+        bridge = UsbBridge(adb, args.port, open_page=open_page, stay_awake=not args.no_stay_awake,
                            screen=lambda: screen.wanted(config, locked=True if power.asleep() else None))
     if args.demo:
         sources: list[Source] = demo_sources() + [config]

@@ -4,6 +4,7 @@
   var current = 0;
   var rotateTimer = null;
   var fixed = params.get("screen");
+  var pinned = false;   // AJOLOCODE fork: a tap pins the screen while rotation is on
 
   var gameOn = false;   // a game is running and game mode is on: only the game screen
   var musicOn = false;  // something is playing: the music screen joins the rotation
@@ -25,18 +26,27 @@
     return list.length ? list : [allScreens[0]];
   }
 
-  function show(index) {
+  // dir (AJOLOCODE fork): 1 = came by swiping left (next), -1 = right (previous); the new
+  // screen slides in from that side. Without it (start, settings...) it just appears.
+  function show(index, dir) {
     var screens = enabledScreens();
     current = (index + screens.length) % screens.length;
+    var next = screens[current];
+    var was = q(document, ".screen.active");
     for (var i = 0; i < allScreens.length; i++) {
-      allScreens[i].className = "screen" + (allScreens[i] === screens[current] ? " active" : "");
+      allScreens[i].className = "screen" + (allScreens[i] === next ? " active" : "");
+    }
+    if (dir && was && was !== next) {
+      next.className = "screen active " + (dir > 0 ? "slide-next" : "slide-prev");  // starts off to one side
+      void next.offsetWidth;  // apply it now, so the change below animates
+      next.className = "screen active";
     }
     var tabs = $("tabs");
     tabs.innerHTML = "";
     if (screens.length > 1) {
       for (var j = 0; j < screens.length; j++) tabs.appendChild(el("i", j === current ? "on" : ""));
     }
-    $("screen-title").textContent = screens[current].getAttribute("data-title");
+    $("screen-title").textContent = next.getAttribute("data-title");
   }
 
   function showNamed(name) {
@@ -63,7 +73,7 @@
 
   function startRotation() {
     stopRotation();
-    if (!fixed && cfg.rotate > 0 && !toastBusy && !settingsOpen && !pairingOpen && enabledScreens().length > 1) {
+    if (!fixed && !pinned && cfg.rotate > 0 && !toastBusy && !settingsOpen && !pairingOpen && enabledScreens().length > 1) {
       rotateTimer = setInterval(function () { show(current + 1); }, cfg.rotate * 1000);
     }
   }

@@ -44,8 +44,8 @@ body {
 .top .time { color: var(--text); font-size: 24px; font-weight: 300; font-variant-numeric: tabular-nums; margin-right: 10px; }
 .top .date { overflow: hidden; text-overflow: ellipsis; }
 .screen-title { margin-left: auto; padding-left: 10px; letter-spacing: .12em; text-transform: uppercase; font-size: 12px; font-weight: 600; }
-.tabs { margin-left: 8px; }
-.tabs i { display: inline-block; width: 6px; height: 6px; margin-left: 4px; border-radius: 50%; background: var(--track); }
+.tabs { flex-shrink: 0; padding-top: 6px; text-align: center; line-height: 0; }  /* AJOLOCODE fork: dots at the bottom */
+.tabs i { display: inline-block; width: 8px; height: 8px; margin: 0 5px; border-radius: 50%; background: var(--track); }
 .tabs i.on { background: var(--text); }
 .dot { align-self: center; width: 8px; height: 8px; margin-left: 10px; flex-shrink: 0; border-radius: 50%; background: var(--hot); }
 .dot.on { background: var(--ok); }
@@ -53,6 +53,26 @@ body {
 main { flex: 1; min-height: 0; position: relative; }
 .screen { display: none; height: 100%; }
 .screen.active { display: block; }
+/* AJOLOCODE fork: a swiped-to screen slides in from the side it came from */
+.screen.active { -webkit-transition: -webkit-transform .28s ease-out, opacity .28s ease-out;
+                 transition: transform .28s ease-out, opacity .28s ease-out; }
+.screen.active.slide-next, .screen.active.slide-prev { -webkit-transition: none; transition: none; opacity: 0; }
+.screen.active.slide-next { -webkit-transform: translateX(35%); transform: translateX(35%); }
+.screen.active.slide-prev { -webkit-transform: translateX(-35%); transform: translateX(-35%); }
+main { overflow: hidden; }
+
+/* AJOLOCODE fork: "Mis créditos", three big cards (Claude, Antigravity, DeepSeek) */
+.credits-grid { display: flex; flex-direction: column; height: 100%; }
+.cr-card { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; margin-top: 10px; }
+.cr-card:first-child { margin-top: 0; }
+.cr-big { font-size: 15vw; font-weight: 300; line-height: 1.05; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cr-big.na { font-size: 7vw; color: var(--muted); white-space: normal; }
+.cr-unit { margin-left: 8px; font-size: .3em; letter-spacing: .06em; }
+.cr-sub { font-size: 16px; color: var(--text); }
+.cr-line { margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-note { margin-top: 6px; font-size: 16px; font-weight: 700; letter-spacing: .06em; color: var(--warn); }
+.cr-card.low { box-shadow: inset 0 0 0 3px var(--hot); }
+.cr-card.low .cr-big, .cr-card.low .cr-note { color: var(--hot); }
 
 .card {
   background: var(--card);
@@ -500,6 +520,14 @@ small { font-size: .5em; color: var(--muted); margin-left: 2px; }
   .ds-note { font-size: 4.5vh; }
   .ag-pct { font-size: 8vh; }
   .ag-name { font-size: 4.5vh; }
+  .credits-grid { flex-direction: row; }
+  .cr-card { margin: 0 0 0 10px; }
+  .cr-card:first-child { margin-left: 0; }
+  .cr-big { font-size: 17vh; }
+  .cr-big.na { font-size: 7vh; }
+  .cr-sub { font-size: 4.5vh; }
+  .cr-line { font-size: 3.8vh; white-space: normal; }
+  .cr-note { font-size: 4.5vh; }
 
   .music { flex-direction: row; }
   .music-art { width: 72vh; height: 72vh; max-width: none; max-height: none; margin: 0 20px 0 4px; }
@@ -631,19 +659,22 @@ html[data-theme="ajolocode"] .card h2, html[data-theme="ajolocode"] .screen-titl
   font-family: "JetBrains Mono", Consolas, monospace; font-weight: 500; letter-spacing: .02em;
 }
 html[data-theme="ajolocode"] .card h2 { font-size: 14px; color: var(--text); }
+html[data-theme="ajolocode"] .ai-grid.triple .card h2 { font-size: 13px; letter-spacing: 0; }  /* "ANTIGRAVITY" fits */
 html[data-theme="ajolocode"] .h2-right { color: var(--muted); font-size: 12px; letter-spacing: 0; }
 html[data-theme="ajolocode"] .screen-title { font-size: 13px; color: var(--text); }
 html[data-theme="ajolocode"] .top .time, html[data-theme="ajolocode"] .ring-label, html[data-theme="ajolocode"] .temp,
 html[data-theme="ajolocode"] .big, html[data-theme="ajolocode"] .limit-pct, html[data-theme="ajolocode"] .ds-total,
-html[data-theme="ajolocode"] .ag-pct, html[data-theme="ajolocode"] .fps-v, html[data-theme="ajolocode"] .stat-big {
+html[data-theme="ajolocode"] .ag-pct, html[data-theme="ajolocode"] .fps-v, html[data-theme="ajolocode"] .stat-big,
+html[data-theme="ajolocode"] .cr-big {
   font-family: "JetBrains Mono", Consolas, monospace; font-weight: 400; letter-spacing: -.02em;
 }
 html[data-theme="ajolocode"] .ds-total.na { font-family: "Pixelify Sans", monospace; }
 html[data-theme="ajolocode"] #night-time { font-family: "JetBrains Mono", Consolas, monospace; font-weight: 400; }
 /* Low balance / quota: a red frame instead of the inset line (the frame is the card's border) */
-html[data-theme="ajolocode"] .ds-card.low { border-color: var(--hot); box-shadow: none; }
-html[data-theme="ajolocode"] .toast { border-radius: 0; border: 3px solid #f2f2f2; }
+html[data-theme="ajolocode"] .ds-card.low, html[data-theme="ajolocode"] .cr-card.low { border-color: var(--hot); box-shadow: none; }
+html[data-theme="ajolocode"] .cr-big.na { font-family: "Pixelify Sans", monospace; }
 html[data-theme="ajolocode"] .tabs i { border-radius: 0; }
+html[data-theme="ajolocode"] .toast { border-radius: 0; border: 3px solid #f2f2f2; }
 html[data-theme="ajolocode"] .bar, html[data-theme="ajolocode"] .bar-fill { border-radius: 0; }
 
 /* Devices set to reduce motion: values jump instead of sliding */
