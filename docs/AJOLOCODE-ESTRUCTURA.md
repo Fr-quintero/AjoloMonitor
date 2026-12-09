@@ -92,6 +92,17 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 5. Guardar ese archivo como `%USERPROFILE%\.sparescreen\google-client.json`.
 6. Ventana de SpareScreen en la PC → pestaña **Agenda** → **Iniciar sesión con Google**.
 
+## Fase 11: el `.exe` del fork
+
+- Generar (desde la raíz, con el `.venv`; mismo proceso que `.github/workflows/release.yml` más `tzdata`):
+  `.\.venv\Scripts\python.exe -m PyInstaller --noconfirm --onefile --name sparescreen-ajolocode --paths . --hidden-import pystray._win32 --collect-data tzdata --add-data "sparescreen/web;sparescreen/web" --icon assets/icon.ico packaging/entry.py`
+  → `dist\sparescreen-ajolocode.exe` (~17 MB; `dist/` y `build/` no van a Git).
+- **No se actualiza solo:** `cli.py` crea el `Updater` con `disabled=True` (nunca consulta ni descarga
+  el release oficial de gustacassel, que borraría el fork) y `update_check` es `False` por defecto.
+- Claves: el `.exe` lee `.env` junto a él o `%USERPROFILE%\.sparescreen\.env` (ahí está la copia
+  que usa). Corre con el usuario de Windows de siempre, no como servicio ni como admin.
+- El `.exe` oficial viejo (respaldo) sigue en `Downloads\02_Instaladores_Software\sparescreen-windows-x64.exe`.
+
 ## Fase 10: el Moto sin "Sin conexión a Internet" y sin notch encima
 
 - El aviso "Sin conexión a Internet" es de **Chrome**, no de SpareScreen: sale cuando el teléfono

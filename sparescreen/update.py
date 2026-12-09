@@ -105,7 +105,12 @@ class Updater:
 
     def __init__(self, config: Optional[ConfigStore] = None, current: str = __version__,
                  frozen: Optional[bool] = None, executable: Optional[str] = None,
-                 platform: Optional[str] = None, latest_url: str = LATEST_URL) -> None:
+                 platform: Optional[str] = None, latest_url: str = LATEST_URL,
+                 disabled: bool = False) -> None:
+        # AJOLOCODE fork (11): the fork's executable must never replace itself with the official
+        # release (it would lose every change). cli.py builds it with disabled=True: no checks,
+        # no download, no "update available".
+        self.disabled = disabled
         self.config = config
         self.current = current
         self.frozen = bool(getattr(sys, "frozen", False)) if frozen is None else frozen
@@ -124,10 +129,15 @@ class Updater:
     # ---- checking ---------------------------------------------------------------
 
     def enabled(self) -> bool:
+        if self.disabled:
+            return False
         return bool(self.config.read().get("update_check", True)) if self.config else True
 
     def check(self) -> None:
         """Asks GitHub for the latest release. A failure is kept as `error`, never raised."""
+        if self.disabled:
+            self.error = "Actualizaciones desactivadas en el fork AJOLOCODE."
+            return
         with self._lock:
             if self.status in ("downloading", "restarting"):
                 return
@@ -171,6 +181,8 @@ class Updater:
         return latest["version"] if latest and is_newer(latest["version"], self.current) else None
 
     def can_install(self) -> bool:
+        if self.disabled:
+            return False
         latest = self.latest
         return (self.frozen and bool(self.available()) and latest is not None
                 and self.asset in latest["assets"] and SUMS in latest["assets"])

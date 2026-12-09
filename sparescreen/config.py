@@ -59,7 +59,7 @@ DEFAULTS: Json = {
     "usb_screen": "dim",  # AJOLOCODE fork (6.5): at night the USB phone's backlight drops to 30% (upstream: keep)
     "night_mode": "dim",  # AJOLOCODE fork (6.5): automatic dark night mode (upstream: off)
     "night_hours": "22-7",  # AJOLOCODE fork (6.5): 22:00-07:00 (upstream: 23-7)
-    "update_check": True,  # ask GitHub now and then for a newer release (see update.py)
+    "update_check": False,  # AJOLOCODE fork (11): off, the fork never updates itself (update.py)
     "photo_seconds": 10,
     "banner": "",  # the scrolling message at the bottom; written in the PC window only
     "alert_limits": ALERT_LIMITS,  # AJOLOCODE fork: read-only here, change the constants above

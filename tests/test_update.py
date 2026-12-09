@@ -98,7 +98,10 @@ class CheckTest(unittest.TestCase):
     def test_setting_turns_the_check_off(self):
         with tempfile.TemporaryDirectory() as tmp:
             config = ConfigStore(Path(tmp) / "config.json")
-            self.assertTrue(update.Updater(config).enabled())  # on by default
+            # AJOLOCODE fork (11): off by default in the fork; the setting still works
+            self.assertFalse(update.Updater(config).enabled())
+            config.update({"update_check": True})
+            self.assertTrue(update.Updater(config).enabled())
             config.update({"update_check": False})
             self.assertFalse(update.Updater(config).enabled())
 
@@ -235,3 +238,16 @@ class CertificatesTest(unittest.TestCase):
                     mock.patch.object(update.ssl, "create_default_context") as create:
                 update.ssl_context()
             create.assert_called_once_with()
+
+
+class ForkDisabledTest(unittest.TestCase):
+    """AJOLOCODE fork (11): the fork's .exe never checks for, offers or installs the official release."""
+
+    def test_disabled_never_asks_or_installs(self):
+        up = update.Updater(frozen=True, platform="win32", latest_url="http://127.0.0.1:9/never", disabled=True)
+        up.latest = {"version": "99.0.0", "url": "", "assets": {"sparescreen-windows-x64.exe": "x", "SHA256SUMS": "y"}}
+        up.check()  # returns at once: no request to the unreachable URL
+        self.assertFalse(up.enabled())
+        self.assertFalse(up.can_install())
+        up.install()
+        self.assertEqual(up.status, "idle")

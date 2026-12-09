@@ -211,7 +211,7 @@ def main() -> Optional[int]:
         sources: list[Source] = demo_sources() + [config]
     else:
         sources = default_sources(config) + [PhoneSource(bridge), config]
-    updater = update.Updater(config)
+    updater = update.Updater(config, disabled=True)  # AJOLOCODE fork (11): never the official release
     photos = Photos(config.photos_dir)
     sources += [updater, power, photos]
     sources.append(dev.DevSource(watch_web=args.dev))  # the page reloads when the agent restarts
