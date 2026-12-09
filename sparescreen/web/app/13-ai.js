@@ -24,6 +24,15 @@
     }
     bar.appendChild(fill);
     box.appendChild(bar);
+    // AJOLOCODE fork: what's left and when it resets, also in the compact layouts.
+    if (!win.renewed && typeof win.percent === "number") {
+      var leftLine = el("div", "detail small limit-left", "quedan " + Math.max(0, 100 - Math.round(win.percent)) + "%");
+      if (win.resets_at) {
+        leftLine.appendChild(el("span", "ll-when", " \u00b7 reinicia " +
+                                (win.weekly ? weekdayTime(win.resets_at) : clockTime(win.resets_at))));
+      }
+      box.appendChild(leftLine);
+    }
     var reset = "";
     if (win.resets_at && win.renewed) {
       reset = "renewed " + (win.weekly ? weekdayTime(win.resets_at) : "at " + clockTime(win.resets_at));
@@ -98,6 +107,11 @@
       var parts = tool.week_models.map(function (m) { return m.label + " " + shortNumber(m.tokens); });
       limits.appendChild(el("div", "detail small", "This week: " + parts.join(" · ")));
     }
+    if (tool.last_model && tool.last_model.label) {  // AJOLOCODE fork
+      var since = now - tool.last_model.at;
+      limits.appendChild(el("div", "detail small ai-model", "Modelo en uso: " + tool.last_model.label +
+                                                          " \u00b7 " + (since < 60 ? "ahora" : "hace " + ago(since))));
+    }
     if (tool.limits_updated) {
       var age = now - tool.limits_updated;
       limits.appendChild(el("div", "detail small ai-updated", "limits updated " + (age < 60 ? "just now" : ago(age) + " ago")));
@@ -148,6 +162,14 @@
     renderMinor(active.length ? earlier : []);
     // AJOLOCODE fork: API balances (DeepSeek) get their own card under the CLI tools.
     var balances = data.deepseek && data.deepseek.installed ? [deepseekCard(data.deepseek)] : [];
+    // No Claude Code CLI on this PC (Claude only through Hermes): say so, without numbers.
+    if (data.claude && data.claude.installed === false) {
+      var noCli = el("div", "card ai-card ds-card");
+      noCli.appendChild(el("h2", "", "CLAUDE"));
+      noCli.appendChild(el("div", "ds-total na", "Solo Hermes"));
+      noCli.appendChild(el("div", "detail", "Sin datos de CLI en esta PC"));
+      balances.unshift(noCli);
+    }
     var count = tools.length + balances.length;
     var grid = $("ai-grid");
     // "dual" is the compact layout for two or more; "triple" squeezes it a little further.

@@ -126,6 +126,7 @@ class DemoClaude:
                 {"id": "demo-3", "name": "Write release notes", "project": "docs",
                  "status": "idle", "since": now - 25 * 60},
             ],
+            "last_model": {"model": "claude-opus-demo", "label": "Opus", "at": now - 20},  # AJOLOCODE fork
         }
 
 

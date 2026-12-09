@@ -185,6 +185,10 @@ small { font-size: .5em; color: var(--muted); margin-left: 2px; }
 .ds-note.stale { color: var(--warn); font-weight: 400; letter-spacing: 0; }
 .ds-card.low { box-shadow: inset 0 0 0 3px var(--hot); }
 .ds-card.low .ds-total, .ds-card.low .ds-note { color: var(--hot); }
+/* Claude/Codex/Gemini limits: % left and reset time (the reset line already has it in "single") */
+.limit-left { margin-top: 2px; }
+.ai-grid.single .ll-when { display: none; }
+.ai-grid.triple .ai-model, .ai-grid.triple .limit-left { display: none; }  /* three tools: as upstream */
 
 .sessions { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; overflow: hidden; }
 .sessions li { display: flex; align-items: center; padding: 5px 0; font-size: 15px; }

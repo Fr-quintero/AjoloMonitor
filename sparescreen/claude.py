@@ -100,6 +100,7 @@ class ClaudeSource:
         self._seen: dict[tuple[Any, Any], int] = {}
         # (block, model) -> input, output, cache, responses
         self._buckets: defaultdict[tuple[int, str], list[int]] = defaultdict(lambda: [0, 0, 0, 0])
+        self._last_model: tuple[float, str] = (0, "")  # (when, model) of the latest response
 
     def read(self) -> Json:
         if not self.home.is_dir():
@@ -127,6 +128,9 @@ class ClaudeSource:
             "today": self._sum(lambda block, model: block >= midnight - BUCKET + 1),
             "week_models": self._models_since(week_start),
             "sessions": sessions,
+            # AJOLOCODE fork: the model in use, as the local history says (None if no responses).
+            "last_model": {"model": self._last_model[1], "label": model_label(self._last_model[1]),
+                           "at": self._last_model[0]} if self._last_model[1] else None,
         }
 
     def _hint(self, probing: bool) -> str:
@@ -238,6 +242,8 @@ class ClaudeSource:
         b[1] += usage.get("output_tokens") or 0
         b[2] += usage.get("cache_read_input_tokens") or 0
         b[3] += 1
+        if stamp > self._last_model[0]:  # AJOLOCODE fork: the model of the latest response
+            self._last_model = (stamp, model)
 
     # Open sessions ----------------------------------------------------------
 

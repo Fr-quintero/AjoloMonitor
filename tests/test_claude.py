@@ -61,6 +61,16 @@ class ClaudeSourceTest(unittest.TestCase):
         self.addCleanup(patcher.stop)
         return src
 
+    def test_last_model_is_the_newest_response(self):  # AJOLOCODE fork
+        last = self.source().read()["last_model"]
+        self.assertEqual(last["model"], "claude-opus-test")  # today's, not the older fable one
+        self.assertGreater(last["at"], self.now - DAY)
+
+    def test_last_model_none_without_responses(self):
+        for f in (self.home / "projects" / "demo").glob("*.jsonl"):
+            f.unlink()
+        self.assertIsNone(self.source().read()["last_model"])
+
     def test_tokens_today_dedupe_and_skip_noise(self):
         today = self.source().read()["today"]
         self.assertEqual(today["responses"], 2)
