@@ -7,7 +7,7 @@ import urllib.request
 from pathlib import Path
 
 from sparescreen import images
-from sparescreen.config import ConfigStore
+from sparescreen.config import DEFAULTS, ConfigStore
 from sparescreen.server import serve
 
 
@@ -139,7 +139,7 @@ class DnsRebindingTest(unittest.TestCase):
                                    ("GET", "/info", None), ("POST", "/config", {"theme": "neon"}),
                                    ("POST", "/handoff", {})):
             self.assertIn(self.ask(method, path, evil, body).status, (401, 403), path)
-        self.assertEqual(self.config.read()["theme"], "graphite")
+        self.assertEqual(self.config.read()["theme"], DEFAULTS["theme"])
 
     def test_localhost_still_works(self):
         for host in (f"localhost:{self.port}", f"127.0.0.1:{self.port}", "localhost"):

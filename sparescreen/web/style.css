@@ -597,6 +597,55 @@ html[data-theme="light"] {
 }
 html[data-theme="light"] .toast { box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
 
+/* ---- AJOLOCODE fork: theme "AJOLOCODE", the look of ajolocode.com -----------------------
+   Black and white only (#0b0b0b / #161616 / #f2f2f2, like the site's buttons), stepped pixel
+   corners, Pixelify Sans for titles and the brand, JetBrains Mono for numbers. The fonts ship
+   with SpareScreen (OFL, see OFL-*.txt): the phone may have no internet. The browser only
+   downloads them when this theme is on. Red stays for alerts only. */
+@font-face { font-family: "Pixelify Sans"; src: url(font-pixelify-sans.woff2) format("woff2");
+             font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url(font-jetbrains-mono.woff2) format("woff2");
+             font-weight: 400 500; font-display: swap; }
+.brand { display: none; }
+html[data-theme="ajolocode"] {
+  --bg: #0b0b0b; --card: #161616; --text: #f2f2f2; --muted: #a6a6a6; --track: #2a2a2a;
+  --ok: #f2f2f2; --warn: #ffc857; --hot: #ff4040; --accent: #f2f2f2;
+  --px-cut: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px,
+    calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px),
+    calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%,
+    8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
+}
+html[data-theme="ajolocode"] .brand {
+  display: inline-block; margin-right: 12px; color: var(--text);
+  font-family: "Pixelify Sans", monospace; font-size: 20px; font-weight: 600; letter-spacing: .02em;
+}
+html[data-theme="ajolocode"] .brand img { width: 24px; height: 20px; margin-right: 6px; vertical-align: -2px;
+  image-rendering: -webkit-optimize-contrast; image-rendering: pixelated; }
+html[data-theme="ajolocode"] .card {
+  border: 3px solid #2a2a2a; border-radius: 0;
+  -webkit-clip-path: var(--px-cut); clip-path: var(--px-cut);
+}
+/* Card titles in mono, not pixel: Pixelify's 5 reads as S ("Core Ultra 5 235U"); the site
+   also keeps the pixel type for the logo and big headings only. */
+html[data-theme="ajolocode"] .card h2, html[data-theme="ajolocode"] .screen-title {
+  font-family: "JetBrains Mono", Consolas, monospace; font-weight: 500; letter-spacing: .02em;
+}
+html[data-theme="ajolocode"] .card h2 { font-size: 14px; color: var(--text); }
+html[data-theme="ajolocode"] .h2-right { color: var(--muted); font-size: 12px; letter-spacing: 0; }
+html[data-theme="ajolocode"] .screen-title { font-size: 13px; color: var(--text); }
+html[data-theme="ajolocode"] .top .time, html[data-theme="ajolocode"] .ring-label, html[data-theme="ajolocode"] .temp,
+html[data-theme="ajolocode"] .big, html[data-theme="ajolocode"] .limit-pct, html[data-theme="ajolocode"] .ds-total,
+html[data-theme="ajolocode"] .ag-pct, html[data-theme="ajolocode"] .fps-v, html[data-theme="ajolocode"] .stat-big {
+  font-family: "JetBrains Mono", Consolas, monospace; font-weight: 400; letter-spacing: -.02em;
+}
+html[data-theme="ajolocode"] .ds-total.na { font-family: "Pixelify Sans", monospace; }
+html[data-theme="ajolocode"] #night-time { font-family: "JetBrains Mono", Consolas, monospace; font-weight: 400; }
+/* Low balance / quota: a red frame instead of the inset line (the frame is the card's border) */
+html[data-theme="ajolocode"] .ds-card.low { border-color: var(--hot); box-shadow: none; }
+html[data-theme="ajolocode"] .toast { border-radius: 0; border: 3px solid #f2f2f2; }
+html[data-theme="ajolocode"] .tabs i { border-radius: 0; }
+html[data-theme="ajolocode"] .bar, html[data-theme="ajolocode"] .bar-fill { border-radius: 0; }
+
 /* Devices set to reduce motion: values jump instead of sliding */
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

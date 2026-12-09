@@ -13,7 +13,7 @@ from pathlib import Path
 
 from .shapes import Json
 
-THEMES = ("graphite", "oled", "terracotta", "neon", "terminal", "light")
+THEMES = ("ajolocode", "graphite", "oled", "terracotta", "neon", "terminal", "light")  # AJOLOCODE fork: its theme first
 SCREENS = ("hardware", "ai", "pc", "music", "photos")  # the game screen only shows in game mode
 ROTATE = (0, 10, 20, 30, 60)  # seconds; 0 = does not switch by itself
 NIGHT_MODES = ("off", "dim", "clock")  # what the screen shows during night hours
@@ -23,7 +23,7 @@ PHOTO_SECONDS = (5, 10, 20, 30, 60)  # how long each photo stays on the Photos s
 BANNER_MAX = 200  # characters of the scrolling message
 
 DEFAULTS: Json = {
-    "theme": "graphite",
+    "theme": "ajolocode",  # AJOLOCODE fork (upstream: "graphite")
     "screens": list(SCREENS),
     "rotate": 20,
     "notify": True,

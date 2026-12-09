@@ -9,8 +9,9 @@
 // Gestures: tap = next screen; long press = next theme.
 
   var RING_LENGTH = 2 * Math.PI * 52;
-  var THEMES = ["graphite", "oled", "terracotta", "neon", "terminal", "light"];
+  var THEMES = ["ajolocode", "graphite", "oled", "terracotta", "neon", "terminal", "light"];
   var THEME_INFO = {  // name and colors of the sample dot (card background, accent)
+    ajolocode: ["AJOLOCODE", "#161616", "#f2f2f2"],  // AJOLOCODE fork: black and white, like ajolocode.com
     graphite: ["Graphite", "#151a20", "#4fa3ff"],
     oled: ["OLED", "#000000", "#4fa3ff"],
     terracotta: ["Terracotta", "#27211b", "#d97757"],

@@ -11,16 +11,17 @@
   };
 
   function agWhen(w) {
-    if (!w.resets_at) return "sin usar";
-    return "reinicia " + (w.weekly ? weekdayTime(w.resets_at) : clockTime(w.resets_at));
+    if (!w.resets_at) return "";
+    return " (" + (w.weekly ? weekdayTime(w.resets_at) : clockTime(w.resets_at)) + ")";
   }
 
   function antigravityCard(ag) {
     var card = el("div", "card ai-card ds-card ag-card" + (ag.low ? " low" : ""));
     var h2 = el("h2");
+    // The time goes first: as a float it must come before the text, or it drops a line.
+    if (ag.updated_at) h2.appendChild(el("span", "h2-right", "act. " + hourMinute(ag.updated_at)));
     h2.appendChild(icon("spark"));
     h2.appendChild(document.createTextNode("ANTIGRAVITY"));
-    if (ag.updated_at) h2.appendChild(el("span", "h2-right", "act. " + hourMinute(ag.updated_at)));
     card.appendChild(h2);
 
     if (!ag.groups || !ag.groups.length) {
@@ -40,9 +41,9 @@
       var parts = [];
       for (var k = 0; k < g.windows.length; k++) {
         var w = g.windows[k];
-        parts.push(w.label + " " + Math.round(w.remaining) + "% \u00b7 " + agWhen(w));
+        parts.push((w.weekly ? "Sem " : "5 h ") + Math.round(w.remaining) + "%" + agWhen(w));
       }
-      row.appendChild(el("div", "detail small", "quedan: " + parts.join(" | ")));
+      row.appendChild(el("div", "detail small", parts.join(" \u00b7 ")));
       card.appendChild(row);
     }
     if (ag.state !== "ok") {

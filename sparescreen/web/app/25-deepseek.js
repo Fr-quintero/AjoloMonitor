@@ -25,9 +25,9 @@
     var low = !!ds.low;  // from the last good reading, also while it's stale
     var card = el("div", "card ai-card ds-card" + (low ? " low" : ""));
     var h2 = el("h2");
+    if (ds.updated_at) h2.appendChild(el("span", "h2-right", "act. " + hourMinute(ds.updated_at)));  // float: first
     h2.appendChild(icon("spark"));
     h2.appendChild(document.createTextNode("DEEPSEEK"));
-    if (ds.updated_at) h2.appendChild(el("span", "h2-right", "act. " + hourMinute(ds.updated_at)));
     card.appendChild(h2);
 
     var b = ds.balances && ds.balances.length ? ds.balances[0] : null;

@@ -3,7 +3,7 @@
   var theme = null;
 
   function applyTheme(name) {
-    if (THEMES.indexOf(name) < 0) name = "graphite";
+    if (THEMES.indexOf(name) < 0) name = THEMES[0];
     theme = name;
     document.documentElement.setAttribute("data-theme", name);
   }
