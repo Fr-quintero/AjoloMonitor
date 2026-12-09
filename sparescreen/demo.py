@@ -127,6 +127,8 @@ class DemoClaude:
                  "status": "idle", "since": now - 25 * 60},
             ],
             "last_model": {"model": "claude-opus-demo", "label": "Opus", "at": now - 20},  # AJOLOCODE fork
+            "signed_in": True,
+            "usage_state": "ok",
         }
 
 

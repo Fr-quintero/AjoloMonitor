@@ -25,7 +25,9 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 | `server.py` | Servidor HTTP: sirve `web/`, une `web/app/*.js` en un solo `app.js`, transmite los datos por SSE (`/events`), recibe ajustes (`POST /config`) y valida emparejamiento. |
 | `sources.py` | `SystemSource` (CPU, RAM, red, discos) y `default_sources()`: **la lista de fuentes que se registran**. |
 | `shapes.py` | Contrato de una fuente: objeto con `name: str` y `read() -> dict`. |
-| `claude.py` | Fuente `claude`: lee archivos locales de Claude Code (`~/.claude/sessions`, `projects/*.jsonl`) y límites 5 h/semana de `~/.sparescreen/claude-limits.json`. No usa red. |
+| `claude.py` | Fuente `claude`: lee archivos locales de Claude Code (`~/.claude/sessions`, `projects/*.jsonl`) y límites 5 h/semana de `~/.sparescreen/claude-limits.json`. No usa red. En el fork también da `last_model`, `signed_in` (solo revisa que exista `~/.claude/.credentials.json` con sesión; nunca lee el token) y `usage_state`. |
+| `claude_usage.py` (fork) | Corre `claude -p "/usage"` cada 2 min en su hilo: comando local que **no llama al modelo** (costo 0, verificado). Siempre con un modelo inexistente como candado; si una respuesta reporta gasto, se apaga. Guarda los límites en `claude-limits.json`. |
+| `deepseek.py` + `envfile.py` (fork) | Saldo DeepSeek (`GET /user/balance`, hilo propio, cada 60 s) y lectura de claves de `.env`. |
 | `codex.py`, `gemini.py` | Igual que `claude.py` para Codex y Gemini CLI; misma forma de salida (`installed`, `limits`, `today`, `sessions`…). |
 | `config.py` | Preferencias en `~/.sparescreen/config.json`: temas (`THEMES`), pantallas (`SCREENS`), rotación, modo noche, `banner` (mensaje inferior). `clean()` descarta valores no válidos. También es una fuente (`config`) que viaja con cada lectura. |
 | `panel.py` | Ventana de la PC (`panel.html`): chequeos de estado, dispositivos, emparejamiento, juegos, carpeta de fotos y edición del mensaje inferior (`banner_set`). Solo responde en esta PC con su llave. |

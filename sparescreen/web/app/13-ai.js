@@ -101,6 +101,9 @@
 
     var body = el("div", "ai-body");
     var limits = el("div", "ai-limits");
+    if (tool.signed_in === false) {  // AJOLOCODE fork: no sign-in on this PC, so no numbers to trust
+      limits.appendChild(el("div", "ds-note stale", tool.name.split(" ")[0] + ": inicia sesi\u00f3n en la PC"));
+    }
     for (var i = 0; i < tool.limits.length; i++) limits.appendChild(limitBlock(tool.limits[i], now));
     if (tool.limits_hint) limits.appendChild(el("div", "detail small", tool.limits_hint));
     if (tool.week_models && tool.week_models.length) {
@@ -166,8 +169,8 @@
     if (data.claude && data.claude.installed === false) {
       var noCli = el("div", "card ai-card ds-card");
       noCli.appendChild(el("h2", "", "CLAUDE"));
-      noCli.appendChild(el("div", "ds-total na", "Solo Hermes"));
-      noCli.appendChild(el("div", "detail", "Sin datos de CLI en esta PC"));
+      noCli.appendChild(el("div", "ds-total na", "Inicia sesi\u00f3n en la PC"));
+      noCli.appendChild(el("div", "detail", "Solo Hermes, sin datos de CLI"));
       balances.unshift(noCli);
     }
     var count = tools.length + balances.length;

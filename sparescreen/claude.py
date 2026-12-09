@@ -16,6 +16,7 @@ import glob
 import json
 import os
 import re
+import sys
 import time
 from collections import Counter, defaultdict
 from datetime import datetime
@@ -25,6 +26,7 @@ from typing import Any, Callable
 import psutil
 
 from .claude_probe import PROBE_DIR, LimitsProbe
+from .claude_usage import UsageReader
 from .shapes import Json
 from .statusline import load_limits
 
@@ -88,11 +90,16 @@ class ClaudeSource:
     name = "claude"
 
     def __init__(self, home: str | Path | None = None, token_refresh: float = 5,
-                 probe: LimitsProbe | None = None, probe_enabled: Callable[[], bool] | None = None) -> None:
-        """`probe` (LimitsProbe) checks the limits headlessly when `probe_enabled()` is true."""
+                 probe: LimitsProbe | None = None, probe_enabled: Callable[[], bool] | None = None,
+                 usage: UsageReader | None = None) -> None:
+        """`probe` (LimitsProbe) checks the limits headlessly when `probe_enabled()` is true.
+        `usage` (UsageReader, AJOLOCODE fork) reads them with the free /usage command."""
         self.home = Path(home) if home else claude_home()
         self.probe = probe
         self.probe_enabled = probe_enabled or (lambda: False)
+        self.usage = usage
+        self._signed_at: float = 0
+        self._signed = False
         self.token_refresh = token_refresh
         self._token_at: float = 0
         self._offsets: dict[str, int] = {}  # file -> how many bytes have been read already
@@ -106,6 +113,8 @@ class ClaudeSource:
         if not self.home.is_dir():
             return {"installed": False}
         now = time.time()
+        if self.usage:
+            self.usage.start()  # once; then it runs on its own every few minutes
         if now - self._token_at >= self.token_refresh:
             self._scan_tokens(now)
             self._token_at = now
@@ -125,6 +134,10 @@ class ClaudeSource:
             "limits": limits,
             "limits_updated": saved.get("updated_at") if saved else None,
             "limits_hint": None if saved else self._hint(probing),
+            # AJOLOCODE fork: signed in on this PC (True/False, None = can't tell) and how the
+            # free /usage reader is doing (None without it).
+            "signed_in": self._signed_in(),
+            "usage_state": self.usage.state if self.usage and self.usage.available else None,
             "today": self._sum(lambda block, model: block >= midnight - BUCKET + 1),
             "week_models": self._models_since(week_start),
             "sessions": sessions,
@@ -133,7 +146,33 @@ class ClaudeSource:
                            "at": self._last_model[0]} if self._last_model[1] else None,
         }
 
+    def _signed_in(self) -> bool | None:
+        """Whether Claude Code has a sign-in on this PC. Only checks that the credentials file
+        holds a sign-in: the tokens in it are never read, kept or sent anywhere."""
+        if self.usage and self.usage.state == "logged_out":
+            return False
+        if sys.platform == "darwin":
+            return None  # macOS keeps it in the Keychain, not in a file
+        now = time.time()
+        if now - self._signed_at < 30:  # the sampler asks every second; the file rarely changes
+            return self._signed
+        self._signed_at = now
+        try:
+            data = json.loads((self.home / ".credentials.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            data = None
+        self._signed = isinstance(data, dict) and isinstance(data.get("claudeAiOauth"), dict)
+        return self._signed
+
     def _hint(self, probing: bool) -> str:
+        if self.usage and self.usage.available:
+            if self.usage.state == "waiting":
+                return "Leyendo límites de Claude (/usage)…"
+            if self.usage.state == "logged_out":
+                return "Claude: inicia sesión en la PC"
+            if self.usage.state == "stopped":
+                return "Lectura de límites detenida por seguridad"
+            return "Sin datos de límites"
         if probing and self.probe and not self.probe.available:
             return "The claude command was not found, so limits can't be checked."
         if probing:

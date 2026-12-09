@@ -71,6 +71,12 @@ class ClaudeSourceTest(unittest.TestCase):
             f.unlink()
         self.assertIsNone(self.source().read()["last_model"])
 
+    def test_signed_in_only_checks_the_credentials_file(self):  # AJOLOCODE fork
+        with mock.patch.object(claude.sys, "platform", "win32"):
+            self.assertFalse(self.source().read()["signed_in"])
+            (self.home / ".credentials.json").write_text('{"claudeAiOauth": {"accessToken": "x"}}', encoding="utf-8")
+            self.assertTrue(self.source().read()["signed_in"])
+
     def test_tokens_today_dedupe_and_skip_noise(self):
         today = self.source().read()["today"]
         self.assertEqual(today["responses"], 2)

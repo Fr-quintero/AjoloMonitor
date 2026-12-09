@@ -485,6 +485,7 @@ small { font-size: .5em; color: var(--muted); margin-left: 2px; }
   .ai-grid.dual .bar { height: 8px; margin-bottom: 0; }
   .ai-grid.dual .limit-reset, .ai-grid.dual .ai-updated { display: none; }
   .ai-grid.dual .limit-when { display: inline; }
+  .ai-grid.dual .sessions .empty { display: none; }  /* AJOLOCODE fork: no room left for "No open sessions" */
   .ai-grid.triple .ai-card { flex: 1 1 0; }  /* side by side: equal columns */
   .ds-card { flex: 0 0 36%; }
   .ds-total { margin-top: 2vh; font-size: 13vh; }
