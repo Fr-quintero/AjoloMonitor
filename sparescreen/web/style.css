@@ -62,8 +62,7 @@ main { flex: 1; min-height: 0; position: relative; }
 main { overflow: hidden; }
 
 /* AJOLOCODE fork: "Mis créditos", three big cards (Claude, Antigravity, DeepSeek) */
-.credits-screen { display: flex; flex-direction: column; height: 100%; }
-.credits-grid { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.credits-grid { display: flex; flex-direction: column; height: 100%; }
 .cr-card { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; margin-top: 10px; }
 .cr-card:first-child { margin-top: 0; }
 .cr-big { font-size: 15vw; font-weight: 300; line-height: 1.05; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -75,12 +74,10 @@ main { overflow: hidden; }
 .cr-card.low { box-shadow: inset 0 0 0 3px var(--hot); }
 .cr-card.low .cr-big, .cr-card.low .cr-note { color: var(--hot); }
 
-/* AJOLOCODE fork (6.1): alerts. A red strip under the top bar on every screen, the reason
-   line on "Mis créditos", and the alerting cards pulse gently (red frame fades in and out). */
-.alert-bar, .credits-alerts { display: none; flex-shrink: 0; padding: 3px 8px; font-size: 15px; font-weight: 700;
+/* AJOLOCODE fork (6.1): alerts. A red label in the top bar (in place of the date) on every screen, and the alerting cards pulse gently (red frame fades in and out). */
+.alert-bar { display: none; min-width: 0; padding: 1px 8px; font-size: 16px; font-weight: 700;
   color: #0b0b0b; background: var(--hot); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.alert-bar.on { display: block; margin: 0 0 6px; }
-.credits-alerts.on { display: block; margin-bottom: 8px; font-size: 17px; }
+.alert-bar.on { display: block; }
 @-webkit-keyframes alert-pulse { 0%, 100% { box-shadow: inset 0 0 0 3px var(--hot); } 50% { box-shadow: inset 0 0 0 3px rgba(255, 64, 64, .25); } }
 @keyframes alert-pulse { 0%, 100% { box-shadow: inset 0 0 0 3px var(--hot); } 50% { box-shadow: inset 0 0 0 3px rgba(255, 64, 64, .25); } }
 .alerting, .cr-card.low, .ds-card.low { -webkit-animation: alert-pulse 2.4s ease-in-out infinite; animation: alert-pulse 2.4s ease-in-out infinite; }
@@ -267,11 +264,28 @@ small { font-size: .5em; color: var(--muted); margin-left: 2px; }
 .now-name { font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .now-name.small { font-size: 17px; }
 .now-name.none { color: var(--muted); font-size: 16px; }
-/* AJOLOCODE fork (6.4): PC control buttons, three per row, big enough for a finger */
-.ctl-grid { margin: 0 -3px; font-size: 0; }
-.ctl { display: inline-block; width: calc(33.333% - 6px); margin: 3px; min-height: 42px; padding: 4px 2px;
-       font: 600 14px/1.15 inherit; color: var(--text); background: var(--track); border: 2px solid var(--track);
+/* AJOLOCODE fork (6.3): Agenda screen, today then tomorrow, one event per row */
+.agenda-card { height: 100%; overflow: hidden; }
+.ag-day { margin: 6px 0 2px; font-size: 13px; font-weight: 600; letter-spacing: .12em; color: var(--muted); }
+.agenda-list { font-size: 0; }
+.ag-col { display: inline-block; vertical-align: top; width: 50%; padding-right: 12px; font-size: 16px; }
+.ag-rows { margin: 0; }
+.ag-rows .ag-row { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 0; }
+.ag-rows .ag-row.none { color: var(--muted); font-size: 16px; }
+.ag-row.now .ag-time { color: var(--text); font-weight: 700; }
+.ag-time { display: inline-block; min-width: 72px; margin-right: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ag-empty { margin: 16px 0 4px; font-size: 26px; }
+.ag-hint { margin: 0; color: var(--muted); font-size: 15px; }
+html[data-theme="ajolocode"] .ag-time, html[data-theme="ajolocode"] .ag-day { font-family: "JetBrains Mono", Consolas, monospace; }
+html[data-theme="ajolocode"] .ag-empty { font-family: "Pixelify Sans", monospace; }
+
+/* AJOLOCODE fork (6.4): the Control screen, six big buttons (3 x 2), easy for a finger */
+.ctl-card { height: 100%; display: flex; flex-direction: column; }
+.ctl-grid { flex: 1; margin: 0 -4px; font-size: 0; }
+.ctl { display: inline-block; vertical-align: top; width: calc(33.333% - 8px); height: calc(50% - 8px); margin: 4px; padding: 4px;
+       font-family: inherit; font-size: 20px; font-weight: 600; line-height: 1.2; color: var(--text); background: var(--track); border: 2px solid var(--track);
        border-radius: 0; cursor: pointer; -webkit-appearance: none; }
+.ctl-hint { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
 .ctl.armed { background: var(--hot); border-color: var(--hot); color: #0b0b0b; }
 html[data-theme="ajolocode"] .ctl { font-family: "JetBrains Mono", Consolas, monospace; }
 .pc-side { flex: 1.15; display: flex; margin-top: 10px; min-height: 0; }

@@ -26,6 +26,7 @@ from typing import Callable, Optional
 
 from . import __version__, envfile
 from .config import ALERT_DEEPSEEK_USD, CNY_PER_USD
+from .spending import Ledger
 from .shapes import Json
 from .update import ssl_context
 
@@ -89,9 +90,12 @@ class DeepSeekSource:
     name = "deepseek"
 
     def __init__(self, fetch: Fetch = _fetch, key: Callable[[], Optional[str]] = lambda: envfile.get(KEY_NAME),
-                 refresh: float = REFRESH, background: bool = True) -> None:
-        """`background=False` (tests): no thread; call refresh() by hand."""
+                 refresh: float = REFRESH, background: bool = True,
+                 ledger: Optional[Ledger] = None) -> None:
+        """`background=False` (tests): no thread; call refresh() by hand. `ledger` (6.2) keeps
+        the spending per day; None (tests) keeps nothing."""
         self.fetch = fetch
+        self.ledger = ledger
         self.key = key
         self.refresh_every = refresh
         self.background = background
@@ -125,6 +129,8 @@ class DeepSeekSource:
             with self._lock:
                 self.state, self.message, self.checked_at = "ok", None, now
                 self.balances, self.available, self.updated_at = balances, available, now
+            if self.ledger is not None and balances:
+                self.ledger.record_balance("deepseek", balances[0]["total"], balances[0]["currency"])
             return
         with self._lock:  # keep the last good balance: the card shows it with its time
             self.state, self.message, self.checked_at = state, message, now
@@ -149,4 +155,6 @@ class DeepSeekSource:
                 "low": is_low(self.balances, self.available) if self.balances else False,
                 "updated_at": self.updated_at,
                 "checked_at": self.checked_at,
+                # AJOLOCODE fork (6.2): spent today / this week, in MXN (spending.py)
+                "spending": self.ledger.summary("deepseek") if self.ledger is not None else None,
             }

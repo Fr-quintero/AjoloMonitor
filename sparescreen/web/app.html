@@ -47,13 +47,14 @@
     <span class="brand"><img src="ajolote.png" width="24" height="20" alt="">AJOLOCODE</span>
     <span id="time" class="time">--:--</span>
     <span id="date" class="date"></span>
+    <!-- AJOLOCODE fork (6.1): active alerts take the date's place, on every screen, until the
+         problem is gone (no extra row, so no screen loses height) -->
+    <span id="alert-bar" class="alert-bar"></span>
     <span id="screen-title" class="screen-title"></span>
     <span id="phone-batt" class="phone-batt" title="this phone's battery"></span>
     <span id="status" class="dot" title="connection to the PC"></span>
     <span id="gear" class="gear" title="settings"><svg class="icon"><use xlink:href="#i-sliders"></use></svg></span>
   </header>
-  <!-- AJOLOCODE fork (6.1): active alerts, on every screen, until the problem is gone -->
-  <div id="alert-bar" class="alert-bar"></div>
 
   <main>
     <!-- Screen 1: hardware -->
@@ -126,9 +127,14 @@
 
     <!-- AJOLOCODE fork: "Mis créditos", the three AI credits in big cards (27-credits.js) -->
     <section class="screen" data-name="credits" data-title="Mis cr&eacute;ditos">
-      <div class="credits-screen">
-        <div id="credits-alerts" class="credits-alerts"></div>
-        <div id="credits-grid" class="credits-grid"></div>
+      <div id="credits-grid" class="credits-grid"></div>
+    </section>
+
+    <!-- AJOLOCODE fork (6.3): today's and tomorrow's agenda (Google Calendar, read-only; 30-agenda.js) -->
+    <section class="screen" data-name="agenda" data-title="Agenda">
+      <div class="card agenda-card">
+        <h2><svg class="icon"><use xlink:href="#i-calendar"></use></svg>AGENDA <span id="agenda-updated" class="h2-right"></span></h2>
+        <div id="agenda-list" class="agenda-list"></div>
       </div>
     </section>
 
@@ -155,18 +161,6 @@
             <div id="media-title" class="now-name small"></div>
             <div id="media-meta" class="detail"></div>
             <div class="bar media-bar"><div id="media-bar" class="bar-fill"></div></div>
-          </div>
-          <!-- AJOLOCODE fork (6.4): control the PC; every button needs a second tap to act -->
-          <div class="now-block" id="control-block">
-            <h2><svg class="icon"><use xlink:href="#i-sliders"></use></svg>CONTROL <span id="control-status" class="h2-right"></span></h2>
-            <div class="ctl-grid">
-              <button class="ctl" data-action="previous" data-label="Anterior">Anterior</button>
-              <button class="ctl" data-action="play_pause" data-label="Pausa / Play">Pausa / Play</button>
-              <button class="ctl" data-action="next" data-label="Siguiente">Siguiente</button>
-              <button class="ctl" data-action="mute" data-label="Silenciar">Silenciar</button>
-              <button class="ctl" data-action="lock" data-label="Bloquear">Bloquear</button>
-              <button class="ctl" data-action="suspend" data-label="Suspender">Suspender</button>
-            </div>
           </div>
           <div class="now-block" id="focus-block">
             <h2><svg class="icon"><use xlink:href="#i-window"></use></svg>IN FOCUS</h2>
@@ -199,6 +193,22 @@
     </section>
 
     <!-- Screen 4: what's playing (skipped in the rotation while nothing plays) -->
+    <!-- AJOLOCODE fork (6.4): control the PC from the phone; every button needs a second tap -->
+    <section class="screen" data-name="control" data-title="Control">
+      <div class="card ctl-card">
+        <h2><svg class="icon"><use xlink:href="#i-sliders"></use></svg>CONTROL DE LA PC <span id="control-status" class="h2-right"></span></h2>
+        <div class="ctl-grid" id="control-block">
+          <button class="ctl" data-action="previous" data-label="Anterior">Anterior</button>
+          <button class="ctl" data-action="play_pause" data-label="Pausa / Play">Pausa / Play</button>
+          <button class="ctl" data-action="next" data-label="Siguiente">Siguiente</button>
+          <button class="ctl" data-action="mute" data-label="Silenciar">Silenciar</button>
+          <button class="ctl" data-action="lock" data-label="Bloquear">Bloquear</button>
+          <button class="ctl" data-action="suspend" data-label="Suspender">Suspender</button>
+        </div>
+        <p class="ctl-hint">Toca dos veces para confirmar. Sin apagar ni reiniciar.</p>
+      </div>
+    </section>
+
     <section class="screen" data-name="music" data-title="Music">
       <div class="card music">
         <div class="music-art">

@@ -27,6 +27,7 @@
     renderAi(data, data.time);
     renderCredits(data);  // AJOLOCODE fork
     checkAlerts(data);    // AJOLOCODE fork (6.1)
+    renderAgenda(data.agenda);  // AJOLOCODE fork (6.3)
     renderPc(data.system, data.activity, data.time);
     recordTrend(data);
     renderPhone(data.phone);

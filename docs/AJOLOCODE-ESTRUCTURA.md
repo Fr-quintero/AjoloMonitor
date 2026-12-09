@@ -77,3 +77,15 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
   (el puente USB añade `adb reverse tcp:8766` y abre `localhost:8766` en el teléfono).
 - **Riesgo al generar nuestro `.exe`:** `update.py` busca versiones en el repo original y el
   `.exe` se reemplaza solo con el oficial. En la Fase 5 hay que desactivarlo o apuntarlo al fork.
+- Windows deja que **dos procesos escuchen el mismo puerto** (8766): antes de relanzar el agente
+  de código, mata todos los PID de `netstat -ano | grep ':8766 '`, no solo uno.
+
+## Fase 6 (qué hay y dónde)
+
+| Parte | Dónde | Notas |
+|---|---|---|
+| 6.1 Alertas | `config.py` (`ALERT_*`), `web/app/28-alerts.js` | CPU/GPU ≥ 85 °C, disco del sistema < 10 % libre, DeepSeek < 5 USD, Claude/Antigravity < 15 %. Etiqueta roja en la barra superior (en lugar de la fecha) en todas las pantallas, tarjeta con borde rojo que pulsa, un sonido solo cuando aparece una alerta nueva. |
+| 6.2 Gasto en pesos | `spending.py`, `~/.sparescreen/gasto.json` | Solo cuenta lo que baja el saldo de DeepSeek (las recargas no). `MXN_POR_USD` en `.env` (17 por defecto). Claude y Antigravity son suscripción: $0 extra. Empieza a contar desde el primer saldo visto. |
+| 6.3 Agenda | `agenda.py`, `web/app/30-agenda.js` | Dirección secreta iCal de Google Calendar en `GOOGLE_CALENDAR_ICS` (`.env`). Solo lectura, sin OAuth. Hoy y mañana, cada 5 min. Necesita `tzdata` en Windows (en `pyproject.toml`). |
+| 6.4 Control | `pccontrol.py`, `POST /control`, `web/app/29-control.js` | Pantalla "Control": anterior, pausa/play, siguiente, silenciar, bloquear, suspender. Doble toque para confirmar. Sin apagar ni reiniciar. Solo dispositivos emparejados en la red local. **Solo Windows** (en otros sistemas responde "not supported"). |
+| 6.5 Modo noche | `config.py` (`night_mode`, `night_hours`, `usb_screen`), `usb.py` (`NIGHT_BRIGHTNESS`), `03-night.js` | 22:00–07:00 oscuro y atenuado; por USB el brillo del teléfono baja al 30 % y vuelve solo. Antiquemado: 2–3 px cada 5 min. |

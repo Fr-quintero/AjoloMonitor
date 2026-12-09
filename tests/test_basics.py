@@ -82,8 +82,8 @@ class ConfigTest(unittest.TestCase):
             path = Path(tmp) / "config.json"
             path.write_text(json.dumps({"screens": ["hardware", "pc"]}), encoding="utf-8")  # an old file
             store = ConfigStore(path)
-            # AJOLOCODE fork: "credits" is new too, so it starts on as well.
-            self.assertEqual(store.read()["screens"], ["hardware", "credits", "pc", "music", "photos"])
+            # AJOLOCODE fork: "credits", "agenda" and "control" are new too, so they start on as well.
+            self.assertEqual(store.read()["screens"], ["hardware", "credits", "agenda", "pc", "control", "music", "photos"])
             store.update({"screens": ["hardware", "pc"]})
             self.assertEqual(ConfigStore(path).read()["screens"], ["hardware", "pc"])
 

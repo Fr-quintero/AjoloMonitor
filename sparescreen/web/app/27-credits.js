@@ -50,7 +50,7 @@
     return {
       big: mainLeft + "%", unit: "quedan",
       sub: (main.weekly ? "semana" : "5 horas") + (main.renewed ? " \u00b7 renovado" : " \u00b7 reinicia " + resetText(main.resets_at, main.weekly)),
-      lines: lines, updated: c.limits_updated, low: low,
+      lines: lines.concat([SUBSCRIPTION]), updated: c.limits_updated, low: low,
       note: low ? "CUOTA BAJA" : ""
     };
   }
@@ -75,7 +75,7 @@
     return {
       big: Math.round(tight.remaining) + "%", unit: "quedan",
       sub: tightGroup.name + " \u00b7 " + (tight.weekly ? "semana" : "5 horas"),
-      lines: lines, updated: ag.updated_at, low: !!ag.low,
+      lines: lines.concat([SUBSCRIPTION]), updated: ag.updated_at, low: !!ag.low,
       note: stale || (ag.low ? "CUOTA BAJA" : "")
     };
   }
@@ -90,10 +90,21 @@
     return {
       big: (CURRENCY_SIGN[b.currency] || "") + money(b.total), unit: b.currency,
       sub: "saldo total",
-      lines: ["Otorgado " + money(b.granted) + " \u00b7 Recargado " + money(b.topped_up)],
+      lines: ["Otorgado " + money(b.granted) + " \u00b7 Recargado " + money(b.topped_up), spendLine(ds.spending)],
       updated: ds.updated_at, low: !!ds.low,
       note: stale || (ds.low ? (ds.available === false ? "SIN SALDO DISPONIBLE" : "SALDO BAJO") : "")
     };
+  }
+
+  // AJOLOCODE fork (6.2): spending in pesos. DeepSeek: what the balance went down (spending.py).
+  // Claude and Antigravity are subscriptions: nothing extra per use, so $0.
+  var SUBSCRIPTION = "Suscripci\u00f3n \u00b7 gasto extra $0 MXN";
+
+  function pesos(v) { return v === null || v === undefined ? "--" : "$" + money(v); }
+
+  function spendLine(s) {
+    if (!s) return "Gasto: sin datos";
+    return "Gasto hoy " + pesos(s.today) + " \u00b7 semana " + pesos(s.week) + " MXN";
   }
 
   var footerShown = null;

@@ -11,6 +11,8 @@ readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
     "psutil>=5.9",
+    # AJOLOCODE fork (6.3): time zones of calendar events; Windows ships no tz database.
+    "tzdata; sys_platform == 'win32'",
     # "Now playing" on Windows (System Media Transport Controls); other OSes use their own tools.
     "winrt-Windows.Media.Control>=3.2; sys_platform == 'win32'",
     "winrt-Windows.Foundation>=3.2; sys_platform == 'win32'",

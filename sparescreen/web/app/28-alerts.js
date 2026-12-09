@@ -1,8 +1,8 @@
   // ---- Alerts (AJOLOCODE fork, 6.1) ------------------------------------------
   // CPU or GPU too hot, system disk almost full, or Claude / Antigravity / DeepSeek low,
   // always in that order. While a problem lasts: its card is red and pulses gently, a red
-  // strip under the top bar lists it on EVERY screen (it doesn't go away when you swipe),
-  // and "Mis créditos" shows the reason in one line. A new alert chimes once (the browser
+  // label in the top bar (in place of the date) lists the reason on EVERY screen, "Mis
+  // créditos" included (it doesn't go away when you swipe). A new alert chimes once (the browser
   // only lets it after the first touch). Thresholds: ALERT_* in config.py.
 
   var alertsOn = {};  // key -> true, the alerts active on the last reading
@@ -59,6 +59,5 @@
     alertsShown = text;
     $("alert-bar").textContent = text;
     $("alert-bar").className = "alert-bar" + (text ? " on" : "");
-    $("credits-alerts").textContent = text;
-    $("credits-alerts").className = "credits-alerts" + (text ? " on" : "");
+    $("date").style.display = text ? "none" : "";  // the alert takes the date's place
   }
