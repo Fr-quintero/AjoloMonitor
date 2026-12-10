@@ -182,3 +182,15 @@ RAM + tarjeta chica Batería; abajo "Última hora" (CPU y RAM, 60 min, ancho com
 | Temperatura | LHM; sin sensor la fila se oculta (sin error). Roja y alerta desde 85 °C (`ALERT_TEMP`) | `11-hardware.js`, `28-alerts.js` |
 
 En el Moto (312 px de alto) no caben la gráfica ni la batería: se ocultan y Hardware queda como antes.
+
+## Anexo 2026-12-10: animación al cambiar de pantalla
+
+| Qué | Cómo | Archivo |
+|---|---|---|
+| Animación | la que sale se desliza 35 % hacia el lado del swipe y se desvanece; la que entra llega de ese lado con fade. 280 ms, `cubic-bezier(0.22, 1, 0.36, 1)`, solo `transform` + `opacity` | `07-screens.js` (`slide`, `runSlide`, `setFx`) |
+| Sigue el dedo | pasados 12 px de lado, la pantalla se mueve con el dedo (una vez por cuadro) y la vecina aparece; al soltar, más de 22 % del ancho o un movimiento rápido termina el cambio, si no regresa suave | `10-gestures.js` (`dragTo`, `dragEnd`) |
+| Sin trabas en la Kirin 710 | todas las pantallas en la misma caja absoluta (cambiar no recalcula el diseño); al poner el dedo se dibujan las dos vecinas al 1 % (la GPU tarda ~80 ms la primera vez) | `style.css`, `warmNeighbors` |
+| Seguridad | si el navegador pierde el `touchend`, a los 2 s sin movimiento el arrastre se resuelve solo; un segundo dedo o pasar a segundo plano lo regresan | `10-gestures.js` |
+| Reducir movimiento | con `prefers-reduced-motion` (o las animaciones de Android en 0) el cambio es directo | `reduceMotion()` |
+
+La rotación automática también usa la animación. No hay botones ni flechas: solo deslizar.

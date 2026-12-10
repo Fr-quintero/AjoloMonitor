@@ -64,12 +64,12 @@ body {
 main { flex: 1; min-height: 0; position: relative; }
 .screen { display: none; height: 100%; }
 .screen.active { display: block; }
-/* AJOLOCODE fork: a swiped-to screen slides in from the side it came from */
-.screen.active { -webkit-transition: -webkit-transform .28s ease-out, opacity .28s ease-out;
-                 transition: transform .28s ease-out, opacity .28s ease-out; }
-.screen.active.slide-next, .screen.active.slide-prev { -webkit-transition: none; transition: none; opacity: 0; }
-.screen.active.slide-next { -webkit-transform: translateX(35%); transform: translateX(35%); }
-.screen.active.slide-prev { -webkit-transform: translateX(-35%); transform: translateX(-35%); }
+/* AJOLOCODE fork (animation annex): while screens change, the one leaving (or the neighbor a
+   finger is pulling in) is drawn on top of the active one, same place and size. The movement
+   itself is inline transform + opacity set by 07-screens.js / 10-gestures.js. */
+.screen { position: absolute; top: 0; left: 0; right: 0; height: 100%; }  /* all in the same box: a change is no relayout */
+.screen.leaving, .screen.peek { display: block; pointer-events: none; z-index: 1;
+                                -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 main { overflow: hidden; }
 
 /* AJOLOCODE fork: "Mis créditos", three big cards (Claude, Antigravity, DeepSeek) */
