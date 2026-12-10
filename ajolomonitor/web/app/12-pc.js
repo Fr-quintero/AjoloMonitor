@@ -46,10 +46,16 @@
     var drives = sys.drives || [];
     var temps = drives.filter(function (d) { return d.temp !== null; })
       .map(function (d) { return Math.round(d.temp) + "°"; }).join(" · ");
-    var rows = (sys.disks || []).map(function (d) {
+    // AJOLOCODE fork (4): a PC with many drives: the fullest ones first, and the rest counted
+    // in one "+N" line, so the card never runs past its edge.
+    var disks = (sys.disks || []).slice().sort(function (a, b) { return b.percent - a.percent; });
+    var shown = disks.slice(0, 4);
+    $("disk-list").className = "rows" + (disks.length > 2 ? " many" : "");
+    var rows = shown.map(function (d) {
       var color = d.percent >= 95 ? "var(--hot)" : d.percent >= 85 ? "var(--warn)" : "var(--accent)";
       return row(d.name, size(d.free) + " libres", d.percent, color);
     });
+    if (disks.length > shown.length) rows.push(row("+" + (disks.length - shown.length), "m\u00e1s"));
     if (temps) rows.push(row("Temp.", temps));
     fillList($("disk-list"), rows, "--");
   }

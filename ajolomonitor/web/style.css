@@ -320,7 +320,7 @@ html[data-theme="ajolocode"] .ctl { font-family: "JetBrains Mono", Consolas, mon
 .hw > h2, .hw > .hw-body { position: relative; }
 .hw > h2 { flex-shrink: 0; }  /* short screens: the content may be cut, never climb over the title */
 .hw-spark { position: absolute; left: 0; right: 0; bottom: 0; height: 45%; width: 100%; }
-.hw-spark .spark-area { opacity: .14; }
+.hw-spark .spark-area { opacity: .08; }
 .hw-spark .spark-line { display: none; }  /* a line would cross the text above it */
 /* Next to a temperature: its own scale, in the temperature's color */
 .temp-spark { display: inline-block; width: 1.6em; height: .5em; margin-left: .25em; vertical-align: .1em; }
@@ -528,7 +528,12 @@ html[data-theme="ajolocode"] .footer { font-family: "JetBrains Mono", Consolas, 
   .hw-info { margin: 4px 0 0; text-align: center; }
   .temp { font-size: 9vh; }
   .hw .big { font-size: 6vh; }  /* AJOLOCODE fork (10): leaves room for the RAM rows */
-  .core-box { height: 7vh; }
+  /* AJOLOCODE fork (4): one row with every core, so nothing is cut at the card's bottom edge */
+  .hw-spark { height: 26%; }  /* the faint history behind the card: a sliver, not a gray block */
+  .cores { flex-wrap: nowrap; }
+  .core { flex: 1 1 0; min-width: 0; padding: 1px; }
+  .core-box { height: 4.6vh; }
+  .core-box span { font-size: 9px; }
 
   .cl-grid { flex-direction: row; }
   .limits { width: 55%; }
@@ -545,6 +550,9 @@ html[data-theme="ajolocode"] .footer { font-family: "JetBrains Mono", Consolas, 
   .sub-h2 { margin-top: 4px !important; }
   .net-peak { display: none; }  /* the legend line; the chart and the two speeds stay */
   #disk-list li { padding: 0; }
+  /* Many drives: smaller lines so four of them (and the "+N") still fit under the chart */
+  #disk-list.many li { font-size: 12px; }
+  #disk-list.many .bar { height: 4px; margin: 1px 0; }
   .now-name { font-size: 7vh; }
   .now-name.small { font-size: 5vh; }
 

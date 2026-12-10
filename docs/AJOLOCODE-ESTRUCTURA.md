@@ -101,6 +101,9 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 - Iconos: ajolote pixel en `assets/icon.ico`, `assets/icon-256.png`, `web/icon-180.png` y `web/icon.svg`
   (script: `scratch/make_ajolo_icons.py`). El `.exe` es `ajolomonitor.exe`; el asset de release,
   `ajolomonitor-windows-x64.exe`.
+- Ajustes de pantalla chica (apaisado 729x312): los 14 núcleos del CPU en una sola fila, RAM con dos
+  filas, hasta 4 discos (los más llenos primero, el resto en "+N") y el gráfico tenue de historial
+  reducido a una franja; el saldo grande se achica solo si no cabe (fitBig en `27-credits.js`).
 - La ventana de la PC y la bandeja dicen AjoloMonitor con el ajolote; la opción "Check for updates"
   no aparece (el fork no se actualiza) y en Status el chequeo de actualizaciones tampoco.
 - Instalado en `C:\Users\lquinteroa\AjoloMonitor\AjoloMonitor.exe` (puerto 8765, arranque con Windows
