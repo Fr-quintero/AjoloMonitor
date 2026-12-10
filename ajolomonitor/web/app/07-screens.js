@@ -47,6 +47,8 @@
       for (var j = 0; j < screens.length; j++) tabs.appendChild(el("i", j === current ? "on" : ""));
     }
     $("screen-title").textContent = next.getAttribute("data-title");
+    // AJOLOCODE fork (tablet annex): a turn while it was hidden left the big amounts unmeasured
+    if (next.getAttribute("data-name") === "credits") refitCredits();
   }
 
   function showNamed(name) {

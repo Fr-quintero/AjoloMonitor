@@ -91,6 +91,28 @@
     return null;
   }
 
+  // AJOLOCODE fork (Hardware annex): "18 h 05 min" (hours keep counting past a day)
+  function hoursMinutes(seconds) {
+    var h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60);
+    return h ? h + " h " + pad(m) + " min" : m + " min";
+  }
+
+  // The laptop's battery, as Windows reports it. "Con cable" without "cargando" is what a charge
+  // limit (80 %) looks like. The time left only when Windows gives one; none on a desktop.
+  function renderBattery(b) {
+    $("hw-side").style.display = b ? "" : "none";
+    if (!b) return;
+    $("batt-pct").textContent = Math.round(b.percent);
+    var low = !b.plugged && b.percent <= 15;
+    $("batt-fill").style.width = Math.min(100, b.percent) + "%";
+    $("batt-fill").style.background = low ? "var(--hot)" : b.percent <= 30 && !b.plugged ? "var(--warn)" : "var(--accent)";
+    $("batt").className = "card mini" + (low ? " low" : "");
+    var state = b.charging ? "Cargando" : b.plugged ? "Con cable" : "Con bater\u00eda";
+    if (b.plugged && !b.charging && b.percent < 100) state += " \u00b7 sin cargar";
+    if (!b.plugged && b.secsleft) state += " \u00b7 quedan " + hoursMinutes(b.secsleft);
+    $("batt-state").textContent = state;
+  }
+
   function renderHardware(sys) {
     if (!sys || sys.error) return;
 
@@ -98,15 +120,18 @@
     setName(cpu, sys.cpu.name);
     setRing(cpu, sys.cpu.percent);
     var cpuLevels = tempLevels(sys.cpu.temp_limit, 75, 90);
-    setTemp(cpu, sys.cpu.temp, cpuLevels[0], cpuLevels[1]);
+    // AJOLOCODE fork (Hardware annex): red from the panel's alert limit (85 °C) at the latest
+    var cpuHot = Math.min(cpuLevels[1], limits().temp);
+    setTemp(cpu, sys.cpu.temp, Math.min(cpuLevels[0], cpuHot - 10), cpuHot);
     // AJOLOCODE fork (9): no "open LibreHardwareMonitor" text on the card: without a sensor the
     // temperature row just isn't there (the PC window's Status tab says how to get it).
     setExtra(cpu, sys.cpu.power, "");
     q(cpu, ".temp").style.display = sys.cpu.temp === null ? "none" : "";
     renderCores(q(cpu, ".cores"), sys.cpu.cores);
     setRows("cpu-rows", [
-      // average clock / fastest core
-      ["Clock", sys.cpu.clock ? decimal(sys.cpu.clock / 1000) + (sys.cpu.clock_max ? " / " + ghz(sys.cpu.clock_max) : " GHz") : null],
+      // AJOLOCODE fork (Hardware annex): the clock right now (LibreHardwareMonitor's, or Windows'
+      // own counters like Task Manager's "Speed"); with LHM also the fastest core.
+      ["Frecuencia", sys.cpu.clock ? decimal(sys.cpu.clock / 1000) + (sys.cpu.clock_max ? " / " + ghz(sys.cpu.clock_max) : " GHz") : null],
       [cfg.cpu_fan ? fanName(cfg.cpu_fan) : "", cfg.cpu_fan ? fanText(sys, cfg.cpu_fan) : null, "fan"]
     ]);
 
@@ -137,6 +162,9 @@
       setTemp(gpu, null);
       setExtra(gpu, null, "GPU not found");
     }
+
+    renderBattery(sys.battery);
+    $("hw-uptime").textContent = sys.uptime ? "Encendida " + hoursMinutes(sys.uptime) : "";
 
     var ram = $("ram");
     setName(ram, sys.ram.name);

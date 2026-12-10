@@ -178,6 +178,19 @@
     grid.innerHTML = "";
     for (var i = 0; i < cards.length; i++) grid.appendChild(creditCard(cards[i][0], cards[i][1]));
     // Only now are they on the page, so their width can be measured: shrink the ones that don't fit.
+    refitCredits();
+  }
+
+  // AJOLOCODE fork (tablet annex): also when the tablet turns (new widths), without a reload.
+  var refitTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(refitTimer);
+    refitTimer = setTimeout(refitCredits, 250);
+  });
+
+  function refitCredits() {
+    var grid = $("credits-grid");
+    if (!grid) return;
     setTimeout(function () {  // after this update is drawn: only then can widths be measured
       var bigs = grid.querySelectorAll(".cr-big");
       for (var j = 0; j < bigs.length; j++) fitBig(bigs[j]);

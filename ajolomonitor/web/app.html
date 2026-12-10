@@ -59,6 +59,9 @@
   <main>
     <!-- Screen 1: hardware -->
     <section class="screen" data-name="hardware" data-title="Hardware">
+      <!-- AJOLOCODE fork (Hardware annex): CPU and RAM (+ the laptop's battery) on top, the
+           last hour of CPU and RAM in a wide chart below. No disk or network here: they're on PC. -->
+      <div class="hw-screen">
       <div class="hw-grid">
         <div class="card hw" id="cpu">
           <!-- CPU usage over the last minutes, faint behind the card (23-history.js) -->
@@ -122,6 +125,30 @@
             </div>
           </div>
         </div>
+
+        <div class="hw-side" id="hw-side">
+          <div class="card mini" id="batt">
+            <h2><svg class="icon"><use xlink:href="#i-battery"></use></svg>BATERÍA</h2>
+            <div class="mini-big"><span id="batt-pct">--</span><small>%</small></div>
+            <div class="bar"><div class="bar-fill" id="batt-fill"></div></div>
+            <div class="detail" id="batt-state"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card hw-hour" id="hw-hour">
+        <h2><span class="h2-right" id="hw-uptime"></span><svg class="icon"><use xlink:href="#i-clock"></use></svg>ÚLTIMA HORA<span class="hour-key"><i class="sw sw-cpu"></i>CPU<i class="sw sw-ram"></i>RAM</span></h2>
+        <div class="hour-chart">
+          <svg class="hour-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path class="hour-grid" d="M0 0H100M0 50H100M0 100H100"></path>
+            <path class="hour-area"></path>
+            <path class="hour-line ram"></path>
+            <path class="hour-line cpu"></path>
+          </svg>
+          <span class="hour-y y100">100%</span><span class="hour-y y50">50%</span>
+          <span class="hour-x x0">hace 60 min</span><span class="hour-x x30">hace 30 min</span><span class="hour-x x60">ahora</span>
+        </div>
+      </div>
       </div>
     </section>
 

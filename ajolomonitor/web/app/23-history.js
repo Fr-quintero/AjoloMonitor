@@ -38,15 +38,17 @@
 
   // Points as an SVG path in the 100 x 100 box: x from the time, y from the value between
   // lo and hi. `area` closes each stretch down to the bottom, for a filled shape.
-  function trendPath(points, now, lo, hi, area) {
+  function trendPath(points, now, lo, hi, area, win, gap) {
+    win = win || TREND_WINDOW;
+    gap = gap || TREND_GAP;
     var d = "", first = null, lastX = 0, lastT = null;
     var span = hi - lo || 1;
     function close() { if (area && first !== null) d += "L" + lastX + " 100L" + first + " 100Z"; }
     for (var i = 0; i < points.length; i++) {
-      var x = Math.round((points[i][0] - now + TREND_WINDOW) / TREND_WINDOW * 1000) / 10;
+      var x = Math.round((points[i][0] - now + win) / win * 1000) / 10;
       var v = Math.max(lo, Math.min(hi, points[i][1]));
       var y = Math.round((100 - (v - lo) / span * 100) * 10) / 10;
-      if (lastT === null || points[i][0] - lastT > TREND_GAP) {
+      if (lastT === null || points[i][0] - lastT > gap) {
         close();
         d += "M" + x + " " + y;
         first = x;
@@ -105,11 +107,55 @@
     drawNet(now);
   }
 
+  // ---- AJOLOCODE fork (Hardware annex): CPU and RAM over the last hour ----------
+  // A wide chart under the Hardware cards. The agent keeps one point every 15 s in memory
+  // (history.HOUR_*) and sends them with /history; then the page adds its own the same way.
+  // Redrawn only when a point is added: two plain paths, no animation.
+  var HOUR_WINDOW = 3600, HOUR_STEP = 15, HOUR_GAP = 3 * HOUR_STEP;
+  var hourTrend = { cpu: [], ram: [] };
+  var hourAt = 0;
+  var hourSums = { cpu: [0, 0], ram: [0, 0] };
+
+  function mergeHour(name, points, now) {
+    var all = hourTrend[name].concat(points);
+    all.sort(function (a, b) { return a[0] - b[0]; });
+    var kept = [];
+    for (var i = 0; i < all.length; i++) {
+      if (all[i][0] < now - HOUR_WINDOW) continue;
+      if (!kept.length || all[i][0] - kept[kept.length - 1][0] >= HOUR_STEP / 2) kept.push(all[i]);
+    }
+    hourTrend[name] = kept;
+  }
+
+  function drawHour(now) {
+    var svg = q(document, ".hour-svg");
+    if (!svg) return;
+    setPath(svg, ".hour-line.cpu", trendPath(hourTrend.cpu, now, 0, 100, false, HOUR_WINDOW, HOUR_GAP));
+    setPath(svg, ".hour-area", trendPath(hourTrend.cpu, now, 0, 100, true, HOUR_WINDOW, HOUR_GAP));
+    setPath(svg, ".hour-line.ram", trendPath(hourTrend.ram, now, 0, 100, false, HOUR_WINDOW, HOUR_GAP));
+  }
+
+  function recordHour(s, t) {
+    var vals = { cpu: s.cpu.percent, ram: s.ram.percent }, name;
+    for (name in vals) {
+      if (typeof vals[name] === "number") { hourSums[name][0] += vals[name]; hourSums[name][1] += 1; }
+    }
+    if (t - hourAt < HOUR_STEP) return;
+    hourAt = t;
+    for (name in vals) {
+      var sum = hourSums[name];
+      if (sum[1]) mergeHour(name, [[t, sum[0] / sum[1]]], t);
+      hourSums[name] = [0, 0];
+    }
+    drawHour(t);
+  }
+
   // From render(): one point every TREND_STEP seconds, the average of the readings since
   // the previous one (like the agent's), so a one-second blip doesn't make the line jump.
   function recordTrend(data) {
     var s = data.system, t = data.time;
     if (!s || s.error || !t) return;
+    recordHour(s, t);
     var values = {
       cpu: s.cpu.percent, cpu_temp: s.cpu.temp,
       gpu: s.gpu ? s.gpu.percent : null, gpu_temp: s.gpu ? s.gpu.temp : null,
@@ -138,6 +184,16 @@
   // phone was away). Older agents don't have /history: the chart just starts empty.
   function loadTrend() {
     request("GET", "history", null, function (status, data) {
+      if (status === 200 && data && data.hour && data.hour.points && data.hour.points.length) {
+        var hp = data.hour.points, hnow = Math.max(hp[hp.length - 1][0], hourAt);
+        for (var k = 0; k < data.hour.series.length; k++) {
+          var name = data.hour.series[k], list = [];
+          if (!hourTrend[name]) continue;
+          for (var m = 0; m < hp.length; m++) if (typeof hp[m][k + 1] === "number") list.push([hp[m][0], hp[m][k + 1]]);
+          mergeHour(name, list, hnow);
+        }
+        drawHour(hnow);
+      }
       if (status !== 200 || !data || !data.points || !data.series || !data.points.length) return;
       var now = data.points[data.points.length - 1][0];
       for (var j = 0; j < data.series.length; j++) {

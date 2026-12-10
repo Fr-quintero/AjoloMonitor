@@ -18,6 +18,11 @@ from .shapes import Json
 
 WINDOW = 5 * 60  # seconds shown
 STEP = 2         # seconds between points
+# AJOLOCODE fork (Hardware annex): CPU and RAM over the last hour, for the wide chart on the
+# Hardware screen. In memory only (lost when the agent closes), one point every HOUR_STEP s.
+HOUR_WINDOW = 60 * 60
+HOUR_STEP = 15
+HOUR_SERIES = ("cpu", "ram")
 # name -> where it is in a snapshot
 SERIES = (
     ("cpu", ("system", "cpu", "percent")),
@@ -45,12 +50,16 @@ class History:
         self._sums = [0.0] * len(SERIES)  # readings since the last point, to average
         self._counts = [0] * len(SERIES)
         self._lock = threading.Lock()
+        self._hour: Deque[List[Optional[float]]] = deque()
+        self._hour_sums = [0.0] * len(HOUR_SERIES)
+        self._hour_counts = [0] * len(HOUR_SERIES)
 
     def add(self, snapshot: Json) -> None:
         stamp = snapshot.get("time")
         if not isinstance(stamp, (int, float)):
             return
         with self._lock:
+            self._add_hour(snapshot, stamp)
             for i, (_, path) in enumerate(SERIES):
                 value = _value(snapshot, path)
                 if value is not None:
@@ -65,7 +74,26 @@ class History:
             while self._points and (self._points[0][0] or 0) < stamp - WINDOW:
                 self._points.popleft()
 
+    def _add_hour(self, snapshot: Json, stamp: float) -> None:
+        paths = dict(SERIES)
+        for i, name in enumerate(HOUR_SERIES):
+            value = _value(snapshot, paths[name])
+            if value is not None:
+                self._hour_sums[i] += value
+                self._hour_counts[i] += 1
+        if self._hour and stamp - (self._hour[-1][0] or 0) < HOUR_STEP:
+            return
+        point: List[Optional[float]] = [round(stamp, 1)]
+        point += [round(total / count, 1) if count else None
+                  for total, count in zip(self._hour_sums, self._hour_counts)]
+        self._hour_sums, self._hour_counts = [0.0] * len(HOUR_SERIES), [0] * len(HOUR_SERIES)
+        self._hour.append(point)
+        while self._hour and (self._hour[0][0] or 0) < stamp - HOUR_WINDOW:
+            self._hour.popleft()
+
     def read(self) -> Json:
         with self._lock:
             return {"window": WINDOW, "step": STEP, "series": [name for name, _ in SERIES],
-                    "points": [list(p) for p in self._points]}
+                    "points": [list(p) for p in self._points],
+                    "hour": {"window": HOUR_WINDOW, "step": HOUR_STEP, "series": list(HOUR_SERIES),
+                             "points": [list(p) for p in self._hour]}}

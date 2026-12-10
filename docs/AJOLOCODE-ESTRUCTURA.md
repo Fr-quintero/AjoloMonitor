@@ -153,3 +153,32 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 | 7 Limpieza | `config.py` (`DEFAULT_SCREENS`, `game_mode`), `sources.py`, `13-ai.js` | Rotan solo Hardware, Mis créditos, Hoy y PC. AI, Música y Fotos siguen en el código, apagadas (se encienden en ajustes). Modo juego apagado. Sin Codex ni Gemini CLI (módulos intactos, solo no se registran). Un solo tema. |
 | 9 Hardware | `config.py` (`show_gpu`, `show_fans`), `11-hardware.js`, `12-pc.js`, ajustes del teléfono | Hardware = CPU y RAM. Tarjeta GPU y tarjeta Fans apagadas por defecto; aun encendidas solo aparecen con GPU detectada / sensores de ventilador reales. Sin sensor de temperatura, la fila de temperatura de la CPU no aparece (nada de "open LibreHardwareMonitor" en el teléfono). Probado con LibreHardwareMonitor 0.9.6 como admin en la laptop Dell (Core Ultra 5 235U): no expone temperatura de CPU ni ventiladores. |
 | 6.5 Modo noche | `config.py` (`night_mode`, `night_hours`, `usb_screen`), `usb.py` (`NIGHT_BRIGHTNESS`), `03-night.js` | 22:00–07:00 oscuro y atenuado; por USB el brillo del teléfono baja al 30 % y vuelve solo. Antiquemado: 2–3 px cada 5 min. |
+
+## Anexos 2026-12-10: MatePad T 10s (responsive) y Hardware completo
+
+**Tablet (Huawei MatePad T 10s, 1920 x 1200, densidad 2 = 960 x 600 px CSS).** Cortes en px CSS
+(los del anexo, 768 / 1024, son px físicos: con densidad 2 la tablet de pie mide 600 px y caería
+en "teléfono"), todo en `style.css`, bloque final "MatePad T 10s":
+
+| Dispositivo | Regla | Diseño |
+|---|---|---|
+| Teléfono (Moto, 729 x 312 acostado) | base + `max-height: 419px` | igual que antes (medido: mismas cajas que la versión anterior) |
+| Tablet de pie | `portrait` y `min-width: 540px` | 1 columna, máx. 700 px centrada, padding 16 px |
+| Tablet acostada | `landscape`, `min-width: 768px`, `min-height: 420px` | 2 columnas / 3 tarjetas en fila, padding 16 px |
+
+Títulos y números grandes con `clamp()` (con tamaño fijo antes, para navegadores viejos). Al girar
+no se recarga: solo cambia el CSS y `refitCredits()` (en `resize` y al mostrar "Mis créditos")
+reajusta los saldos grandes. `overscroll-behavior: none` evita que un arrastre vertical recargue.
+
+**Hardware.** Arriba CPU (anillo, temperatura junto al uso, barritas por núcleo, frecuencia) +
+RAM + tarjeta chica Batería; abajo "Última hora" (CPU y RAM, 60 min, ancho completo) y
+"Encendida 19 h 02 min". Nada de GPU, ventiladores, disco ni red (siguen en PC).
+
+| Dato | De dónde | Archivo |
+|---|---|---|
+| Frecuencia | LibreHardwareMonitor; si no la da (esta laptop), contadores de Windows como el Administrador de tareas (base x "% Processor Performance") | `cpuclock.py` `CpuClock` |
+| Batería | `GetSystemPowerStatus` de Windows: %, con cable, cargando; tiempo restante solo si Windows lo da | `cpuclock.py` `laptop_battery` |
+| Última hora | en memoria del agente, 1 punto cada 15 s (`history.HOUR_*`), viaja en `/history` | `history.py`, `23-history.js` |
+| Temperatura | LHM; sin sensor la fila se oculta (sin error). Roja y alerta desde 85 °C (`ALERT_TEMP`) | `11-hardware.js`, `28-alerts.js` |
+
+En el Moto (312 px de alto) no caben la gráfica ni la batería: se ocultan y Hardware queda como antes.

@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Optional
 
 import psutil
 
+from .cpuclock import CpuClock, laptop_battery
 from .hwinfo import cpu_name, ram_name
 from .sensors import Sensors, cpu_limit
 from .shapes import Json, Source
@@ -26,6 +27,7 @@ class SystemSource:
         # psutil's first reading always returns 0%; throw it away.
         psutil.cpu_percent(percpu=True)
         self.sensors = Sensors()
+        self.clock = CpuClock()  # AJOLOCODE fork: when LibreHardwareMonitor has no clock
         self.cpu_name = cpu_name()
         self.ram_name = ram_name(psutil.virtual_memory().total)
         self._net = (time.time(), psutil.net_io_counters())
@@ -44,7 +46,7 @@ class SystemSource:
                 "cores": per_core,
                 "temp": sensors["cpu_temp"],
                 "power": sensors["cpu_power"],
-                "clock": sensors["cpu_clock"],
+                "clock": sensors["cpu_clock"] or self.clock.read(),
                 "clock_max": sensors["cpu_clock_max"],
                 # Where it starts to throttle: from the CPU when it says, else by family.
                 "temp_limit": sensors["cpu_temp_limit"] or cpu_limit(self.cpu_name),
@@ -65,6 +67,7 @@ class SystemSource:
             "net": self._net_rates(),
             "disks": self._partitions(),
             "uptime": time.time() - psutil.boot_time(),
+            "battery": laptop_battery(),  # AJOLOCODE fork: the laptop's, None on a desktop
             "sensors_hint": sensors.get("hint"),  # what to do when sensors are missing, or None
         }
 
