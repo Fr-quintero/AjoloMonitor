@@ -1,6 +1,6 @@
 # AjoloMonitor — mapa del código (fork AJOLOCODE)
 
-Base: `gustacassel/SpareScreen` v0.18.0 (commit `52e1aae`), rama `feature/panel-ajolocode`.
+Base: SpareScreen v0.18.0 (MIT, ver README › Créditos; commit `52e1aae`), rama `feature/panel-ajolocode`.
 
 ## Cómo fluye un dato
 
@@ -29,25 +29,26 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 | `claude_usage.py` (fork) | Corre `claude -p "/usage"` cada 2 min en su hilo: comando local que **no llama al modelo** (costo 0, verificado). Siempre con un modelo inexistente como candado; si una respuesta reporta gasto, se apaga. Guarda los límites en `claude-limits.json`. |
 | `deepseek.py` + `envfile.py` (fork) | Saldo DeepSeek (`GET /user/balance`, hilo propio, cada 60 s) y lectura de claves de `.env`. |
 | `antigravity.py` (fork) | Cuota de Antigravity con `agy usage --json` (CLI oficial, sin tokens), cada 2 min en su hilo. Ver `docs/ANTIGRAVITY-PROPUESTA.md`. |
-| `codex.py`, `gemini.py` | Igual que `claude.py` para Codex y Gemini CLI; misma forma de salida (`installed`, `limits`, `today`, `sessions`…). |
-| `config.py` | Preferencias en `~/.ajolomonitor/config.json`: temas (`THEMES`), pantallas (`SCREENS`), rotación, modo noche, `banner` (mensaje inferior). `clean()` descarta valores no válidos. También es una fuente (`config`) que viaja con cada lectura. |
-| `panel.py` | Ventana de la PC (`panel.html`): chequeos de estado, dispositivos, emparejamiento, juegos, carpeta de fotos y edición del mensaje inferior (`banner_set`). Solo responde en esta PC con su llave. |
+| `activity.py` | Fuente `activity` de la pantalla PC: programa al frente y apps con más uso (sin detección de juegos desde la auditoría 2026-12-11). |
+| `pccontrol.py` (fork) | Botones de CONTROL de la pantalla PC: teclas multimedia (anterior, play/pausa, siguiente), silenciar, bloquear y suspender. |
+| `config.py` | Preferencias en `~/.ajolomonitor/config.json`: tema (`THEMES`, solo `ajolocode`), pantallas (`SCREENS`), rotación, modo noche. `clean()` descarta valores no válidos. También es una fuente (`config`) que viaja con cada lectura. |
+| `panel.py` | Ventana de la PC (`panel.html`, pestañas Phone, Agenda y Status): chequeos de estado, dispositivos, emparejamiento e inicio de sesión de Google. Solo responde en esta PC con su llave. |
 | `usb.py` | Busca `adb`, hace `adb reverse tcp:PUERTO`, abre la página en el teléfono, lee su batería y aplica `usb_screen` (mantener/atenuar/apagar). Revisa cada 3 s: reconecta solo al volver el cable. |
 | `tls.py` | `ssl_context()` para las peticiones HTTPS de solo lectura (DeepSeek, Google). Sustituye a `update.py`, borrado en la auditoría 2026-12-11. |
-| `web/app.html` | HTML del tablero: una `<section class="screen" data-name=… data-title=…>` por pantalla, barra superior, `#banner` y ajustes. |
-| `web/style.css` | Estilos; los temas son bloques `html[data-theme="…"]` que cambian variables CSS. |
-| `web/app/00-core.js` | Utilidades y constantes: `THEMES`, `THEME_INFO`, `SCREEN_NAMES`, `levelColor`, `el()`, `$()`. |
+| `web/app.html` | HTML del tablero: una `<section class="screen" data-name=… data-title=…>` por pantalla, barra superior, pie fijo `#footer` y ajustes. |
+| `web/style.css` | Estilos; el tema AJOLOCODE es el bloque `html[data-theme="ajolocode"]`. |
+| `web/app/00-core.js` | Utilidades y constantes: `SCREEN_NAMES`, `levelColor`, `el()`, `$()`. |
 | `web/app/01-config.js` | Config por defecto en la página y `saveConfig()`. |
 | `web/app/03-night.js` | Modo noche (atenuar / solo reloj). |
 | `web/app/07-screens.js` | Rotación de pantallas: `enabledScreens()`, `show(i, dir)` (fork: `dir` anima la entrada deslizando), `startRotation()` (fork: apagada por defecto, `pinned` la pausa). `?screen=x` en la URL fija una pantalla. |
-| `web/app/08-themes.js` | `applyTheme()` / `nextTheme()` (pulsación larga = siguiente tema). Fork: tema `ajolocode` primero y por defecto. |
+| `web/app/08-themes.js` | `applyTheme()`: siempre el tema `ajolocode` (sin selector ni pulsación larga). |
 | `web/app/09-settings.js` | Pantalla de ajustes (engrane). |
-| `web/app/10-gestures.js` | Fork: **solo deslizar cambia de pantalla** (izq = siguiente, der = anterior, en ciclo; ≥50 px, horizontal y rápido; dispara en `touchmove`, una vez por toque). Toque = fijar/soltar si hay rotación; pulsación larga = siguiente tema. |
+| `web/app/10-gestures.js` | Fork: **solo deslizar cambia de pantalla** (izq = siguiente, der = anterior, en ciclo; ≥50 px, horizontal y rápido; dispara en `touchmove`, una vez por toque). Toque = fijar/soltar si hay rotación. |
 | `web/app/27-credits.js` (fork) | Pantalla "Mis créditos": 3 tarjetas grandes en orden fijo **Claude, Antigravity, DeepSeek**; solo se redibuja si cambió algo. |
-| `web/app/11-hardware.js`, `12-pc.js`, `13-ai.js`, `16-music.js`, `17-game.js`, `24-photos.js` | Dibujan cada pantalla con los datos. `13-ai.js` arma una tarjeta por herramienta de `AI_TOOLS`. `24-photos.js` también dibuja el `banner`. |
+| `web/app/11-hardware.js`, `12-pc.js`, `13-ai.js`, `14-battery.js`, `29-control.js` | Dibujan cada pantalla con los datos. `13-ai.js`: pantalla AI (solo Claude, apagada). `14-battery.js`: batería del teléfono en la barra (`renderPhone`). `29-control.js`: botones de CONTROL. |
 | `web/app/20-data.js` | `render(data)`: recibe cada snapshot y llama a cada `render…()`. |
 | `web/app/04-offline.js` | Aviso "sin conexión" cuando dejan de llegar datos. |
-| `tests/` | 301 pruebas (`pytest`). `test_web.py` **prohíbe sintaxis JS moderna** (`let/const`, `=>`, plantillas, `?.`, `??`) y CSS `gap`/`grid`: la página debe correr en navegadores viejos. |
+| `tests/` | 239 pruebas (`pytest`). `test_web.py` **prohíbe sintaxis JS moderna** (`let/const`, `=>`, plantillas, `?.`, `??`) y CSS `gap`/`grid`: la página debe correr en navegadores viejos. |
 | `packaging/entry.py` + `.github/workflows/release.yml` | Generación del `.exe` con PyInstaller (Python 3.12, `--onefile`, incluye `ajolomonitor/web`). |
 
 ## Dónde se agrega una **fuente nueva** (p. ej. `deepseek.py`)
@@ -150,7 +151,7 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 | 6.2 Gasto en pesos | `spending.py`, `~/.ajolomonitor/gasto.json` | Solo cuenta lo que baja el saldo de DeepSeek (las recargas no). `MXN_POR_USD` en `.env` (17 por defecto). Claude y Antigravity son suscripción: $0 extra. Línea "Hoy $X / Semana $Y MXN · corte DD/MM" (corte = lunes de la semana). |
 | 6.3 Hoy (agenda) | `agenda.py`, `google_auth.py`, `web/app/30-agenda.js`, pestaña "Agenda" de la ventana de la PC | Inicio de sesión con Google (OAuth de escritorio con PKCE y retorno a 127.0.0.1, permiso `calendar.readonly`); token en `~/.ajolomonitor/google-token.json`. Lee todos los calendarios marcados. Sin sesión: "Inicia sesión en Google en la PC". Alternativa sin sesión: dirección secreta iCal en `GOOGLE_CALENDAR_ICS`. Citas de hoy con hora y duración, cada 15 min; "Sin citas hoy" si no hay. Sábados: grupo aparte "TALLER · PIEDRAS NEGRAS" con los eventos cuyo título tenga `WORKSHOP_WORDS` (`config.py`). Necesita `tzdata` en Windows. |
 | 6.4 Control | `pccontrol.py`, `POST /control`, `web/app/29-control.js` | Bloque "CONTROL" dentro de la pantalla PC: anterior, pausa/play, siguiente, silenciar, bloquear, suspender. Doble toque para confirmar. Sin apagar ni reiniciar. Solo dispositivos emparejados en la red local. **Solo Windows** (en otros sistemas responde "not supported"). |
-| 7 Limpieza | `config.py` (`DEFAULT_SCREENS`, `game_mode`), `sources.py`, `13-ai.js` | Rotan solo Hardware, Mis créditos y PC (Hoy apagada desde 2026-12-11). AI, Música y Fotos siguen en el código, apagadas (se encienden en ajustes). Modo juego apagado. Sin Codex ni Gemini CLI (módulos intactos, solo no se registran). Un solo tema. |
+| 7 Limpieza | `config.py` (`DEFAULT_SCREENS`, `game_mode`), `sources.py`, `13-ai.js` | Rotan solo Hardware, Mis créditos y PC (Hoy apagada desde 2026-12-11). AI sigue en el código, apagada. Música, Fotos, Juego, Codex y Gemini CLI se **borraron** en la auditoría 2026-12-11. Un solo tema. |
 | 9 Hardware | `config.py` (`show_gpu`, `show_fans`), `11-hardware.js`, `12-pc.js`, ajustes del teléfono | Hardware = CPU y RAM. Tarjeta GPU y tarjeta Fans apagadas por defecto; aun encendidas solo aparecen con GPU detectada / sensores de ventilador reales. Sin sensor de temperatura, la fila de temperatura de la CPU no aparece (nada de "open LibreHardwareMonitor" en el teléfono). Probado con LibreHardwareMonitor 0.9.6 como admin en la laptop Dell (Core Ultra 5 235U): no expone temperatura de CPU ni ventiladores. |
 | 6.5 Modo noche | `config.py` (`night_mode`, `night_hours`, `usb_screen`), `usb.py` (`NIGHT_BRIGHTNESS`), `03-night.js` | 22:00–07:00 oscuro y atenuado; por USB el brillo del teléfono baja al 30 % y vuelve solo. Antiquemado: 2–3 px cada 5 min. |
 

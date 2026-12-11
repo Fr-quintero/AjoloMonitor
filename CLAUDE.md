@@ -1,8 +1,8 @@
 # AjoloMonitor
 
-Free and open source tool that turns an old phone (or any device with a browser) into
-a dashboard for the PC: hardware, what's running and Claude Code usage.
-Vision, roadmap and research in [ROADMAP.md](ROADMAP.md); usage in [README.md](README.md).
+AJOLOCODE's fork of SpareScreen: a PC dashboard on a phone or tablet (Hardware, Mis créditos,
+PC; Hoy off). Usage in [README.md](README.md); code map in
+[docs/AJOLOCODE-ESTRUCTURA.md](docs/AJOLOCODE-ESTRUCTURA.md).
 
 ## Main guideline: generic, never "someone's PC"
 

@@ -1,8 +1,18 @@
 # Changelog
 
-All notable changes to AjoloMonitor are listed here.
-The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow
-[Semantic Versioning](https://semver.org/).
+Cambios de AjoloMonitor, lo más nuevo arriba.
+
+## 2026-12-11 — Limpieza auditoría
+- Sin actualizador del repo original.
+- .gitignore tapa .ajolomonitor/.
+- Borrados Codex, Gemini, Juego, Música y Fotos.
+- README actualizado a lo real.
+
+---
+
+Las versiones 0.1.0 a 0.18.0 de abajo son el historial heredado de SpareScreen, en inglés, antes
+del fork; describen funciones que AjoloMonitor ya no tiene (temas, Música, Fotos, Juego, Codex,
+Gemini CLI, actualizador).
 
 ## [0.18.0] - 2026-12-07
 
@@ -358,24 +368,3 @@ First public version.
 - `--demo` mode with made-up data, and `--dev` mode that restarts the agent and reloads
   the page while developing.
 - Tests (standard library `unittest`) running on GitHub Actions on Windows, Linux and macOS.
-
-[0.18.0]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.18.0
-[0.17.0]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.17.0
-[0.16.1]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.16.1
-[0.16.0]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.16.0
-[0.15.0]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.15.0
-[0.14.0]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.14.0
-[0.13.0]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.13.0
-[0.12.0]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.12.0
-[0.11.0]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.11.0
-[0.10.0]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.10.0
-[0.9.0]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.9.0
-[0.8.0]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.8.0
-[0.7.0]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.7.0
-[0.6.0]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.6.0
-[0.5.1]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.5.1
-[0.5.0]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.5.0
-[0.4.0]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.4.0
-[0.3.0]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.3.0
-[0.2.0]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.2.0
-[0.1.0]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.1.0

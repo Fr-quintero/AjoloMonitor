@@ -89,3 +89,13 @@ Suspender), que usan `pccontrol.py` (teclas multimedia de Windows), no `media.py
 teléfono en la barra) vivía en `18-nowplaying.js` y pasó a `14-battery.js`.
 
 Código versionado de `ajolomonitor/`: 0.63 MB → 0.46 MB. Pruebas: 239 pasan, mypy limpio.
+
+## Fase 3 — resultado
+
+- `README.md` reescrito en español con la estructura del anexo (de 722 a 91 líneas). Capturas nuevas tomadas
+  en la MatePad T 10s en horizontal (versión de código): `hardware.png`, `credits.png` (sustituye a `ai.png`) y `pc.png`.
+- `CHANGELOG.md`: entrada "2026-12-11 — Limpieza auditoría" arriba; el historial 0.1.0–0.18.0 queda marcado como
+  heredado de SpareScreen y sin enlaces a sus releases.
+- `ROADMAP.md` borrado (era el plan del proyecto original: temas, Fotos, Juego...). `CLAUDE.md` ya no lo menciona.
+- `docs/AJOLOCODE-ESTRUCTURA.md` al día (sin Codex/Gemini/Música/Fotos/Juego/temas; 239 pruebas).
+- `gustacassel` en `.md`: solo README (enlace a SpareScreen y Créditos); además en LICENSE y en los ajustes de la app.
