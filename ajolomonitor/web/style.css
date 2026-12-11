@@ -224,7 +224,7 @@ small { font-size: .5em; color: var(--muted); margin-left: 2px; }
 .ds-note.stale { color: var(--warn); font-weight: 400; letter-spacing: 0; }
 .ds-card.low { box-shadow: inset 0 0 0 3px var(--hot); }
 .ds-card.low .ds-total, .ds-card.low .ds-note { color: var(--hot); }
-/* Claude/Codex/Gemini limits: % left and reset time (the reset line already has it in "single") */
+/* Claude limits: % left and reset time (the reset line already has it in "single") */
 .limit-left { margin-top: 2px; }
 .ai-grid.single .ll-when { display: none; }
 .ai-grid.triple .ai-model, .ai-grid.triple .limit-left { display: none; }  /* three tools: as upstream */
@@ -381,87 +381,10 @@ html[data-theme="ajolocode"] .ctl { font-family: "JetBrains Mono", Consolas, mon
 }
 .set-close.pair-send { background: var(--accent); color: var(--bg); }
 .pair-msg { min-height: 1.2em; margin: 10px 0 0; font-size: 14px; color: var(--warn); }
-/* Music screen: cover on top in portrait, on the left in landscape */
-.music { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.music-art {
-  position: relative; width: 60vw; height: 60vw; max-height: 45vh; max-width: 45vh;
-  margin: 8px auto 12px; border-radius: 12px; overflow: hidden; background: var(--track); flex-shrink: 0;
-}
-.music-art img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
-.music-art.has-art img { display: block; }
-.music-art .music-placeholder { position: absolute; top: 25%; left: 25%; width: 50%; height: 50%; color: var(--muted); }
-.music-art.has-art .music-placeholder { display: none; }
-.music-info { width: 100%; min-width: 0; text-align: center; }
-.music-app { font-size: 17px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
-.music-app img { width: 28px; height: 28px; margin-right: 10px; vertical-align: middle; border-radius: 6px; display: none; }
-.music-app.has-icon img { display: inline-block; }
-.music-title { margin-top: 6px; font-size: 24px; line-height: 1.2; overflow: hidden;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }  /* long titles: two lines */
-.music-artist { font-size: 17px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.music-progress { height: 6px; margin: 14px 0 4px; }
-.music-progress .bar-fill { background: var(--accent); transition: none; }
-.music-times { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted);
-               font-variant-numeric: tabular-nums; }
-.music.paused .music-art, .music.paused .music-title { opacity: .55; }
-/* Photos: the whole photo on black, the next one fading in over the last */
-.photo-frame { position: relative; height: 100%; border-radius: 14px; overflow: hidden; background: #000; }
-.photo { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;
-         opacity: 0; -webkit-transition: opacity 1s; transition: opacity 1s; }
-.photo.on { opacity: 1; }
-
 /* AJOLOCODE fork: the scrolling banner was removed; a fixed one-line footer replaces it */
 .footer { flex-shrink: 0; margin-top: 4px; padding: 0 4px; font-size: 13px; color: var(--muted); text-align: center;
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 html[data-theme="ajolocode"] .footer { font-family: "JetBrains Mono", Consolas, monospace; }
-
-/* Previous, play/pause and next: big round targets for a finger */
-.music-controls { display: flex; align-items: center; justify-content: center; margin-top: 14px; }
-.mc { width: 56px; height: 56px; margin: 0 10px; padding: 0; border: 0; border-radius: 50%;
-      background: var(--track); color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.mc .icon { width: 24px; height: 24px; vertical-align: middle; fill: currentColor; }
-.mc-main { width: 68px; height: 68px; background: var(--accent); color: var(--bg); }
-.mc-main .icon { width: 30px; height: 30px; }
-.mc:active { opacity: .6; }
-.mc:disabled { opacity: .3; cursor: default; }
-
-/* Game screen: art and title on one side, the numbers that matter while playing on the other */
-.game-grid { display: flex; flex-direction: column; height: 100%; }
-.game-card { flex-shrink: 0; padding: 0; display: flex; flex-direction: column; }
-.game-art { position: relative; height: 22vh; background: var(--track); overflow: hidden; }
-.game-art img { width: 100%; height: 100%; object-fit: cover; display: none; }
-.game-art.has-art img { display: block; }
-.game-art .game-placeholder { position: absolute; top: 50%; left: 50%; width: 64px; height: 64px;
-  margin: -32px 0 0 -32px; color: var(--muted); }
-.game-art.has-art .game-placeholder { display: none; }
-.game-art img { position: relative; }
-.game-art-bg { position: absolute; top: -20px; left: -20px; right: -20px; bottom: -20px;
-  background-size: cover; background-position: center; -webkit-filter: blur(18px); filter: blur(18px); opacity: .45; }
-/* FPS over the game art (only when PresentMon is set up) */
-.game-fps {
-  position: absolute; right: 10px; bottom: 10px; display: none; padding: 6px 12px 7px;
-  border-radius: 10px; background: rgba(0, 0, 0, .62); color: #fff; text-align: right;
-}
-.game-fps.shown { display: block; }
-.fps-v { font-size: 34px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
-.game-fps small { margin-left: 4px; font-size: 12px; letter-spacing: .08em; opacity: .8; }
-.fps-sub { margin-top: 2px; font-size: 11px; opacity: .8; }
-.game-art.as-icon img { object-fit: contain; padding: 10%; box-sizing: border-box; }
-.game-art img.pixel { image-rendering: pixelated; }
-.game-head { display: flex; align-items: center; padding: 10px 14px; }
-.game-icon { width: 36px; height: 36px; margin-right: 10px; border-radius: 6px; display: none; flex-shrink: 0; }
-.game-icon.shown { display: block; }
-.game-title { min-width: 0; }
-.g-name { font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.game-stats { flex: 1; display: flex; flex-wrap: wrap; margin: 5px -5px 0; min-height: 0; }
-.game-stats .stat { width: calc(50% - 10px); margin: 5px; }
-.stat-big { font-size: 34px; font-weight: 300; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.stat-big .v2 { margin-left: 10px; font-size: .6em; color: var(--muted); }
-.stat .bar { margin-top: 8px; }
-
-/* Now playing on the PC screen: dimmed while paused */
-.media-bar { height: 4px; margin: 4px 0 0; }
-.media-bar .bar-fill { background: var(--accent); }
-#media-block.paused { opacity: .55; }
 
 /* Night mode: a dark veil, or a black screen with only a wandering clock */
 .night-dim, .night-clock { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: none; }
@@ -587,25 +510,6 @@ html[data-theme="ajolocode"] .footer { font-family: "JetBrains Mono", Consolas, 
   .cr-line { font-size: 3.8vh; white-space: normal; }
   .cr-spend { font-size: 3.1vh; white-space: nowrap; }  /* AJOLOCODE fork (6.2): always one line */
   .cr-note { font-size: 4.5vh; }
-
-  .music { flex-direction: row; }
-  .music-art { width: 72vh; height: 72vh; max-width: none; max-height: none; margin: 0 20px 0 4px; }
-  .music-info { flex: 1; text-align: left; }
-  .music-title { font-size: 8vh; }
-  .music-artist { font-size: 5.5vh; }
-  .music-app { font-size: 5vh; }
-  .music-app img { width: 9vh; height: 9vh; }
-  .music-controls { justify-content: flex-start; margin: 4vh 0 0 -1.5vh; }
-  .mc { width: 14vh; height: 14vh; margin: 0 1.5vh; }
-  .mc .icon { width: 6vh; height: 6vh; }
-  .mc-main { width: 17vh; height: 17vh; }
-  .mc-main .icon { width: 7.5vh; height: 7.5vh; }
-
-  .game-grid { flex-direction: row; }
-  .game-card { width: 42%; margin-right: 10px; }
-  .game-art { height: auto; flex: 1; }
-  .game-stats { margin: -5px; }
-  .stat-big { font-size: 9vh; }
 }
 
 /* Icons */
@@ -656,8 +560,7 @@ html[data-theme="ajolocode"] .footer { font-family: "JetBrains Mono", Consolas, 
 .toast-title { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .toast-sub { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* AJOLOCODE fork: the original themes (graphite, oled, terracotta, neon, terminal, light) were
-   removed; only the AJOLOCODE theme below is left, always on. */
+/* AJOLOCODE fork: only the AJOLOCODE theme below, always on. */
 
 /* ---- AJOLOCODE fork: theme "AJOLOCODE", the look of ajolocode.com -----------------------
    Black and white only (#0b0b0b / #161616 / #f2f2f2, like the site's buttons), stepped pixel
@@ -698,7 +601,7 @@ html[data-theme="ajolocode"] .h2-right { color: var(--muted); font-size: 12px; l
 html[data-theme="ajolocode"] .screen-title { font-size: 13px; color: var(--text); }
 html[data-theme="ajolocode"] .top .time, html[data-theme="ajolocode"] .ring-label, html[data-theme="ajolocode"] .temp,
 html[data-theme="ajolocode"] .big, html[data-theme="ajolocode"] .limit-pct, html[data-theme="ajolocode"] .ds-total,
-html[data-theme="ajolocode"] .ag-pct, html[data-theme="ajolocode"] .fps-v, html[data-theme="ajolocode"] .stat-big,
+html[data-theme="ajolocode"] .ag-pct,
 html[data-theme="ajolocode"] .cr-big {
   font-family: "JetBrains Mono", Consolas, monospace; font-weight: 400; letter-spacing: -.02em;
 }

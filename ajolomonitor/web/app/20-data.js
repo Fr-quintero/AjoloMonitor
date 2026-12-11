@@ -30,23 +30,7 @@
     renderPc(data.system, data.activity, data.time);
     recordTrend(data);
     renderPhone(data.phone);
-    renderMedia(data.media);
-
-    // Game mode and the music screen change which screens rotate.
-    var wasGame = gameOn, wasMusic = musicOn;
-    gameOn = !!(cfg.game_mode && data.activity && data.activity.game);
-    musicOn = !!(data.media && data.media.playing && data.media.title);
-    if (gameOn !== wasGame) {
-      show(0);  // entering: the game screen; leaving: back to the first screen
-      startRotation();
-    } else if (musicOn !== wasMusic) {
-      screensChanged();
-    }
-    watchPhotos(data.photos);
     renderFooter(data);  // AJOLOCODE fork: fixed footer instead of the scrolling banner
-    renderMusic(data.media);
-    renderGame(data.system, data.activity, data.time);
-    renderFps(data.fps);
   }
 
   function request(method, url, body, done) {

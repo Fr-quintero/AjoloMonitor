@@ -6,7 +6,6 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from ajolomonitor import images
 from ajolomonitor.config import DEFAULTS, ConfigStore
 from ajolomonitor.server import serve
 
@@ -57,16 +56,6 @@ class ServerTest(unittest.TestCase):
                 self.get(path)
             ctx.exception.close()
             self.assertEqual(ctx.exception.code, 404, path)
-
-    def test_serves_stored_images(self):
-        url = images.put("test-server", b"fake png", "image/png")
-        with self.get("/" + url) as resp:
-            self.assertEqual(resp.headers["Content-Type"], "image/png")
-            self.assertEqual(resp.read(), b"fake png")
-        with self.assertRaises(urllib.error.HTTPError) as ctx:
-            self.get("/art/never-stored")
-        ctx.exception.close()
-        self.assertEqual(ctx.exception.code, 404)
 
     def test_events_stream_carries_every_source(self):
         with self.get("/events") as resp:
@@ -136,7 +125,7 @@ class DnsRebindingTest(unittest.TestCase):
     def test_other_names_get_nothing(self):
         evil = f"evil.example:{self.port}"
         for method, path, body in (("GET", "/events", None), ("GET", "/history", None), ("GET", "/names", None),
-                                   ("GET", "/info", None), ("POST", "/config", {"theme": "neon"}),
+                                   ("GET", "/info", None), ("POST", "/config", {"theme": "otro"}),
                                    ("POST", "/handoff", {})):
             self.assertIn(self.ask(method, path, evil, body).status, (401, 403), path)
         self.assertEqual(self.config.read()["theme"], DEFAULTS["theme"])

@@ -7,7 +7,6 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
-from ajolomonitor import images
 from ajolomonitor import pairing as pairing_module
 from ajolomonitor.config import ConfigStore
 from ajolomonitor.pairing import COOKIE, MAX_FAILURES, Pairing
@@ -125,9 +124,7 @@ class PairedServerTest(unittest.TestCase):
     def test_page_is_public_but_data_is_not(self):
         self.assertEqual(self.call("/")[0], 200)
         self.assertEqual(self.call("/events")[0], 401)
-        self.assertEqual(self.call("/config", {"theme": "neon"})[0], 401)
-        # Covers and game art tell what you're doing: they need pairing too.
-        self.assertEqual(self.call("/" + images.put("test-pairing", b"img", "image/png"))[0], 401)
+        self.assertEqual(self.call("/config", {"theme": "otro"})[0], 401)
         self.assertEqual(json.loads(self.call("/auth")[2]), {"paired": False, "pairing": True})
 
     def test_pair_then_access(self):
@@ -139,7 +136,7 @@ class PairedServerTest(unittest.TestCase):
         self.assertIn("HttpOnly", headers["Set-Cookie"])
         self.assertEqual(json.loads(self.call("/auth", cookie=cookie)[2])["paired"], True)
         self.assertEqual(self.call("/events", cookie=cookie)[0], 200)
-        self.assertEqual(self.call("/config", {"theme": "neon"}, cookie=cookie)[0], 200)
+        self.assertEqual(self.call("/config", {"theme": "otro"}, cookie=cookie)[0], 200)
 
     def test_code_is_not_handed_out(self):
         # Only the PC window (with its key) shows the code; /info doesn't, since a phone on

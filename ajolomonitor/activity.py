@@ -1,9 +1,8 @@
-"""What is running on the PC: open game, focused program and the heaviest processes.
+"""What is running on the PC: focused program and the heaviest processes (the PC screen).
 
-Which program is the game is decided in games.py; this module walks the processes and
-asks the OS what's in front: user32 on Windows; on Linux xdotool/xprop (X11) or
-swaymsg/hyprctl (Sway/Hyprland, the Wayland desktops that allow it); `lsappinfo` on
-macOS. Anything else just shows no focused program.
+This module walks the processes and asks the OS what's in front: user32 on Windows; on
+Linux xdotool/xprop (X11) or swaymsg/hyprctl (Sway/Hyprland, the Wayland desktops that
+allow it); `lsappinfo` on macOS. Anything else just shows no focused program.
 """
 
 from __future__ import annotations
@@ -16,16 +15,11 @@ import shutil
 import subprocess
 import sys
 import time
-from typing import TYPE_CHECKING, Any, cast
+from typing import Any, cast
 
 import psutil
 
-from .games import GameFinder, system_program
 from .shapes import Json
-
-if TYPE_CHECKING:
-    from .config import ConfigStore
-    from .fps import AutoDetect
 
 
 # ---- Friendly program name (Windows: the .exe "File description") -----------
@@ -159,45 +153,6 @@ def _mac_foreground_pid() -> int | None:
     return _pid(match.group(1)) if match else None
 
 
-def _windows_foreground_window() -> Json | None:
-    if sys.platform != "win32":
-        return None
-    from ctypes import wintypes
-
-    class MonitorInfo(ctypes.Structure):
-        _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", wintypes.RECT),
-                    ("rcWork", wintypes.RECT), ("dwFlags", wintypes.DWORD)]
-
-    user32 = ctypes.windll.user32
-    hwnd = user32.GetForegroundWindow()
-    if not hwnd:
-        return None
-    kind = ctypes.create_unicode_buffer(64)
-    user32.GetClassNameW(hwnd, kind, 64)
-    if kind.value in ("Progman", "WorkerW", "Shell_TrayWnd"):  # the desktop and the taskbar
-        return None
-    title = ctypes.create_unicode_buffer(256)
-    user32.GetWindowTextW(hwnd, title, 256)
-    rect = wintypes.RECT()
-    user32.GetWindowRect(hwnd, ctypes.byref(rect))
-    info = MonitorInfo(cbSize=ctypes.sizeof(MonitorInfo))
-    user32.GetMonitorInfoW(user32.MonitorFromWindow(hwnd, 2), ctypes.byref(info))  # 2: nearest monitor
-    screen = info.rcMonitor
-    fullscreen = (rect.left <= screen.left and rect.top <= screen.top
-                  and rect.right >= screen.right and rect.bottom >= screen.bottom)
-    return {"title": title.value.strip(), "fullscreen": fullscreen, "hwnd": hwnd}
-
-
-def foreground_window() -> Json | None:
-    """{"title", "fullscreen"} of the window in front (Windows), else None."""
-    if sys.platform != "win32":
-        return None
-    try:
-        return _windows_foreground_window()
-    except (OSError, AttributeError, ValueError):
-        return None
-
-
 def foreground_pid() -> int | None:
     """PID of the focused window, or None where the OS doesn't tell (see the module docstring)."""
     try:
@@ -216,28 +171,17 @@ def foreground_pid() -> int | None:
 
 
 class ActivitySource:
-    """Open game (see games.py), focused program and top processes (summed per program)."""
+    """Focused program and top processes (summed per program). AJOLOCODE fork: no game detection."""
 
     name = "activity"
     IGNORE = {"system idle process", "idle", "system", "registry", "memory compression"}
 
-    def __init__(self, refresh: float = 3, top: int = 6, config: ConfigStore | None = None,
-                 auto: AutoDetect | None = None) -> None:
+    def __init__(self, refresh: float = 3, top: int = 6) -> None:
         self.refresh = refresh
         self.top = top
-        self.games = GameFinder(config, auto)
         self.cores = psutil.cpu_count() or 1
-        self.running: list[dict[str, str]] = []  # programs the PC window can mark as games: [{"exe", "name"}]
         self._at: float = 0
-        self._cache: Json = {"game": None, "focus": None, "top": []}
-
-    def refresh_soon(self) -> None:
-        self._at = 0
-
-    @property
-    def game_exe(self) -> str | None:
-        """The current game's exe, for "not a game" (kept out of the data stream)."""
-        return self.games.exe
+        self._cache: Json = {"focus": None, "top": []}
 
     def read(self) -> Json:
         if time.time() - self._at < self.refresh:
@@ -247,7 +191,6 @@ class ActivitySource:
         focus_pid = foreground_pid()
         programs: dict[str, Json] = {}  # exe (or name) -> totals
         focus: str | None = None
-        self.games.begin()
         for proc in psutil.process_iter(["name", "exe", "memory_info", "create_time"]):
             info = proc.info
             name = info["name"] or ""
@@ -268,10 +211,6 @@ class ActivitySource:
 
             if proc.pid == focus_pid:
                 focus = key
-            self.games.consider(proc.pid, name, exe, mem, key, friendly_name)
-
-        window = foreground_window() if focus in programs else None
-        game = self.games.finish(programs, focus, focus_pid, window, friendly_name)
 
         def describe(prog: Json) -> Json:
             return {
@@ -282,21 +221,7 @@ class ActivitySource:
 
         heavy = sorted(programs.values(), key=lambda p: (p["cpu"], p["mem"]), reverse=True)
         self._cache = {
-            "game": game,
             "focus": describe(programs[focus]) if focus in programs else None,
             "top": [describe(p) for p in heavy[:self.top]],
         }
-        # For the PC window's "It's a game": the app in front first, then the busiest ones.
-        # Kept out of the data stream (paths include the user name).
-        candidates = ([programs[focus]] if focus in programs else []) + heavy
-        self.running = []
-        for prog in candidates:
-            if prog["exe"] and not system_program(prog["exe"]) and \
-                    all(r["exe"] != prog["exe"] for r in self.running):
-                name = friendly_name(prog["name"], prog["exe"])
-                if focus is not None and prog is programs.get(focus) and window and window["title"]:
-                    name = window["title"]  # e.g. "Minecraft 1.21" instead of "Java(TM) Platform SE binary"
-                self.running.append({"exe": prog["exe"], "name": name[:60]})
-            if len(self.running) >= 8:
-                break
         return self._cache

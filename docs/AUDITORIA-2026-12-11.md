@@ -71,3 +71,21 @@ capturas nuevas de la tablet).
 - `games.py` lo usan `activity.py` (`GameFinder`, `system_program`) y `panel.py` (`same_exe`). `fps.py` lo
   usan `activity.py`, `games.py` y `sources.py`.
 - `photos.py` lo importan `cli.py` y `panel.py`. `gemini.py` importa de `codex.py`.
+
+## Fase 2 — resultado
+
+Borrados (31 archivos): los 7 `.py` de la lista + `images.py` e `icons.py` (solo servían a Música y Juego),
+los 4 `.js` de la lista + `15-images.js` (lo mismo), `demo-cover.svg`, `demo-game.svg`, `demo-game-icon.svg`,
+los 6 PNG viejos de `docs/screenshots/` y 8 pruebas de esos módulos (`test_codex`, `test_gemini`, `test_games`,
+`test_fps`, `test_photos`, `test_media`, `test_images`, `test_storeart`).
+
+Ajustados para no dejar nada colgando: `activity.py` (sin detección de juegos), `config.py` (sin `game_mode`,
+`photo_seconds`, listas de juegos ni carpeta de fotos), `sources.py`, `cli.py`, `server.py` (sin `/art`, `/photos`,
+`/photo`, `/media`), `panel.py` (sin pestañas Games y Display ni checks de FPS y "Now playing"), `demo.py`,
+`shapes.py`, la página (pantallas, ajustes, bloques GAME y SONANDO de la pantalla PC) y la ventana de PC.
+
+Se quedan: los botones chicos de la pantalla PC (anterior, play/pausa, siguiente, Silenciar, Bloquear,
+Suspender), que usan `pccontrol.py` (teclas multimedia de Windows), no `media.py`. `renderPhone` (batería del
+teléfono en la barra) vivía en `18-nowplaying.js` y pasó a `14-battery.js`.
+
+Código versionado de `ajolomonitor/`: 0.63 MB → 0.46 MB. Pruebas: 239 pasan, mypy limpio.

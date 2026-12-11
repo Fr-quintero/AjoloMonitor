@@ -85,7 +85,7 @@ def model_label(model: str | None) -> str:
 class ClaudeSource:
     """Usage limits, tokens (today and this week per model) and open sessions.
 
-    Returns the same shape as the other AI tool sources (see codex.py)."""
+    Returns the shape the AI screen and "Mis créditos" read."""
 
     name = "claude"
 

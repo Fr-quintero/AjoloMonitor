@@ -92,13 +92,6 @@ class PanelTest(unittest.TestCase):
         with mock.patch.object(panel.shutil, "which", return_value=None):
             self.assertEqual(panel.Panel()._usb_check()["status"], "warn")
 
-    def test_demo_activity_works_in_the_window(self):
-        from ajolomonitor.demo import DemoActivity
-
-        p = panel.Panel(activity=DemoActivity())
-        self.assertEqual(p.games({})["running"], [])  # used to fail: the demo had no "running"
-        p.act("not_game_remove", {"exe": "x"})  # no config: nothing to edit, and no crash
-
     def test_unknown_action(self):
         self.assertEqual(panel.Panel().act("format-c"), {"ok": False})
 
@@ -177,7 +170,7 @@ class PanelServerTest(unittest.TestCase):
         # Another site's page posting to this PC through the browser.
         self.assertEqual(self.call("/panel/action", {"action": "unpair", "index": 0},
                                    {"Origin": "https://evil.example"})[0], 403)
-        self.assertEqual(self.call("/config", {"theme": "neon"}, {"Origin": "https://evil.example"})[0], 403)
+        self.assertEqual(self.call("/config", {"theme": "otro"}, {"Origin": "https://evil.example"})[0], 403)
 
     def test_needs_the_windows_key(self):
         # A phone on USB reaches the PC as localhost too: without the key, nothing.

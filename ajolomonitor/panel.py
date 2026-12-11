@@ -27,16 +27,13 @@ try:
 except ImportError:  # a git checkout updated without reinstalling: no QR, the code still works
     qrcode = None  # type: ignore[assignment]
 
-from . import autostart, fps, google_auth, lhm, names
+from . import autostart, google_auth, lhm, names
 from .sensors import LibreHardwareMonitor, lhm_url
-from . import photos as photo_folder
-from .games import same_exe
-from .shapes import Activity, Check, Json
+from .shapes import Check, Json
 
 if TYPE_CHECKING:
     from .config import ConfigStore
     from .pairing import Pairing
-    from .photos import Photos
     from .server import Hub
     from .usb import UsbBridge
 
@@ -98,14 +95,10 @@ def _mobile(agent: Optional[str]) -> bool:
 class Panel:
     def __init__(self, pairing: Optional[Pairing] = None, bridge: Optional[UsbBridge] = None, usb: bool = True,
                  info: Optional[Json] = None, local_url: str = "", autostart_args: Iterable[str] = (),
-                 config: Optional[ConfigStore] = None, activity: Optional[Activity] = None,
-                 photos: Optional[Photos] = None,
-                 key: Optional[str] = None) -> None:
+                 config: Optional[ConfigStore] = None, key: Optional[str] = None) -> None:
         self.pairing = pairing
         self.key = key or secrets.token_urlsafe(24)  # see panel_key()
-        self.photos = photos
         self.config = config
-        self.activity = activity
         self.bridge = bridge
         self.usb = usb  # False with --no-usb
         self.info = info or {}
@@ -150,21 +143,11 @@ class Panel:
             "checks": self.checks(snapshot),
             "devices": self.devices(clients),
             "waiting": self._waiting(),
-            "games": self.games(snapshot),
-            "display": self.display(),
             "autostart": bool(autostart.status()),
             "google": google_auth.shared().status(),  # AJOLOCODE fork (6.3): the Agenda tab
             "autostart_label": "Start with Windows" if sys.platform == "win32" else "Start when I log in",
             "message": message,
         }
-
-    def display(self) -> Optional[Json]:
-        """The Display tab: the photo folder and the scrolling message."""
-        if not self.config:
-            return None
-        found = self.photos.status() if self.photos else {"count": 0, "error": None}
-        return {"folder": self.config.photos_dir(), "count": found["count"], "error": found["error"],
-                "can_pick": photo_folder.can_pick(), "banner": self.config.read().get("banner", "")}
 
     def _waiting(self) -> Optional[Json]:
         waiting = self.pairing.waiting() if self.pairing else None
@@ -172,20 +155,6 @@ class Panel:
             return None
         return {"name": describe_agent(waiting["device"]), "address": waiting["address"],
                 "ago": int(time.time() - waiting["at"])}
-
-    def games(self, snapshot: Json) -> Json:
-        """The game now (and how it was recognized), the user's lists, and what's running."""
-        game = (snapshot.get("activity") or {}).get("game")
-        lists = self.config.games() if self.config else {"my_games": [], "not_games": []}
-        listed = {same_exe(g["exe"]) for g in lists["my_games"]} | {same_exe(p) for p in lists["not_games"]}
-        running = [r for r in (self.activity.running if self.activity else []) if same_exe(r["exe"]) not in listed]
-        return {
-            "current": {"name": game["name"], "source": game.get("source", "library")} if game else None,
-            "mine": lists["my_games"],
-            "not_games": [{"exe": p, "name": os.path.basename(p)} for p in lists["not_games"]],
-            "running": running,
-            "auto": fps.AutoDetect.ready(),
-        }
 
     def devices(self, clients: list[Json]) -> Json:
         """What's connected now (open dashboards), the paired Wi-Fi device and USB phones."""
@@ -216,8 +185,8 @@ class Panel:
     def checks(self, snapshot: Json) -> list[Check]:
         """[{"id", "status": ok|warn|error|info, "title", "detail", "action": {"id", "label"}|None}]"""
         system = snapshot.get("system") or {}
-        items = [self._sensors_check(system), self._gpu_check(system), self._fps_check(snapshot),
-                 self._usb_check(), self._wifi_check(), self._ai_check(snapshot), self._media_check(snapshot)]
+        items = [self._sensors_check(system), self._gpu_check(system),
+                 self._usb_check(), self._wifi_check(), self._ai_check(snapshot)]
         return [item for item in items if item]
 
     @staticmethod
@@ -267,25 +236,6 @@ class Panel:
         detail += "; AMD and Intel need LibreHardwareMonitor." if sys.platform == "win32" else "."
         return self._check("gpu", "info", "GPU", detail)
 
-    def _fps_check(self, snapshot: Json) -> Optional[Check]:
-        if sys.platform != "win32":
-            return None  # PresentMon is Windows only
-        title = "FPS in games"
-        if fps.find_presentmon() and fps.allowed():
-            reading = snapshot.get("fps") or {}
-            if reading.get("playing") and reading.get("error") == "failed":
-                return self._check("fps", "warn", title, "PresentMon couldn't follow this game.")
-            if reading.get("playing") and reading.get("fps"):
-                return self._check("fps", "ok", title, f"{reading['fps']} FPS right now")
-            return self._check("fps", "ok", title, "Ready: shows on the game screen while you play.")
-        if fps.find_presentmon() and fps.requested():
-            return self._check("fps", "warn", title,
-                               "Sign out of Windows and back in to finish turning it on.")
-        return self._check("fps", "info", title,
-                           "Show the FPS of the game you're playing. Uses PresentMon (free, from Intel; "
-                           "downloaded once) and asks Windows once for permission to read frame "
-                           "timings (the \"Performance Log Users\" group).", "fps_enable", "Enable")
-
     def _usb_check(self) -> Check:
         if not self.usb:
             return self._check("usb", "info", "USB cable", "Turned off (--no-usb).")
@@ -310,67 +260,12 @@ class Panel:
 
     @staticmethod
     def _ai_check(snapshot: Json) -> Check:
-        found = [(snapshot.get(key) or {}).get("name") or label
-                 for key, label in (("claude", "Claude Code"), ("codex", "Codex"), ("gemini", "Gemini CLI"))
-                 if (snapshot.get(key) or {}).get("installed")]
-        if found:
-            return Panel._check("ai", "ok", "AI tools", ", ".join(found))
-        return Panel._check("ai", "info", "AI tools",
-                            "No Claude Code, Codex or Gemini CLI found: the AI screen stays hidden.")
-
-    @staticmethod
-    def _media_check(snapshot: Json) -> Check:
-        media = snapshot.get("media") or {}
-        if media.get("available"):
-            return Panel._check("media", "ok", "Now playing", media.get("title") or "Nothing playing right now")
-        return Panel._check("media", "info", "Now playing", "Not available on this system (see the README).")
+        claude = snapshot.get("claude") or {}
+        if claude.get("installed"):
+            return Panel._check("ai", "ok", "AI tools", claude.get("name") or "Claude Code")
+        return Panel._check("ai", "info", "AI tools", "No Claude Code found: the AI screen stays hidden.")
 
     # ---- actions ------------------------------------------------------------
-
-    def _edit_games(self, action: str, data: Json) -> None:
-        assert self.config is not None  # act() only edits the lists with a config
-        lists = self.config.games()
-        mine, others = lists["my_games"], lists["not_games"]
-        exe = data.get("exe") if isinstance(data.get("exe"), str) else None
-        if action == "not_game_add" and not exe and self.activity:
-            exe = self.activity.game_exe  # "not a game" on the game being shown
-        if not exe:
-            return
-        same = same_exe(exe)
-        mine = [g for g in mine if same_exe(g["exe"]) != same]
-        others = [p for p in others if same_exe(p) != same]
-        if action == "game_add":
-            mine.append({"exe": exe, "name": str(data.get("name") or "")})
-            self.message = "Added to your games."
-        elif action == "not_game_add":
-            others.append(exe)
-            self.message = "Won't be taken for a game again."
-        self.config.set_games(mine, others)
-        if self.activity:
-            self.activity.refresh_soon()  # look again now, not in a few seconds
-
-    def _set_photos(self, action: str, data: Json) -> None:
-        assert self.config is not None  # act() only gets here with a config
-        if action == "photos_clear":
-            folder = None
-        elif action == "photos_pick":
-            folder = photo_folder.pick_folder()  # waits for the dialog on this PC
-            if not folder:
-                return
-        else:
-            typed = data.get("folder")
-            folder = os.path.expanduser(typed.strip()) if isinstance(typed, str) and typed.strip() else None
-            if not folder or not os.path.isdir(folder):
-                self.message = "That folder doesn't exist on this PC."
-                return
-        self.config.set_photos_dir(folder)
-        if self.photos:
-            self.photos.rescan()
-        if folder is None:
-            self.message = "No photos: the Photos screen is hidden."
-        else:
-            count = self.photos.status()["count"] if self.photos else 0
-            self.message = f"{count} photos found." if count else "No photos in that folder (JPG, PNG, WebP or GIF)."
 
     def act(self, action: str, data: Optional[Json] = None) -> Json:
         data = data or {}
@@ -380,10 +275,6 @@ class Panel:
             self.message = error or "Starting LibreHardwareMonitor (it goes to the tray)."
         elif action == "lhm_install":
             self.message = lhm.install() or "Installing in the console window; then click Open it."
-        elif action in ("game_add", "game_remove", "not_game_add", "not_game_remove") and self.config:
-            self._edit_games(action, data)
-        elif action == "fps_enable":
-            self.message = fps.enable()
         elif action == "adb_install":
             winget = shutil.which("winget")
             if winget:
@@ -406,8 +297,6 @@ class Panel:
                 autostart.disable()
         elif action == "dashboard":
             webbrowser.open(self.local_url)
-        elif action in ("photos_pick", "photos_set", "photos_clear") and self.config:
-            self._set_photos(action, data)
         elif action == "banner_set" and self.config:
             text = data.get("text")
             self.config.set_banner(text if isinstance(text, str) else "")

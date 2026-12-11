@@ -1,4 +1,4 @@
-"""Small pure functions: names, game detection, config validation, status line."""
+"""Small pure functions: names, config validation, status line."""
 
 import json
 import tempfile
@@ -8,7 +8,6 @@ from unittest import mock
 
 from ajolomonitor import dev, statusline
 from ajolomonitor.activity import friendly_name
-from ajolomonitor.games import HELPERS, game_name
 from ajolomonitor.config import DEFAULTS, ConfigStore, clean
 from ajolomonitor.hwinfo import short_cpu_name, short_gpu_name
 
@@ -26,37 +25,12 @@ class HardwareNamesTest(unittest.TestCase):
         self.assertEqual(short_gpu_name("Intel(R) UHD Graphics 770"), "UHD Graphics 770")
 
 
-class GameDetectionTest(unittest.TestCase):
-    def test_store_libraries(self):
-        cases = {
-            r"D:\SteamLibrary\steamapps\common\Hollow Peaks\bin\game.exe": "Hollow Peaks",
-            r"C:\Program Files\Epic Games\Some Game\Binaries\Win64\x.exe": "Some Game",
-            r"C:\XboxGames\Another Game\Content\game.exe": "Another Game",
-            "/home/user/.local/share/Steam/steamapps/common/Linux Game/run": "Linux Game",
-        }
-        for path, name in cases.items():
-            self.assertEqual(game_name(path), name, path)
-
-    def test_not_games(self):
-        self.assertIsNone(game_name(r"C:\Windows\explorer.exe"))
-        self.assertIsNone(game_name(r"D:\SteamLibrary\steamapps\common\Steamworks Shared\redist.exe"))
-        self.assertIsNone(game_name(None))
-
-    def test_helper_processes(self):
-        self.assertTrue(HELPERS.search("UnityCrashHandler64.exe"))
-        self.assertTrue(HELPERS.search("EasyAntiCheat.exe"))
-        self.assertFalse(HELPERS.search("HollowPeaks.exe"))
-
-    def test_friendly_name_falls_back_to_process_name(self):
-        self.assertEqual(friendly_name("someapp.exe", None), "someapp")
-
-
 class ConfigTest(unittest.TestCase):
     def test_clean_keeps_only_valid_values(self):
         self.assertEqual(clean({"theme": "ajolocode", "rotate": 30, "sound": False}),
                          {"theme": "ajolocode", "rotate": 30, "sound": False})
         # AJOLOCODE fork: the removed themes are no longer valid
-        self.assertEqual(clean({"theme": "neon"}), {})
+        self.assertEqual(clean({"theme": "otro"}), {})
         self.assertEqual(clean({"theme": "grafite", "rotate": 7, "sound": "yes", "other": 1}), {})
         self.assertEqual(clean("not a dict"), {})
 
@@ -65,12 +39,11 @@ class ConfigTest(unittest.TestCase):
         self.assertNotIn("screens", clean({"screens": []}))
         # old name; AJOLOCODE fork: "pc" comes before "ai" now (AI is off by default)
         self.assertEqual(clean({"screens": ["claude", "pc"]})["screens"], ["pc", "ai"])
-        # The game screen is not a choice: it only shows in game mode.
-        self.assertEqual(clean({"screens": ["music", "game"]})["screens"], ["music"])
+        # AJOLOCODE fork (audit 2026-12-11): Music, Photos and Game no longer exist.
+        self.assertNotIn("screens", clean({"screens": ["music", "game", "photos"]}))
 
-    def test_game_mode_is_a_boolean(self):
-        self.assertEqual(clean({"game_mode": False}), {"game_mode": False})
-        self.assertEqual(clean({"game_mode": "off"}), {})
+    def test_removed_settings_are_ignored(self):
+        self.assertEqual(clean({"game_mode": False, "photo_seconds": 10, "update_check": True}), {})
 
     def test_fan_names_and_cpu_fan(self):
         out = clean({"fan_names": {"Fan 2": "  Radiator  ", "Fan 3": "   "}, "cpu_fan": "Fan 2"})
@@ -83,7 +56,7 @@ class ConfigTest(unittest.TestCase):
             path = Path(tmp) / "config.json"
             path.write_text(json.dumps({"screens": ["hardware", "pc"]}), encoding="utf-8")  # an old file
             store = ConfigStore(path)
-            # AJOLOCODE fork (7): the new default screens join; Music and Photos stay off.
+            # AJOLOCODE fork (7): the new default screens join; AI and Hoy stay off.
             self.assertEqual(store.read()["screens"], ["hardware", "credits", "pc"])
             store.update({"screens": ["hardware", "pc"]})
             self.assertEqual(ConfigStore(path).read()["screens"], ["hardware", "pc"])
@@ -93,11 +66,11 @@ class ConfigTest(unittest.TestCase):
         self.assertFalse(DEFAULTS["show_fans"])
         self.assertEqual(clean({"show_gpu": True, "show_fans": "yes"}), {"show_gpu": True})
 
-    def test_fork_defaults_four_screens_no_game_mode(self):
+    def test_fork_defaults_three_screens_no_game_mode(self):
         with tempfile.TemporaryDirectory() as tmp:
             fresh = ConfigStore(Path(tmp) / "config.json").read()
         self.assertEqual(fresh["screens"], ["hardware", "credits", "pc"])
-        self.assertFalse(fresh["game_mode"])
+        self.assertNotIn("game_mode", fresh)
 
     def test_store_persists_changes(self):
         with tempfile.TemporaryDirectory() as tmp:

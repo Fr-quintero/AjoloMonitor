@@ -6,21 +6,15 @@
   var fixed = params.get("screen");
   var pinned = false;   // AJOLOCODE fork: a tap pins the screen while rotation is on
 
-  var gameOn = false;   // a game is running and game mode is on: only the game screen
-  var musicOn = false;  // something is playing: the music screen joins the rotation
-  var photosOn = false; // the PC has photos to show: the photos screen joins it
-
-  // Screens in the rotation: the one pinned in the URL, the game screen in game mode,
-  // or the ones turned on in the settings (music only while something plays).
+  // Screens in the rotation: the one pinned in the URL, or the ones turned on in the settings.
+  // AJOLOCODE fork: no Music, Photos or Game screens (removed, audit 2026-12-11).
   function enabledScreens() {
     var list = [];
     for (var i = 0; i < allScreens.length; i++) {
       var name = allScreens[i].getAttribute("data-name");
       var on;
       if (fixed) on = name === fixed;
-      else if (gameOn) on = name === "game";
-      else on = name !== "game" && cfg.screens.indexOf(name) >= 0 && (name !== "music" || musicOn) &&
-                (name !== "photos" || photosOn);
+      else on = cfg.screens.indexOf(name) >= 0;
       if (on) list.push(allScreens[i]);
     }
     return list.length ? list : [allScreens[0]];
@@ -128,7 +122,7 @@
     }
   }
 
-  // The list of screens changed (music started, photos found...): stay on the same screen,
+  // The list of screens changed (settings): stay on the same screen,
   // or its neighbor if that one just left.
   function screensChanged() {
     var active = q(document, ".screen.active");

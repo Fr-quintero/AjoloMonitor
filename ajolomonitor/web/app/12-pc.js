@@ -2,18 +2,7 @@
 
   function renderPc(sys, act, now) {
     if (act && !act.error) {
-      var game = act.game;
-      // With game mode on the game has its own screen, so the block would only repeat it.
-      // AJOLOCODE fork (7): and with no game running it's just noise on a work PC.
-      $("game-block").style.display = cfg.game_mode || !game ? "none" : "";
-      $("game-name").textContent = game ? game.name : "No game running";
-      $("game-name").className = "now-name" + (game ? "" : " none");
-      $("game-meta").textContent = game
-        ? "running for " + duration(now - game.since) + " · CPU " + Math.round(game.cpu) + "% · " + size(game.mem)
-        : "";
       var focus = act.focus;
-      // While playing, the app in focus is usually the game itself: skip the repeat to make room.
-      $("focus-block").style.display = game && focus && focus.name === game.name ? "none" : "";
       $("focus-name").textContent = focus ? focus.name : "--";
       $("focus-meta").textContent = focus ? "CPU " + Math.round(focus.cpu) + "% · " + size(focus.mem) : "";
       fillList($("top-list"), act.top.map(function (p) {

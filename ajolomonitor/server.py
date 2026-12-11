@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Iterable, List, Optional
 from urllib.parse import parse_qs, urlparse
 
-from . import images, names, pccontrol
+from . import names, pccontrol
 from .history import History
 from .pairing import LOCAL_ADDRESSES, LOCAL_HOSTS, host_name
 from .shapes import Json, Source
@@ -111,8 +111,7 @@ def start_sampler(hub: Hub, sources: list[Source], interval: float) -> None:
 
 
 def make_handler(hub: Hub, config: Optional[ConfigStore], pairing: Optional[Pairing], info: Optional[Json],
-                 clients: Clients, panel: Optional[Panel], media: Any = None,
-                 photos: Any = None) -> type[BaseHTTPRequestHandler]:
+                 clients: Clients, panel: Optional[Panel]) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         server_version = "AjoloMonitor"  # not "BaseHTTP/0.6 Python/3.x" in every reply
         sys_version = ""
@@ -201,16 +200,6 @@ def make_handler(hub: Hub, config: Optional[ConfigStore], pairing: Optional[Pair
                     self.send_error(403)
                 else:
                     self._stream_alive()
-            elif path.startswith("/art/"):
-                self._serve_art(path[len("/art/"):])
-            elif path == "/photos" and photos is not None:
-                # The Photos screen's list (ids only, never the PC's paths), paired devices only.
-                if self._trusted():
-                    self._send_json(200, photos.listing())
-                else:
-                    self._send_json(401, {})
-            elif path.startswith("/photo/") and photos is not None:
-                self._serve_photo(path[len("/photo/"):])
             elif path == "/info":
                 # "Connect a phone" details for the settings screen, only on this PC. Not the
                 # pairing code: a phone on USB is "this PC" too (the PC window shows the code).
@@ -251,12 +240,6 @@ def make_handler(hub: Hub, config: Optional[ConfigStore], pairing: Optional[Pair
                     self.send_error(403)
                     return
                 self._send_json(200, panel.act(str(data.get("action", "")), data))
-            elif path == "/media" and media is not None:
-                # The Music screen's buttons act on the PC, so only paired devices may press them.
-                if not self._trusted() or not isinstance(data, dict):
-                    self.send_error(401)
-                    return
-                self._send_json(200, {"ok": media.control(str(data.get("action", "")))})
             elif path == "/control":
                 # AJOLOCODE fork (6.4): music keys, mute, lock and suspend. Only a paired device
                 # (or this PC / USB) on the local network: never from the internet.
@@ -294,34 +277,6 @@ def make_handler(hub: Hub, config: Optional[ConfigStore], pairing: Optional[Pair
                 self.send_header("Set-Cookie", pairing.cookie_header(token))
             self.send_header("Content-Length", "0")
             self.end_headers()
-
-        def _serve_art(self, key: str) -> None:
-            # Covers and icons reveal what you're playing, so they need pairing like the data.
-            item = images.get(key) if self._trusted() else None
-            if not item:
-                self.send_error(404 if self._trusted() else 401)
-                return
-            data, ctype = item
-            self.send_response(200)
-            self.send_header("Content-Type", ctype)
-            self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "private, max-age=86400")  # the URL changes with the image
-            self.end_headers()
-            self.wfile.write(data)
-
-        def _serve_photo(self, photo_id: str) -> None:
-            # Your photos: paired devices only, like the data.
-            item = photos.image(photo_id) if self._trusted() else None
-            if not item:
-                self.send_error(404 if self._trusted() else 401)
-                return
-            data, ctype = item
-            self.send_response(200)
-            self.send_header("Content-Type", ctype)
-            self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "private, max-age=86400")  # the id changes with the file
-            self.end_headers()
-            self.wfile.write(data)
 
         def _send_body(self, body: bytes, ctype: str) -> None:
             self.send_response(200)
@@ -413,10 +368,7 @@ def serve(host: str, port: int, sources: list[Source], interval: float, config: 
     clients = Clients()
     if panel is not None:
         panel.hub = hub
-    # The now-playing source, when it can take the Music screen's buttons.
-    media = next((s for s in sources if s.name == "media" and callable(getattr(s, "control", None))), None)
-    photos = next((s for s in sources if s.name == "photos"), None)
-    server = ThreadingHTTPServer((host, port), make_handler(hub, config, pairing, info, clients, panel, media, photos))
+    server = ThreadingHTTPServer((host, port), make_handler(hub, config, pairing, info, clients, panel))
     start_sampler(hub, sources, interval)  # only once the port is ours (a busy port fails above)
     names.warm_up()
     server.daemon_threads = True

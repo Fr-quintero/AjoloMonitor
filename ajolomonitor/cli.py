@@ -11,7 +11,7 @@ import sys
 import time
 from http.server import ThreadingHTTPServer
 from pathlib import Path
-from typing import TYPE_CHECKING, Optional, cast
+from typing import Optional, cast
 
 from . import __version__, autostart, dev, home, screen, tray
 from .appwindow import open_window
@@ -19,15 +19,11 @@ from .config import ConfigStore
 from .demo import demo_sources
 from .pairing import Pairing
 from .panel import Panel, panel_key
-from .photos import Photos
 from .power import PowerWatch
 from .server import serve
 from .sources import default_sources
 from .shapes import Source
 from .usb import PhoneSource, UsbBridge, find_adb
-
-if TYPE_CHECKING:
-    from .shapes import Activity
 
 
 def lan_ip() -> str:
@@ -213,8 +209,7 @@ def main() -> Optional[int]:
     else:
         sources = default_sources(config) + [PhoneSource(bridge), config]
     # AJOLOCODE fork (audit 2026-12-11): no updater at all; new versions are installed by hand.
-    photos = Photos(config.photos_dir)
-    sources += [power, photos]
+    sources += [power]
     sources.append(dev.DevSource(watch_web=args.dev))  # the page reloads when the agent restarts
     if args.no_pairing:
         pairing = None
@@ -227,10 +222,8 @@ def main() -> Optional[int]:
     key = panel_key()
     window_url = f"{local_url}/panel.html#key={key}"  # the PC window: checks, devices, pairing
     info = {"phone_url": phone_url, "version": __version__}
-    activity = cast("Optional[Activity]", next((s for s in sources if s.name == "activity"), None))
     panel = Panel(pairing, bridge, usb=not args.no_usb, info=info, local_url=local_url,
-                  autostart_args=autostart_args(), config=config, activity=activity,
-                  photos=photos, key=key)
+                  autostart_args=autostart_args(), config=config, key=key)
     try:
         server = serve(args.host, args.port, sources, args.interval, config, pairing, info=info, panel=panel)
     except OSError as exc:

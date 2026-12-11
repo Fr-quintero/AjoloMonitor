@@ -115,16 +115,13 @@ def default_sources(config: Optional[ConfigStore] = None) -> list[Source]:
     from .claude_probe import LimitsProbe
     from .claude_usage import UsageReader
     from .deepseek import DeepSeekSource
-    from .fps import AutoDetect, FpsSource
-    from .media import MediaSource
     from .spending import Ledger
     from .agenda import AgendaSource
     from .google_auth import shared as google_auth
 
     claude = ClaudeSource(probe=LimitsProbe(), probe_enabled=lambda: bool(config and config.read()["claude_limits"]),
                           usage=UsageReader())
-    activity = ActivitySource(config=config, auto=AutoDetect() if sys.platform == "win32" else None)
-    # AJOLOCODE fork (7): no CodexSource / GeminiSource (not used; their modules stay).
+    # AJOLOCODE fork: no Codex, Gemini CLI, game, FPS or now-playing sources (removed, audit 2026-12-11).
     return [SystemSource(), claude, AntigravitySource(), DeepSeekSource(ledger=Ledger()), AgendaSource(google=google_auth(),
                          enabled=lambda: config is None or "agenda" in config.read()["screens"]),
-            activity, FpsSource(activity), MediaSource()]
+            ActivitySource()]

@@ -1,8 +1,7 @@
-  // ---- AI tools (Claude Code, Codex, Gemini CLI) -----------------------------
+  // ---- AI tools (Claude Code) ------------------------------------------------
   // Each tool's source sends the same shape; only the installed ones get a card.
 
-  // AJOLOCODE fork (7): only Claude. Codex and Gemini CLI aren't used here, so no empty cards
-  // (codex.py / gemini.py stay in the code; add them back here and in sources.py).
+  // AJOLOCODE fork: only Claude (Codex and Gemini CLI were removed, audit 2026-12-11).
   var AI_TOOLS = ["claude"];
 
   function limitBlock(win, now) {
@@ -186,7 +185,7 @@
       var empty = el("div", "card ai-card");
       empty.appendChild(el("h2", "", "AI TOOLS"));
       empty.appendChild(el("div", "detail", "No AI coding tool found on this PC. AjoloMonitor shows " +
-                                            "Claude Code, Codex and Gemini CLI usage when they are installed."));
+                                            "Claude Code usage when it is installed."));
       grid.appendChild(empty);
       return;
     }

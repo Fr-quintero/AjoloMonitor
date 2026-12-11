@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import math
 import time
-from typing import Optional
 
 from .shapes import Json, Source
 
@@ -133,71 +132,10 @@ class DemoClaude:
         }
 
 
-class DemoCodex:
-    name = "codex"
-
-    def read(self) -> Json:
-        now = time.time()
-        hour = 3600
-        return {
-            "installed": True,
-            "name": "Codex",
-            "limits": [
-                _window("5 hours", round(_wave(400, 10, 20), 1), 4 * hour + 2 * 60, False),
-                _window("Week", 22.0, 5 * 24 * hour + 2 * hour, True),
-            ],
-            "limits_updated": now - 300,
-            "limits_hint": None,
-            "today": {"input": 6.2e5, "output": 1.1e5, "cache_read": 4.4e6, "responses": 58,
-                      "models": {"gpt-codex-demo": 58}},
-            "week_models": [{"model": "gpt-codex-demo", "label": "gpt-codex", "tokens": 2.3e7}],
-            "sessions": [
-                {"id": "codex:demo-1", "name": "Port CSV export to the new API", "project": "reports",
-                 "status": "idle", "since": now - 12 * 60},
-                {"id": "codex:demo-2", "name": "Review database migrations", "project": "backend",
-                 "status": "idle", "since": now - 3 * hour},
-            ],
-        }
-
-
-class DemoGemini:
-    name = "gemini"
-
-    def read(self) -> Json:
-        now = time.time()
-        return {
-            "installed": True,
-            "name": "Gemini CLI",
-            "limits": [],
-            "limits_updated": None,
-            "limits_hint": "Gemini CLI doesn't save its limits on this PC.",
-            "today": {"input": 3.1e5, "output": 6.4e4, "cache_read": 1.2e6, "responses": 31,
-                      "models": {"gemini-demo-pro": 31}},
-            "week_models": [{"model": "gemini-demo-pro", "label": "Gemini Demo Pro", "tokens": 9.8e6}],
-            "sessions": [
-                {"id": "gemini:demo-1", "name": "Write tests for the date parser", "project": "parser-lib",
-                 "status": "idle", "since": now - 40 * 60},
-            ],
-        }
-
-
 class DemoActivity:
     name = "activity"
-    # The game "runs" one minute out of every four, so the demo also shows game mode
-    # without hiding the other screens for good.
-    CYCLE, PLAYING = 240, 60
-
-    def __init__(self) -> None:
-        self.started = time.time() - (47 * 60)
-        self.running: list[Json] = []  # the PC window's "It's a game" list: nothing to offer in the demo
-        self.game_exe: Optional[str] = None
-
-    def refresh_soon(self) -> None:
-        pass  # made-up data: nothing to look up again
 
     def read(self) -> Json:
-        playing = time.time() % self.CYCLE < self.PLAYING
-        game: Json = {"name": "Hollow Peaks", "cpu": round(_wave(11, 18, 32), 1), "mem": 6.4 * GB}
         apps: list[Json] = [
             {"name": "Google Chrome", "cpu": 3.1, "mem": 2.3 * GB},
             {"name": "Visual Studio Code", "cpu": round(_wave(17, 1, 6), 1), "mem": 1.1 * GB},
@@ -206,13 +144,7 @@ class DemoActivity:
             {"name": "Windows Explorer", "cpu": 0.6, "mem": 0.2 * GB},
             {"name": "Steam", "cpu": 0.4, "mem": 0.3 * GB},
         ]
-        if not playing:
-            return {"game": None, "focus": apps[1], "top": sorted(apps, key=lambda a: -a["cpu"])}
-        return {
-            "game": dict(game, since=self.started, art="demo-game.svg", icon="demo-game-icon.svg", pid=4242),
-            "focus": game,
-            "top": [game] + apps[:5],
-        }
+        return {"focus": apps[1], "top": sorted(apps, key=lambda a: -a["cpu"])}
 
 
 class DemoPhone:
@@ -223,47 +155,5 @@ class DemoPhone:
                              "status": "charging", "health": "good", "plugged": True}]}
 
 
-class DemoMedia:
-    name = "media"
-    DURATION = 228.0  # the song loops, so the progress bar keeps moving
-    SONGS = ("Midnight Drive", "City Lights", "Last Train Home")
-
-    def __init__(self) -> None:
-        self.song = 0
-        self.paused = False
-
-    def read(self) -> Json:
-        return {"available": True, "playing": True, "title": self.SONGS[self.song], "artist": "Neon Arcade",
-                "album": "Night Shift", "app": "Spotify", "status": "paused" if self.paused else "playing",
-                "position": round(time.time() % self.DURATION, 1), "duration": self.DURATION,
-                "art": "demo-cover.svg", "app_icon": None,
-                "controls": {"previous": True, "play_pause": True, "next": True}}
-
-    def control(self, action: str) -> bool:
-        """The Music screen's buttons work in the demo too."""
-        if action == "play_pause":
-            self.paused = not self.paused
-        elif action in ("next", "previous"):
-            self.song = (self.song + (1 if action == "next" else -1)) % len(self.SONGS)
-        else:
-            return False
-        return True
-
-
-class DemoFps:
-    name = "fps"
-
-    def __init__(self, activity: DemoActivity) -> None:
-        self.activity = activity
-
-    def read(self) -> Json:
-        if not self.activity.read()["game"]:
-            return {"available": True, "playing": False}
-        fps = round(_wave(9, 128, 152))
-        return {"available": True, "playing": True, "error": None, "fps": fps,
-                "low1": round(fps * 0.72), "frametime": round(1000 / fps, 1)}
-
-
 def demo_sources() -> list[Source]:
-    activity = DemoActivity()
-    return [DemoSystem(), DemoClaude(), DemoCodex(), DemoGemini(), activity, DemoFps(activity), DemoPhone(), DemoMedia()]
+    return [DemoSystem(), DemoClaude(), DemoActivity(), DemoPhone()]

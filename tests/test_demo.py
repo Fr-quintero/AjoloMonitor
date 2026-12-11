@@ -7,9 +7,7 @@ from unittest import mock
 
 from ajolomonitor import claude
 from ajolomonitor.activity import ActivitySource
-from ajolomonitor.codex import CodexSource
-from ajolomonitor.demo import DemoActivity, DemoClaude, DemoCodex, DemoGemini, DemoSystem
-from ajolomonitor.gemini import GeminiSource
+from ajolomonitor.demo import DemoActivity, DemoClaude, DemoSystem
 from ajolomonitor.sources import SystemSource
 
 
@@ -30,18 +28,13 @@ class DemoShapeTest(unittest.TestCase):
             os.makedirs(chats)
             with open(os.path.join(chats, "session-1.jsonl"), "w", encoding="utf-8") as f:
                 f.write('{"sessionId": "s1"}\n')
-            real = {"claude": claude.ClaudeSource(home=home).read(), "codex": CodexSource(home=home).read(),
-                    "gemini": GeminiSource(home=home).read()}
-        for name, demo in (("claude", DemoClaude().read()), ("codex", DemoCodex().read()),
-                           ("gemini", DemoGemini().read())):
-            self.assertEqual(set(demo), set(real[name]), name)
-            self.assertEqual(set(demo["today"]), set(real[name]["today"]), name)
+            real = claude.ClaudeSource(home=home).read()
+        demo = DemoClaude().read()
+        self.assertEqual(set(demo), set(real))
+        self.assertEqual(set(demo["today"]), set(real["today"]))
 
     def test_activity(self):
         self.assertEqual(set(DemoActivity().read()), set(ActivitySource().read()))
-        with mock.patch("ajolomonitor.demo.time.time", return_value=DemoActivity.CYCLE * 1000 + 1):
-            game = DemoActivity().read()["game"]
-        self.assertEqual(set(game), {"name", "cpu", "mem", "since", "art", "icon", "pid"})
 
 
 if __name__ == "__main__":
