@@ -38,7 +38,6 @@ if TYPE_CHECKING:
     from .pairing import Pairing
     from .photos import Photos
     from .server import Hub
-    from .update import Updater
     from .usb import UsbBridge
 
 KEY_FILE = Path.home() / ".ajolomonitor" / "panel.key"
@@ -100,11 +99,10 @@ class Panel:
     def __init__(self, pairing: Optional[Pairing] = None, bridge: Optional[UsbBridge] = None, usb: bool = True,
                  info: Optional[Json] = None, local_url: str = "", autostart_args: Iterable[str] = (),
                  config: Optional[ConfigStore] = None, activity: Optional[Activity] = None,
-                 updater: Optional[Updater] = None, photos: Optional[Photos] = None,
+                 photos: Optional[Photos] = None,
                  key: Optional[str] = None) -> None:
         self.pairing = pairing
         self.key = key or secrets.token_urlsafe(24)  # see panel_key()
-        self.updater = updater
         self.photos = photos
         self.config = config
         self.activity = activity
@@ -153,7 +151,6 @@ class Panel:
             "devices": self.devices(clients),
             "waiting": self._waiting(),
             "games": self.games(snapshot),
-            "update": self.updater.state() if self.updater else None,
             "display": self.display(),
             "autostart": bool(autostart.status()),
             "google": google_auth.shared().status(),  # AJOLOCODE fork (6.3): the Agenda tab
@@ -220,8 +217,7 @@ class Panel:
         """[{"id", "status": ok|warn|error|info, "title", "detail", "action": {"id", "label"}|None}]"""
         system = snapshot.get("system") or {}
         items = [self._sensors_check(system), self._gpu_check(system), self._fps_check(snapshot),
-                 self._usb_check(), self._wifi_check(), self._ai_check(snapshot), self._media_check(snapshot),
-                 self._update_check()]
+                 self._usb_check(), self._wifi_check(), self._ai_check(snapshot), self._media_check(snapshot)]
         return [item for item in items if item]
 
     @staticmethod
@@ -329,20 +325,6 @@ class Panel:
             return Panel._check("media", "ok", "Now playing", media.get("title") or "Nothing playing right now")
         return Panel._check("media", "info", "Now playing", "Not available on this system (see the README).")
 
-    def _update_check(self) -> Optional[Check]:
-        if not self.updater or self.updater.disabled:  # AJOLOCODE fork (4): never updates itself
-            return None
-        update = self.updater.state()
-        if update["latest"]:
-            return self._check("update", "info", "Updates", f"AjoloMonitor {update['latest']} is available.")
-        if update["error"]:
-            return self._check("update", "warn", "Updates", update["error"], "update_check_now", "Try again")
-        if update["checked_at"]:
-            return self._check("update", "ok", "Updates", f"Up to date ({update['current']}).",
-                               "update_check_now", "Check now")
-        detail = "Checks GitHub for new versions now and then." if update["enabled"] else "Automatic check off."
-        return self._check("update", "info", "Updates", detail, "update_check_now", "Check now")
-
     # ---- actions ------------------------------------------------------------
 
     def _edit_games(self, action: str, data: Json) -> None:
@@ -439,14 +421,6 @@ class Panel:
         elif action == "google_client_folder":
             os.makedirs(google_auth.HOME, exist_ok=True)
             webbrowser.open(google_auth.HOME.as_uri())
-        elif action == "update_install" and self.updater:
-            self.updater.install()
-        elif action == "update_check_now" and self.updater:
-            self.updater.check_now()
-        elif action == "update_auto" and self.config:
-            self.config.update({"update_check": bool(data.get("on"))})
-        elif action == "update_notes" and self.updater:
-            webbrowser.open(self.updater.state()["url"])
         else:
             return {"ok": False}
         return {"ok": True, "message": self.message}

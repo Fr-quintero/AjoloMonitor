@@ -9,6 +9,7 @@ dist/
 .claude/
 
 # Claves locales del fork AJOLOCODE (nunca en Git)
+.ajolomonitor/
 .env
 # AJOLOCODE fork: Google sign-in files never go to Git (they live in ~/.sparescreen anyway)
 client_secret*.json

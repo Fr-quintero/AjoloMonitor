@@ -30,7 +30,7 @@ from . import __version__, envfile
 from .config import WORKSHOP_WORDS
 from .google_auth import GoogleAuth
 from .shapes import Json
-from .update import ssl_context
+from .tls import ssl_context
 
 KEY_NAME = "GOOGLE_CALENDAR_ICS"
 REFRESH = 900  # seconds: every 15 minutes, not on every refresh of the page

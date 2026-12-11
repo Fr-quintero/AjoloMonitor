@@ -33,7 +33,7 @@ from typing import Callable, Optional
 
 from . import __version__, envfile
 from .shapes import Json
-from .update import ssl_context
+from .tls import ssl_context
 
 HOME = Path.home() / ".ajolomonitor"
 CLIENT_FILE = HOME / "google-client.json"

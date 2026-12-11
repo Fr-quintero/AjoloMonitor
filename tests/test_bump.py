@@ -25,7 +25,7 @@ class BumpTest(unittest.TestCase):
             changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertEqual(init, '__version__ = "0.10.0"\n')
         self.assertIn("## [0.10.0] - 2026-11-01\n\n- New thing.", changelog)
-        self.assertIn("[0.10.0]: https://github.com/gustacassel/SpareScreen/releases/tag/v0.10.0\n"
+        self.assertIn("[0.10.0]: https://github.com/Fr-quintero/AjoloMonitor/releases/tag/v0.10.0\n"
                       "[0.9.0]: https://example/v0.9.0", changelog)
 
     def test_refuses_bad_input(self):

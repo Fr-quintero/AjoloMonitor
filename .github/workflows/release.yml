@@ -76,8 +76,8 @@ jobs:
           gh release upload "$TAG" "${{ matrix.asset }}" --clobber
 
   checksums:
-    # One SHA256SUMS file for every executable of the release: the in-app update refuses a
-    # download that doesn't match it (ajolomonitor/update.py).
+    # One SHA256SUMS file for every executable of the release, to check a download by hand
+    # (AJOLOCODE fork: there is no in-app update).
     name: SHA256SUMS
     needs: build
     if: ${{ !cancelled() }}

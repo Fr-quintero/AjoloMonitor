@@ -13,7 +13,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from typing import TYPE_CHECKING, Optional, cast
 
-from . import __version__, autostart, dev, home, screen, tray, update
+from . import __version__, autostart, dev, home, screen, tray
 from .appwindow import open_window
 from .config import ConfigStore
 from .demo import demo_sources
@@ -212,9 +212,9 @@ def main() -> Optional[int]:
         sources: list[Source] = demo_sources() + [config]
     else:
         sources = default_sources(config) + [PhoneSource(bridge), config]
-    updater = update.Updater(config, disabled=True)  # AJOLOCODE fork (11): never the official release
+    # AJOLOCODE fork (audit 2026-12-11): no updater at all; new versions are installed by hand.
     photos = Photos(config.photos_dir)
-    sources += [updater, power, photos]
+    sources += [power, photos]
     sources.append(dev.DevSource(watch_web=args.dev))  # the page reloads when the agent restarts
     if args.no_pairing:
         pairing = None
@@ -229,7 +229,7 @@ def main() -> Optional[int]:
     info = {"phone_url": phone_url, "version": __version__}
     activity = cast("Optional[Activity]", next((s for s in sources if s.name == "activity"), None))
     panel = Panel(pairing, bridge, usb=not args.no_usb, info=info, local_url=local_url,
-                  autostart_args=autostart_args(), config=config, activity=activity, updater=updater,
+                  autostart_args=autostart_args(), config=config, activity=activity,
                   photos=photos, key=key)
     try:
         server = serve(args.host, args.port, sources, args.interval, config, pairing, info=info, panel=panel)
@@ -239,10 +239,6 @@ def main() -> Optional[int]:
         if frozen and (greet or not args.background):
             open_window(window_url)  # double-clicked again: show the one that is running
         return 1
-    updater.quit = server.shutdown  # an update stops AjoloMonitor, then relaunch() below starts the new one
-    updater.clean_up()
-    updater.start()
-
     def before_sleep() -> None:
         """The PC is about to sleep: one last reading tells the phone, and a USB phone's screen rests."""
         if panel.hub:
@@ -273,8 +269,6 @@ def main() -> Optional[int]:
             tray.run(server, local_url, window_url, phone_url, pairing, autostart_args(), greet=greet)
         finally:
             shut_down(server, bridge, power)
-        if updater.relaunch_wanted:
-            update.relaunch({DETACHED: "quiet"})
         return None
     print("Press Ctrl+C to quit.", flush=True)
     try:
@@ -283,9 +277,6 @@ def main() -> Optional[int]:
         pass
     finally:
         shut_down(server, bridge, power)
-    if updater.relaunch_wanted:
-        print("Updated: starting the new version...", flush=True)
-        update.relaunch({DETACHED: "quiet"})
     return None
 
 

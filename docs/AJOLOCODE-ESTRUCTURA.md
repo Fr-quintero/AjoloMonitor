@@ -14,7 +14,7 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 - El sampler llama **todas** las fuentes en **un solo hilo, cada segundo**. Si una fuente
   lanza excepción, solo esa queda como `{"error": ...}`; las demás siguen.
 - **Consecuencia:** una fuente que hace peticiones HTTP (DeepSeek, etc.) **no** puede pedir
-  dentro de `read()`: debe pedir en su propio hilo con caché (patrón de `update.py`) y que
+  dentro de `read()`: debe pedir en su propio hilo con caché (patrón de `deepseek.py`) y que
   `read()` solo devuelva lo último guardado.
 
 ## Qué archivo hace qué
@@ -33,7 +33,7 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 | `config.py` | Preferencias en `~/.ajolomonitor/config.json`: temas (`THEMES`), pantallas (`SCREENS`), rotación, modo noche, `banner` (mensaje inferior). `clean()` descarta valores no válidos. También es una fuente (`config`) que viaja con cada lectura. |
 | `panel.py` | Ventana de la PC (`panel.html`): chequeos de estado, dispositivos, emparejamiento, juegos, carpeta de fotos y edición del mensaje inferior (`banner_set`). Solo responde en esta PC con su llave. |
 | `usb.py` | Busca `adb`, hace `adb reverse tcp:PUERTO`, abre la página en el teléfono, lee su batería y aplica `usb_screen` (mantener/atenuar/apagar). Revisa cada 3 s: reconecta solo al volver el cable. |
-| `update.py` | Busca nuevas versiones en GitHub cada 6 h (y en el `.exe` se reemplaza a sí mismo). |
+| `tls.py` | `ssl_context()` para las peticiones HTTPS de solo lectura (DeepSeek, Google). Sustituye a `update.py`, borrado en la auditoría 2026-12-11. |
 | `web/app.html` | HTML del tablero: una `<section class="screen" data-name=… data-title=…>` por pantalla, barra superior, `#banner` y ajustes. |
 | `web/style.css` | Estilos; los temas son bloques `html[data-theme="…"]` que cambian variables CSS. |
 | `web/app/00-core.js` | Utilidades y constantes: `THEMES`, `THEME_INFO`, `SCREEN_NAMES`, `levelColor`, `el()`, `$()`. |
@@ -75,8 +75,8 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
   código: un cambio de ajustes en uno se ve en el otro.
 - Correr desde código sin chocar con el `.exe`: `.\.venv\Scripts\ajolomonitor.exe --port 8766`
   (el puente USB añade `adb reverse tcp:8766` y abre `localhost:8766` en el teléfono).
-- **Riesgo al generar nuestro `.exe`:** `update.py` busca versiones en el repo original y el
-  `.exe` se reemplaza solo con el oficial. En la Fase 5 hay que desactivarlo o apuntarlo al fork.
+- **Sin actualizador:** `update.py` (buscaba versiones en el repo original y reemplazaba el `.exe`)
+  se borró en la auditoría 2026-12-11. Las versiones nuevas se instalan a mano.
 - Windows deja que **dos procesos escuchen el mismo puerto** (8766): antes de relanzar el agente
   de código, mata todos los PID de `netstat -ano | grep ':8766 '`, no solo uno.
 
@@ -114,8 +114,8 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 - Generar (desde la raíz, con el `.venv`; mismo proceso que `.github/workflows/release.yml` más `tzdata`):
   `.\.venv\Scripts\python.exe -m PyInstaller --noconfirm --onefile --name ajolomonitor-ajolocode --paths . --hidden-import pystray._win32 --collect-data tzdata --add-data "ajolomonitor/web;ajolomonitor/web" --icon assets/icon.ico packaging/entry.py`
   → `dist\ajolomonitor-ajolocode.exe` (~17 MB; `dist/` y `build/` no van a Git).
-- **No se actualiza solo:** `cli.py` crea el `Updater` con `disabled=True` (nunca consulta ni descarga
-  el release oficial de gustacassel, que borraría el fork) y `update_check` es `False` por defecto.
+- **No se actualiza solo:** no hay actualizador (`update.py` borrado en la auditoría 2026-12-11) ni
+  ajuste `update_check`; ni la ventana de PC ni los ajustes del teléfono ofrecen actualizar.
 - Claves: el `.exe` lee `.env` junto a él o `%USERPROFILE%\.ajolomonitor\.env` (ahí está la copia
   que usa). Corre con el usuario de Windows de siempre, no como servicio ni como admin.
 - **Instalado (aprobado):** `%USERPROFILE%\AjoloMonitor\AjoloMonitor.exe`, puerto 8765, arranca

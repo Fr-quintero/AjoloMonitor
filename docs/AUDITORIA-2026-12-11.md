@@ -1,0 +1,73 @@
+# Auditoría 2026-12-11 — punto de partida (Fase 0)
+
+Medido el 2026-12-11 antes de borrar nada.
+
+## Repo
+
+- Rama `feature/panel-ajolocode`, último commit `f60e143`, árbol limpio (sin cambios pendientes).
+- 165 archivos versionados y 102 commits.
+- Respaldo: rama `backup/antes-limpieza-2026-12-11` (= `f60e143`), subida a `origin`.
+
+## Tamaños
+
+| Qué | Tamaño |
+|---|---|
+| Carpeta `ajolomonitor/` en disco (incluye `__pycache__`) | 1.15 MB |
+| Carpeta `ajolomonitor/`, solo archivos versionados | 0.63 MB |
+| `.exe` instalado `C:\Users\lquinteroa\AjoloMonitor\AjoloMonitor.exe` | 17.04 MB (17,868,442 bytes) |
+
+## Tiempo de arranque en la PC
+
+Medido con `Start-Process` (equivale al doble clic), cerrando antes el `.exe` y su ventana. La ventana
+de la PC es una ventana de Edge en modo app con título "AjoloMonitor".
+
+| Corrida | Servidor 8765 responde | Ventana visible |
+|---|---|---|
+| 1 | 3.3 s | 3.6 s |
+| 2 | 2.7 s | 2.9 s |
+| 3 | 2.7 s | 3.1 s |
+
+Mediana: **3.1 s** hasta la ventana visible.
+
+## Archivos que se borrarán (Fase 1 y Fase 2)
+
+Raíz: `C:\Users\lquinteroa\Documents\01 PROYECTOS\AjoloMonitor\`
+
+| Archivo | Bytes | Fase |
+|---|---|---|
+| `ajolomonitor\update.py` | 15,114 | 1 |
+| `ajolomonitor\codex.py` | 10,637 | 2 |
+| `ajolomonitor\gemini.py` | 12,924 | 2 |
+| `ajolomonitor\games.py` | 9,273 | 2 |
+| `ajolomonitor\gameart.py` | 10,665 | 2 |
+| `ajolomonitor\fps.py` | 14,613 | 2 |
+| `ajolomonitor\photos.py` | 7,708 | 2 |
+| `ajolomonitor\media.py` | 31,399 | 2 |
+| `ajolomonitor\web\app\16-music.js` | 2,914 | 2 |
+| `ajolomonitor\web\app\17-game.js` | 3,164 | 2 |
+| `ajolomonitor\web\app\18-nowplaying.js` | 2,649 | 2 |
+| `ajolomonitor\web\app\24-photos.js` | 2,774 | 2 |
+| `docs\screenshots\game.png` | 43,802 | 2 |
+| `docs\screenshots\music.png` | 30,764 | 2 |
+| `docs\screenshots\photos.png` | 28,010 | 2 |
+| `docs\screenshots\theme-light.png` | 34,775 | 2 |
+| `docs\screenshots\theme-neon.png` | 52,341 | 2 |
+| `docs\screenshots\theme-terracotta.png` | 34,275 | 2 |
+
+Pruebas que dependen de esos módulos y se actualizan o borran con ellos: `tests\test_update.py`,
+`tests\test_codex.py`, `tests\test_gemini.py`, `tests\test_media.py`, y partes de `tests\test_demo.py`
+y `tests\test_basics.py`.
+
+`docs\screenshots\` tiene 9 PNG. Se quedan `hardware.png`, `pc.png` y `ai.png` (o se reemplazan por
+capturas nuevas de la tablet).
+
+## Dependencias encontradas antes de borrar (para no romper nada)
+
+- `update.py` también da `ssl_context()`, que usan `agenda.py`, `deepseek.py` y `google_auth.py` (DeepSeek
+  y Google). Antes de borrarlo hay que mover esa función a un módulo propio; si no, se rompe DeepSeek.
+- `media.py` (`MediaSource`, en `sources.py`) es lo que hace funcionar los botones chicos de música de la
+  pantalla PC (anterior, reproducir/pausa, siguiente; `29-control.js`). Si se borra, esos botones dejan de
+  funcionar. Hay que decidir si se borra o se conserva.
+- `games.py` lo usan `activity.py` (`GameFinder`, `system_program`) y `panel.py` (`same_exe`). `fps.py` lo
+  usan `activity.py`, `games.py` y `sources.py`.
+- `photos.py` lo importan `cli.py` y `panel.py`. `gemini.py` importa de `codex.py`.

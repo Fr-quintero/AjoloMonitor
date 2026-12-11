@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO = "https://github.com/gustacassel/SpareScreen"
+REPO = "https://github.com/Fr-quintero/AjoloMonitor"  # AJOLOCODE fork: our own releases
 
 
 def bump(version: str, today: str | None = None, root: Path = ROOT) -> None:

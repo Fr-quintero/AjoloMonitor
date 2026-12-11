@@ -28,7 +28,7 @@ from . import __version__, envfile
 from .config import ALERT_DEEPSEEK_USD, CNY_PER_USD
 from .spending import Ledger
 from .shapes import Json
-from .update import ssl_context
+from .tls import ssl_context
 
 URL = "https://api.deepseek.com/user/balance"
 KEY_NAME = "DEEPSEEK_API_KEY"

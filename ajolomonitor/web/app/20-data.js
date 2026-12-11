@@ -19,7 +19,6 @@
       namesTried = true;
       tryNames();
     }
-    updateInfo = data.update || null;
     checkVersion(data.dev);
     onServerConfig(data.config);
     renderHardware(data.system);
