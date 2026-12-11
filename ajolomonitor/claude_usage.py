@@ -14,7 +14,7 @@ hides its session), with no MCP servers or hooks, every REFRESH seconds.
 The windows are saved in the file the status line writes (statusline.save_limits), so the
 existing Claude card shows them unchanged.
 
-Output lines it reads (Claude Code 2.1):
+Output lines it reads (Claude Code 2.1; newer ones add "· 2h 42m of 5h ·" before "resets"):
     Current session: 45% used · resets Dec 9, 3:30pm (America/Mexico_City)
     Current week (all models): 36% used · resets Dec 15, 3am (America/Mexico_City)
     Current week (Opus): 12% used · resets in 2d 4h
@@ -44,7 +44,9 @@ COMMAND = [
 ]
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
-_WINDOW = re.compile(r"Current (session|week) *(?:\(([^)]+)\))?:\s*([0-9.]+)%\s*used\W+resets\s+([^(\r\n]+)")
+# Claude Code 2.1.3xx adds progress between "used" and "resets" ("· 2h 42m of 5h ·", "· day 4 of 7 ·"):
+# anything on the same line is skipped.
+_WINDOW = re.compile(r"Current (session|week) *(?:\(([^)]+)\))?:\s*([0-9.]+)%\s*used[^\r\n]*?\bresets\s+([^(\r\n]+)")
 _LOGGED_OUT = re.compile(r"not logged in|please run /login|/login|invalid api key|oauth token", re.I)
 # "Dec 9, 3:30pm", "Dec 15, 3am", "3:30pm": parsed by hand, not strptime, whose month and
 # am/pm names follow the PC's language.

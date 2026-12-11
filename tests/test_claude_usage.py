@@ -35,6 +35,16 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(limits["seven_day"]["used_percentage"], 36.0)
         self.assertEqual(limits["seven_day"]["resets_at"], datetime(2026, 12, 15, 3, 0).timestamp())
 
+    def test_newer_answer_with_progress(self):
+        # Claude Code 2.1.336 on Dec 11, 2026: progress between "used" and "resets"
+        text = ("Current session: 16% used · 2h 42m of 5h · resets Dec 11, 3pm (America/Mexico_City)\n"
+                "Current week (all models): 81% used · day 4 of 7 · resets Dec 15, 3am (America/Mexico_City)\n")
+        limits = parse_usage(text, datetime(2026, 12, 11, 12, 40))
+        self.assertEqual(limits["five_hour"]["used_percentage"], 16.0)
+        self.assertEqual(limits["five_hour"]["resets_at"], datetime(2026, 12, 11, 15, 0).timestamp())
+        self.assertEqual(limits["seven_day"]["used_percentage"], 81.0)
+        self.assertEqual(limits["seven_day"]["resets_at"], datetime(2026, 12, 15, 3, 0).timestamp())
+
     def test_per_model_week(self):
         limits = parse_usage("Current week (Opus): 12.5% used · resets in 2d 4h\n", NOW)
         self.assertEqual(limits["seven_day_opus"]["used_percentage"], 12.5)
