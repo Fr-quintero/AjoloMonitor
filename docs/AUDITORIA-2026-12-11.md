@@ -99,3 +99,23 @@ Código versionado de `ajolomonitor/`: 0.63 MB → 0.46 MB. Pruebas: 239 pasan, 
 - `ROADMAP.md` borrado (era el plan del proyecto original: temas, Fotos, Juego...). `CLAUDE.md` ya no lo menciona.
 - `docs/AJOLOCODE-ESTRUCTURA.md` al día (sin Codex/Gemini/Música/Fotos/Juego/temas; 239 pruebas).
 - `gustacassel` en `.md`: solo README (enlace a SpareScreen y Créditos); además en LICENSE y en los ajustes de la app.
+
+## Fase 4 — verificación final
+
+| Qué | Resultado |
+|---|---|
+| `pytest tests/ -q` | 239 pasan, 0 fallan; mypy limpio |
+| Arranque (ventana visible) | 3.2 / 3.2 / 2.8 s, mediana 3.2 s (antes 3.1 s) |
+| `.exe` | 17.04 MB → 16.05 MB (−0.99 MB); sin los 4 paquetes `winrt-*` de "Now playing" |
+| Código versionado `ajolomonitor/` | 0.63 MB → 0.46 MB (−0.17 MB) |
+| Hoy | `state: off`, no se dibuja (prueba `test_screen_off_loads_nothing`: sin hilo ni consulta) |
+| Actualizaciones | ningún aviso en ventana, Status ni ajustes |
+| Red 3 min | solo Google (Antigravity), Anthropic (límites de Claude) y Microsoft; nada a GitHub |
+| MatePad acostada 960x576 | sin cortes ni scroll, CPU y RAM lado a lado, 20/20 swipes bien |
+| MatePad de pie 600x936 | sin cortes, 20/20 swipes bien, el arrastre corto regresa |
+| Motorola One | no verificado (no estaba conectado) |
+
+Nota: la página puede medir 2 px más ancha que la pantalla: es la protección antiquemado
+(`translate` de 2-3 px cada 5 min en `03-night.js`), con `overflow-x: hidden`; el dedo no la desplaza.
+
+`.exe` nuevo: `C:\Users\lquinteroa\AjoloMonitor\ajolomonitor-nuevo.exe` (no sustituye a `AjoloMonitor.exe`).

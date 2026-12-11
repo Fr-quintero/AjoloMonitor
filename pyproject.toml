@@ -13,11 +13,6 @@ dependencies = [
     "psutil>=5.9",
     # AJOLOCODE fork (6.3): time zones of calendar events; Windows ships no tz database.
     "tzdata; sys_platform == 'win32'",
-    # "Now playing" on Windows (System Media Transport Controls); other OSes use their own tools.
-    "winrt-Windows.Media.Control>=3.2; sys_platform == 'win32'",
-    "winrt-Windows.Foundation>=3.2; sys_platform == 'win32'",
-    "winrt-Windows.Foundation.Collections>=3.2; sys_platform == 'win32'",
-    "winrt-Windows.Storage.Streams>=3.2; sys_platform == 'win32'",  # reads the album cover
     # Tray icon in background mode; optional elsewhere (see ajolomonitor/tray.py).
     "pystray>=0.19; sys_platform == 'win32'",
     "pillow>=9.1; sys_platform == 'win32'",
@@ -54,5 +49,5 @@ warn_return_any = true
 
 [[tool.mypy.overrides]]
 # Optional, platform-specific packages without type information.
-module = ["pystray", "pystray.*", "winrt", "winrt.*"]
+module = ["pystray", "pystray.*"]
 ignore_missing_imports = true
