@@ -1,6 +1,6 @@
   // ---- Configuration (comes from the PC) -----------------------------------
 
-  var cfg = { theme: "ajolocode", screens: ["hardware", "credits", "agenda", "pc"], rotate: 0, notify: true, sound: true,
+  var cfg = { theme: "ajolocode", screens: ["hardware", "credits", "pc"], rotate: 0, notify: true, sound: true,
               photo_seconds: 10, banner: "", alert_limits: { temp: 85, disk_free: 10, deepseek_usd: 5, credit_pct: 15 },
               game_mode: false, show_gpu: false, show_fans: false, heat_alerts: true, usb_screen: "dim",
               fan_names: {}, cpu_fan: null, claude_limits: false,

@@ -125,5 +125,6 @@ def default_sources(config: Optional[ConfigStore] = None) -> list[Source]:
                           usage=UsageReader())
     activity = ActivitySource(config=config, auto=AutoDetect() if sys.platform == "win32" else None)
     # AJOLOCODE fork (7): no CodexSource / GeminiSource (not used; their modules stay).
-    return [SystemSource(), claude, AntigravitySource(), DeepSeekSource(ledger=Ledger()), AgendaSource(google=google_auth()),
+    return [SystemSource(), claude, AntigravitySource(), DeepSeekSource(ledger=Ledger()), AgendaSource(google=google_auth(),
+                         enabled=lambda: config is None or "agenda" in config.read()["screens"]),
             activity, FpsSource(activity), MediaSource()]

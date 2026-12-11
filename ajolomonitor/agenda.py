@@ -275,8 +275,11 @@ class AgendaSource:
 
     def __init__(self, fetch: Fetch = _fetch, urls: Callable[[], Optional[str]] = lambda: envfile.get(KEY_NAME),
                  refresh: float = REFRESH, background: bool = True, google: Optional[GoogleAuth] = None,
-                 api_get: Callable[[str, str, Json], Json] = _api_get) -> None:
+                 api_get: Callable[[str, str, Json], Json] = _api_get,
+                 enabled: Callable[[], bool] = lambda: True) -> None:
         self.fetch = fetch
+        # AJOLOCODE fork: with the "Hoy" screen off nothing is fetched (no thread, no calendar)
+        self.enabled = enabled
         self.urls = urls
         self.google = google
         self.api_get = api_get
@@ -338,11 +341,19 @@ class AgendaSource:
             self.state = state
 
     def _loop(self) -> None:
+        last = None
         while True:
-            self.refresh()
-            time.sleep(self.refresh_every)
+            if not self.enabled():
+                last = None  # turned back on later: fetch right away
+            elif last is None or time.monotonic() - last >= self.refresh_every:
+                self.refresh()
+                last = time.monotonic()
+            time.sleep(min(5.0, self.refresh_every))
 
     def read(self) -> Json:
+        if not self.enabled():
+            return {"installed": True, "state": "off", "updated_at": None, "events": [],
+                    "today": date.today().isoformat()}
         if self.background and self._thread is None:
             self._thread = threading.Thread(target=self._loop, name="agenda", daemon=True)
             self._thread.start()

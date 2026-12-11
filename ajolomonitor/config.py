@@ -16,9 +16,10 @@ from .shapes import Json
 THEMES = ("ajolocode",)  # AJOLOCODE fork: the only theme (upstream had graphite, oled, terracotta, neon, terminal, light)
 SCREENS = ("hardware", "credits", "agenda", "pc", "ai", "music", "photos")  # the game screen only shows in game mode
 # AJOLOCODE fork: "credits" is the "Mis créditos" screen (Claude, Antigravity, DeepSeek) and
-# "agenda" the "Hoy" screen. Phase 7: only these four rotate by default; AI, Music and Photos
-# stay in the code and can be turned back on in settings.
-DEFAULT_SCREENS = ("hardware", "credits", "agenda", "pc")
+# "agenda" the "Hoy" screen. Phase 7: only these rotate by default; since 2026-12-11 "Hoy" is
+# off too (and, while off, it isn't loaded at all: see AgendaSource.enabled). AI, Music, Photos
+# and Hoy stay in the code and can be turned back on in settings.
+DEFAULT_SCREENS = ("hardware", "credits", "pc")
 ROTATE = (0, 10, 20, 30, 60)  # seconds; 0 = does not switch by itself
 NIGHT_MODES = ("off", "dim", "clock")  # what the screen shows during night hours
 NIGHT_HOURS = ("22-7", "23-7", "0-8")  # "start-end", in the phone's local time

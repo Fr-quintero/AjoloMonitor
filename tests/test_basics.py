@@ -84,7 +84,7 @@ class ConfigTest(unittest.TestCase):
             path.write_text(json.dumps({"screens": ["hardware", "pc"]}), encoding="utf-8")  # an old file
             store = ConfigStore(path)
             # AJOLOCODE fork (7): the new default screens join; Music and Photos stay off.
-            self.assertEqual(store.read()["screens"], ["hardware", "credits", "agenda", "pc"])
+            self.assertEqual(store.read()["screens"], ["hardware", "credits", "pc"])
             store.update({"screens": ["hardware", "pc"]})
             self.assertEqual(ConfigStore(path).read()["screens"], ["hardware", "pc"])
 
@@ -96,7 +96,7 @@ class ConfigTest(unittest.TestCase):
     def test_fork_defaults_four_screens_no_game_mode(self):
         with tempfile.TemporaryDirectory() as tmp:
             fresh = ConfigStore(Path(tmp) / "config.json").read()
-        self.assertEqual(fresh["screens"], ["hardware", "credits", "agenda", "pc"])
+        self.assertEqual(fresh["screens"], ["hardware", "credits", "pc"])
         self.assertFalse(fresh["game_mode"])
 
     def test_store_persists_changes(self):

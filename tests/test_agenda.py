@@ -81,6 +81,14 @@ class UpcomingTest(unittest.TestCase):
 
 
 class SourceTest(unittest.TestCase):
+    def test_screen_off_loads_nothing(self):
+        # AJOLOCODE fork: with "Hoy" off there's no thread and no calendar request at all
+        src = AgendaSource(fetch=lambda u: self.fail("fetched while off"), urls=lambda: "https://x/a.ics",
+                           enabled=lambda: False)
+        out = src.read()
+        self.assertEqual((out["state"], out["events"]), ("off", []))
+        self.assertIsNone(src._thread)
+
     def test_no_url_offline_keeps_last(self):
         self.assertEqual(AgendaSource(urls=lambda: None, background=False).read()["state"], "loading")
         src = AgendaSource(urls=lambda: "", background=False)
