@@ -21,7 +21,7 @@ class DemoShapeTest(unittest.TestCase):
         for key in ("cpu", "ram", "net"):
             self.assertEqual(set(demo[key]), set(real_data[key]), key)
 
-    def test_ai_tools(self):
+    def test_claude(self):
         with tempfile.TemporaryDirectory() as home, mock.patch.object(claude, "load_limits", return_value=None):
             os.mkdir(os.path.join(home, "sessions"))
             chats = os.path.join(home, "tmp", "project", "chats")

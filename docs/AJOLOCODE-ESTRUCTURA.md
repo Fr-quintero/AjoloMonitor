@@ -7,7 +7,7 @@ Base: SpareScreen v0.18.0 (MIT, ver README › Créditos; commit `52e1aae`), ram
 ```
 sources.py / claude.py / ...      server.py                      web/app/*.js (teléfono)
   Source.read()  ── cada 1 s ──►  start_sampler() arma un        20-data.js render(data)
-  (una por fuente)                snapshot {nombre: read()}  ──►  ──► renderHardware / renderAi /
+  (una por fuente)                snapshot {nombre: read()}  ──►  ──► renderHardware / renderCredits /
                                   y lo empuja por SSE /events     renderPc / renderBanner ...
 ```
 
@@ -45,7 +45,7 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 | `web/app/09-settings.js` | Pantalla de ajustes (engrane). |
 | `web/app/10-gestures.js` | Fork: **solo deslizar cambia de pantalla** (izq = siguiente, der = anterior, en ciclo; ≥50 px, horizontal y rápido; dispara en `touchmove`, una vez por toque). Toque = fijar/soltar si hay rotación. |
 | `web/app/27-credits.js` (fork) | Pantalla "Mis créditos": 3 tarjetas grandes en orden fijo **Claude, Antigravity, DeepSeek**; solo se redibuja si cambió algo. |
-| `web/app/11-hardware.js`, `12-pc.js`, `13-ai.js`, `14-battery.js`, `29-control.js` | Dibujan cada pantalla con los datos. `13-ai.js`: pantalla AI (solo Claude, apagada). `14-battery.js`: batería del teléfono en la barra (`renderPhone`). `29-control.js`: botones de CONTROL. |
+| `web/app/11-hardware.js`, `12-pc.js`, `14-battery.js`, `29-control.js` | Dibujan cada pantalla con los datos. `14-battery.js`: batería del teléfono en la barra (`renderPhone`). `29-control.js`: botones de CONTROL. La pantalla AI heredada (`13-ai.js`) se borró en la Fase 3 (2026-12-15); las alertas de sesión de Claude viven en `28-alerts.js` (`watchClaudeSessions`) y los helpers de saldo/cuota en `25-deepseek.js`/`26-antigravity.js`, que usa Mis créditos. |
 | `web/app/20-data.js` | `render(data)`: recibe cada snapshot y llama a cada `render…()`. |
 | `web/app/04-offline.js` | Aviso "sin conexión" cuando dejan de llegar datos. |
 | `tests/` | 239 pruebas (`pytest`). `test_web.py` **prohíbe sintaxis JS moderna** (`let/const`, `=>`, plantillas, `?.`, `??`) y CSS `gap`/`grid`: la página debe correr en navegadores viejos. |
@@ -57,7 +57,7 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
    Si usa red: hilo propio + caché + intervalo mínimo (60 s), y `read()` sin red.
 2. Registrarla en `default_sources()` de `sources.py`.
 3. Leerla en la página: en `20-data.js` → `render(data)` con `data.<fuente>`, o dentro de
-   un render existente (p. ej. `13-ai.js` para una tarjeta en la pantalla AI).
+   un render existente (p. ej. `27-credits.js` para una tarjeta en Mis créditos).
 4. Pruebas en `tests/test_<fuente>.py` (sin red: respuesta simulada).
 5. Claves: solo en `.env` (fuera de Git); `.env.example` con los nombres.
 
@@ -151,7 +151,7 @@ sources.py / claude.py / ...      server.py                      web/app/*.js (t
 | 6.2 Gasto en pesos | `spending.py`, `~/.ajolomonitor/gasto.json` | Solo cuenta lo que baja el saldo de DeepSeek (las recargas no). `MXN_POR_USD` en `.env` (17 por defecto). Claude y Antigravity son suscripción: $0 extra. Línea "Hoy $X / Semana $Y MXN · corte DD/MM" (corte = lunes de la semana). |
 | 6.3 Hoy (agenda) | `agenda.py`, `google_auth.py`, `web/app/30-agenda.js`, pestaña "Agenda" de la ventana de la PC | Inicio de sesión con Google (OAuth de escritorio con PKCE y retorno a 127.0.0.1, permiso `calendar.readonly`); token en `~/.ajolomonitor/google-token.json`. Lee todos los calendarios marcados. Sin sesión: "Inicia sesión en Google en la PC". Alternativa sin sesión: dirección secreta iCal en `GOOGLE_CALENDAR_ICS`. Citas de hoy con hora y duración, cada 15 min; "Sin citas hoy" si no hay. Sábados: grupo aparte "TALLER · PIEDRAS NEGRAS" con los eventos cuyo título tenga `WORKSHOP_WORDS` (`config.py`). Necesita `tzdata` en Windows. |
 | 6.4 Control | `pccontrol.py`, `POST /control`, `web/app/29-control.js` | Bloque "CONTROL" dentro de la pantalla PC: anterior, pausa/play, siguiente, silenciar, bloquear, suspender. Doble toque para confirmar. Sin apagar ni reiniciar. Solo dispositivos emparejados en la red local. **Solo Windows** (en otros sistemas responde "not supported"). |
-| 7 Limpieza | `config.py` (`DEFAULT_SCREENS`, `game_mode`), `sources.py`, `13-ai.js` | Rotan solo Hardware, Mis créditos y PC (Hoy apagada desde 2026-12-11). AI sigue en el código, apagada. Música, Fotos, Juego, Codex y Gemini CLI se **borraron** en la auditoría 2026-12-11. Un solo tema. |
+| 7 Limpieza | `config.py` (`DEFAULT_SCREENS`, `game_mode`), `sources.py` | Rotan solo Hardware, Mis créditos y PC (Hoy apagada desde 2026-12-11). Música, Fotos, Juego, Codex y Gemini CLI se **borraron** en la auditoría 2026-12-11; la pantalla AI y el probe de límites, en la Fase 3 (2026-12-15). Un solo tema. |
 | 9 Hardware | `config.py` (`show_gpu`, `show_fans`), `11-hardware.js`, `12-pc.js`, ajustes del teléfono | Hardware = CPU y RAM. Tarjeta GPU y tarjeta Fans apagadas por defecto; aun encendidas solo aparecen con GPU detectada / sensores de ventilador reales. Sin sensor de temperatura, la fila de temperatura de la CPU no aparece (nada de "open LibreHardwareMonitor" en el teléfono). Probado con LibreHardwareMonitor 0.9.6 como admin en la laptop Dell (Core Ultra 5 235U): no expone temperatura de CPU ni ventiladores. |
 | 6.5 Modo noche | `config.py` (`night_mode`, `night_hours`, `usb_screen`), `usb.py` (`NIGHT_BRIGHTNESS`), `03-night.js` | 22:00–07:00 oscuro y atenuado; por USB el brillo del teléfono baja al 30 % y vuelve solo. Antiquemado: 2–3 px cada 5 min. |
 
@@ -199,3 +199,32 @@ La rotación automática también usa la animación. No hay botones ni flechas: 
 ## 2026-12-11: Hoy apagada y sin precarga
 
 Rotan solo Hardware, Mis créditos y PC (`DEFAULT_SCREENS`, `cfg.screens` en `01-config.js`). Con Hoy apagada no se carga nada: `AgendaSource(enabled=...)` no arranca su hilo ni consulta el calendario (`state: "off"`), la página no dibuja la agenda y no entra entre las vecinas precargadas al deslizar. Se puede volver a encender en ajustes; al encenderla consulta de inmediato.
+
+## 2026-12-15: correcciones auditoría (v0.19.0, fases 1, 2 y 4)
+
+- **Reglas:** `AGENTS.md` nuevo en la raíz (reglas reales del fork);
+  `CLAUDE.md` reescrito para apuntar a él. Ajustes del teléfono en español.
+- **Seguridad de red local:** el código de emparejamiento y la URL con la
+  llave del panel ya no se imprimen cuando la salida es el log
+  (`--background`); solo en terminal interactiva o en la ventana de la PC.
+  La llave del panel se rota desde la ventana de la PC (pestaña Status →
+  Seguridad → "Rotar llave"): la anterior deja de servir al instante, la
+  ventana se recarga con la nueva y la bandeja construye su URL al hacer
+  clic, así que sigue abriendo una ventana válida.
+- **Cookie de emparejamiento de 90 días** (antes 10 años): al vencer, la
+  tablet pide el código otra vez. Uso soportado: USB o Wi-Fi de casa de
+  confianza (HTTP en red local, sin cifrar).
+- `/whoami` solo da CORS a orígenes `localhost`/IP privada/de enlace local
+  en el mismo puerto. `devices.json` con forma inválida = sin dispositivos.
+- **Empaquetado:** versión `0.19.0`; `ajolomonitor.spec` con `upx=False`
+  (UPX dispara antivirus) y nombre `ajolomonitor-windows-x64`. Al generar
+  el `.exe` nuevo, dejar su SHA-256 en `SHA256SUMS.txt` junto a él y no
+  reemplazar el instalado sin aprobación.
+- **Fase 3 hecha (2026-12-15, go de Luis):** borradas la pantalla AI
+  heredada y el probe viejo de límites (`claude_probe.py`, ajuste
+  `claude_limits`); `PROBE_DIR` se movió a `claude_usage.py` (la carpeta
+  donde corre `/usage`, para seguir ocultando su sesión). Alertas de
+  sesión conservadas en `28-alerts.js`. Salvedad: el borrado en JS/HTML
+  quedó en el parche para agente local (la PC no dejó editar `.js` desde
+  Muse); hasta aplicarlo, la página vieja sigue dibujando la pantalla
+  AI oculta y el chip de ajustes no hace nada, sin romperse.

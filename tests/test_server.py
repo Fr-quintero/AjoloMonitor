@@ -134,6 +134,24 @@ class DnsRebindingTest(unittest.TestCase):
         for host in (f"localhost:{self.port}", f"127.0.0.1:{self.port}", "localhost"):
             self.assertEqual(self.ask("GET", "/history", host).status, 200, host)
 
+    def test_whoami_cors_only_for_local_origins(self):
+        # Audit 2026-12-15: same port is not enough; a public origin served on
+        # this port must not be able to fingerprint AjoloMonitor.
+        import http.client
+
+        def whoami(origin):
+            conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+            conn.request("GET", "/whoami", headers={"Host": f"localhost:{self.port}", "Origin": origin})
+            resp = conn.getresponse()
+            resp.read()
+            conn.close()
+            return resp.headers.get("Access-Control-Allow-Origin")
+
+        self.assertIsNone(whoami(f"http://evil.example:{self.port}"))
+        self.assertIsNone(whoami(f"http://8.8.8.8:{self.port}"))
+        self.assertEqual(whoami(f"http://localhost:{self.port}"), f"http://localhost:{self.port}")
+        self.assertEqual(whoami(f"http://192.168.0.10:{self.port}"), f"http://192.168.0.10:{self.port}")
+
     def test_pages_cant_be_framed_by_other_sites(self):
         resp = self.ask("GET", "/panel.html", f"localhost:{self.port}")
         self.assertEqual(resp.headers["X-Frame-Options"], "SAMEORIGIN")

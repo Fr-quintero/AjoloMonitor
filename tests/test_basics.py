@@ -37,13 +37,16 @@ class ConfigTest(unittest.TestCase):
     def test_screens_keep_order_and_need_at_least_one(self):
         self.assertEqual(clean({"screens": ["pc", "hardware", "nope"]})["screens"], ["hardware", "pc"])
         self.assertNotIn("screens", clean({"screens": []}))
-        # old name; AJOLOCODE fork: "pc" comes before "ai" now (AI is off by default)
-        self.assertEqual(clean({"screens": ["claude", "pc"]})["screens"], ["pc", "ai"])
+        # AJOLOCODE fork (Fase 3, 2026-12-15): the AI screen is gone; saved configs
+        # naming it (or its old name "claude") load without a ghost screen.
+        self.assertEqual(clean({"screens": ["claude", "ai", "pc"]})["screens"], ["pc"])
         # AJOLOCODE fork (audit 2026-12-11): Music, Photos and Game no longer exist.
-        self.assertNotIn("screens", clean({"screens": ["music", "game", "photos"]}))
+        self.assertNotIn("screens", clean({"screens": ["music", "game", "photos", "ai", "claude"]}))
 
     def test_removed_settings_are_ignored(self):
         self.assertEqual(clean({"game_mode": False, "photo_seconds": 10, "update_check": True}), {})
+        # Fase 3: the quota-spending limits check and its setting are gone.
+        self.assertEqual(clean({"claude_limits": True}), {})
 
     def test_fan_names_and_cpu_fan(self):
         out = clean({"fan_names": {"Fan 2": "  Radiator  ", "Fan 3": "   "}, "cpu_fan": "Fan 2"})
@@ -56,7 +59,7 @@ class ConfigTest(unittest.TestCase):
             path = Path(tmp) / "config.json"
             path.write_text(json.dumps({"screens": ["hardware", "pc"]}), encoding="utf-8")  # an old file
             store = ConfigStore(path)
-            # AJOLOCODE fork (7): the new default screens join; AI and Hoy stay off.
+            # AJOLOCODE fork (7): the new default screens join; Hoy stays off.
             self.assertEqual(store.read()["screens"], ["hardware", "credits", "pc"])
             store.update({"screens": ["hardware", "pc"]})
             self.assertEqual(ConfigStore(path).read()["screens"], ["hardware", "pc"])
@@ -65,6 +68,15 @@ class ConfigTest(unittest.TestCase):
         self.assertFalse(DEFAULTS["show_gpu"])
         self.assertFalse(DEFAULTS["show_fans"])
         self.assertEqual(clean({"show_gpu": True, "show_fans": "yes"}), {"show_gpu": True})
+
+    def test_saved_config_with_only_removed_screens_falls_back_to_defaults(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "config.json"
+            path.write_text(json.dumps({"screens": ["ai"], "screens_known": ["hardware", "ai", "pc"],
+                                        "claude_limits": True}), encoding="utf-8")
+            store = ConfigStore(path).read()
+        self.assertEqual(store["screens"], ["hardware", "credits", "pc"])
+        self.assertNotIn("claude_limits", store)
 
     def test_fork_defaults_three_screens_no_game_mode(self):
         with tempfile.TemporaryDirectory() as tmp:

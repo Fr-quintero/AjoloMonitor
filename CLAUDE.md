@@ -1,40 +1,35 @@
 # AjoloMonitor
 
-AJOLOCODE's fork of SpareScreen: a PC dashboard on a phone or tablet (Hardware, Mis créditos,
-PC; Hoy off). Usage in [README.md](README.md); code map in
+Lee primero **[AGENTS.md](AGENTS.md)**: ahí están las reglas del fork
+AJOLOCODE (las 4 pantallas, créditos en orden y sin gastar, swipe único,
+sin upstream ni actualizador, trabajo por fases con pausa). Si algo de
+este archivo contradice AGENTS.md, manda AGENTS.md.
+
+Uso en [README.md](README.md); mapa del código en
 [docs/AJOLOCODE-ESTRUCTURA.md](docs/AJOLOCODE-ESTRUCTURA.md).
 
-## Main guideline: generic, never "someone's PC"
+## Notas técnicas que siguen siendo ciertas
 
-This tool is for anyone, on any PC, with any device. The developer's own PC and phone
-are only test environments.
-
-- **Nothing machine-specific in the code or the defaults.** Don't assume a motherboard
-  model, header order ("Fan 1 is the CPU"), GPU brand, core count, drive letters,
-  user name, local paths or the test device.
-- **Discover at runtime.** Show whatever that person's system reports. If a value doesn't
-  exist, hide the row or show "no data"; never make it up.
-- **Customization belongs to the user, not the code.** Fan names, which fan shows on the
-  CPU card, theme, screens, etc. live in each person's config
-  (`~/.ajolomonitor/config.json`, editable from the settings screen), with neutral defaults.
-- **Examples in the docs** may mention real hardware, but always as an example.
-
-## Other principles
-
-- **Cross-platform (Windows, Linux, macOS).** A feature that only exists on one OS must
-  degrade without errors on the others and be documented in the README (what works where).
-- **Any device with a browser.** The page (`ajolomonitor/web/`) runs on old browsers:
-  minimum target Chrome 49 / iOS 10 (CSS variables, URLSearchParams, EventSource).
-  No flexbox `gap`, `inset`, `aspect-ratio`, optional chaining (`?.`), `??`, `let`/`const`,
-  arrow functions, template literals, ES modules or other recent syntax.
-  Test in portrait and landscape (360x640).
-- **Free and open.** Only free, open dependencies; nothing that requires an account or payment.
-- **Local and private.** Data stays on the local network; nothing is sent elsewhere.
-- **Third-party internal formats** (e.g. Claude Code's files) are read defensively:
-  missing fields must never crash the agent.
-- **English everywhere:** code, comments, messages, interface and docs.
-
-## Development
-
-- `ajolomonitor --dev`: restarts the agent when a `.py` file changes and reloads the page.
-- Follow the existing style: short, practical comments that explain the "why".
+- **Interfaz y docs del fork en español**; el código puede seguir en
+  inglés. Es un fork para Windows y la MatePad T 10s de Luis, no un
+  producto genérico multiplataforma: no agregues compatibilidad con
+  otros sistemas o hardware que nadie pidió, pero tampoco rompas la que
+  ya existe de paso.
+- **La página corre en navegadores viejos** (objetivo mínimo Chrome 49 /
+  iOS 10): nada de `let`/`const`, arrow functions, template literals,
+  `?.`, `??`, módulos ES, flexbox `gap`, `inset` ni `aspect-ratio` en
+  `ajolomonitor/web/`. `tests/test_web.py` lo prohíbe. Prueba en vertical
+  y horizontal.
+- **Local y privado:** los datos se quedan en la red de casa (USB o
+  Wi-Fi de confianza). Las únicas salidas son el saldo de DeepSeek,
+  Google Calendar/OAuth y los CLI locales de Claude y Antigravity.
+- **Formatos de terceros a la defensiva** (archivos de Claude Code,
+  respuestas de `agy`, JSON guardados): un campo que falta o un archivo
+  corrupto nunca debe tumbar el agente; se muestra "sin datos" o el
+  estado honesto que corresponda, nunca un número inventado.
+- **Fuentes con red en su propio hilo:** el sampler llama todas las
+  fuentes cada segundo en un solo hilo; `read()` nunca hace red, solo
+  devuelve lo último guardado (patrón de `deepseek.py`).
+- Desarrollo: `ajolomonitor --dev` reinicia el agente al cambiar un
+  `.py` y recarga la página. Sigue el estilo existente: comentarios
+  cortos que explican el porqué.

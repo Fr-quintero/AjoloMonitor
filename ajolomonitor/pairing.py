@@ -1,7 +1,8 @@
 """Pairing: only devices that typed the pairing code can see the data.
 
 The agent shows a 6-digit code. A new device sends it once and gets a random
-token back in a long-lived cookie; from then on the cookie is enough. Only a
+token back in a 90-day cookie; from then on the cookie is enough, and when it
+expires the device pairs again with a fresh code. Only a
 hash of each token is stored on the PC (~/.ajolomonitor/devices.json).
 
 Requests from this machine are trusted when they ask for it by its own name
@@ -24,6 +25,7 @@ import hashlib
 import json
 import os
 import secrets
+import sys
 import threading
 import time
 from http.cookies import SimpleCookie
@@ -73,9 +75,13 @@ class Pairing:
         self._waiting: Optional[Json] = None  # the last device that asked to pair: {"address", "device", "at"}
         self._handoffs: dict[str, tuple[str, float]] = {}  # one-time code -> (device hash, valid until)
         try:
-            self._devices: list[Json] = json.loads(path.read_text(encoding="utf-8"))
+            loaded = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
-            self._devices = []
+            loaded = []
+        # A corrupted or hand-edited file with any other shape means "no devices",
+        # never a crash in knows()/devices() later (audit 2026-12-15).
+        self._devices: list[Json] = [d for d in loaded if isinstance(d, dict)
+                                     and isinstance(d.get("hash"), str)] if isinstance(loaded, list) else []
 
     def is_trusted(self, address: str, cookie_header: Optional[str], host: str = "") -> bool:
         """`host` is the name the request was sent to (host_name()): this PC needs no code
@@ -149,7 +155,11 @@ class Pairing:
 
     def _rotate(self) -> None:
         self.code = self._new_code()
-        print(f"Pairing code for new devices is now {self.code}", flush=True)
+        # The code is a secret: only an interactive terminal may see it. In
+        # --background the output is the log file, and it must never land there
+        # (audit 2026-12-15); the PC window always shows the current code.
+        if sys.stdout is not None and sys.stdout.isatty():
+            print(f"Pairing code for new devices is now {self.code}", flush=True)
 
     def handoff(self, digest: str) -> str:
         """A one-time code that moves a paired device to another address of this PC (the
@@ -191,8 +201,11 @@ class Pairing:
             self._save()
 
     def cookie_header(self, token: str) -> str:
-        ten_years = 10 * 365 * 24 * 3600
-        return f"{COOKIE}={token}; Max-Age={ten_years}; Path=/; HttpOnly; SameSite=Strict"
+        # 90 days (audit 2026-12-15; it used to be 10 years): the panel is plain
+        # HTTP on the home network, so a captured token must not live forever.
+        # When it expires the device simply pairs again with a fresh code.
+        ninety_days = 90 * 24 * 3600
+        return f"{COOKIE}={token}; Max-Age={ninety_days}; Path=/; HttpOnly; SameSite=Strict"
 
     def _token(self, cookie_header: Optional[str]) -> Optional[str]:
         if not cookie_header:

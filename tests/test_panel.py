@@ -95,6 +95,21 @@ class PanelTest(unittest.TestCase):
     def test_unknown_action(self):
         self.assertEqual(panel.Panel().act("format-c"), {"ok": False})
 
+    def test_rotate_key_invalidates_the_old_one(self):
+        # Audit 2026-12-15: the panel key never rotated; now the PC window can
+        # rotate it, the old key dies at once and the new one is kept on disk
+        # (so the tray and a second double-click open a working window).
+        with tempfile.TemporaryDirectory() as tmp:
+            key_path = Path(tmp) / "panel.key"
+            old = panel.panel_key(key_path)
+            p = panel.Panel(key=old, key_path=key_path)
+            answer = p.act("rotate_key")
+            self.assertTrue(answer["ok"])
+            self.assertNotEqual(answer["panel_key"], old)
+            self.assertFalse(p.allows(old))
+            self.assertTrue(p.allows(answer["panel_key"]))
+            self.assertEqual(panel.panel_key(key_path), answer["panel_key"])  # persisted
+
 
 class PairingQrTest(unittest.TestCase):
     def setUp(self):

@@ -26,11 +26,11 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='ajolomonitor',
+    name='ajolomonitor-windows-x64',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
+    upx=False,  # UPX dispara antivirus (auditoría 2026-12-15)
     upx_exclude=[],
     runtime_tmpdir=None,
     console=True,

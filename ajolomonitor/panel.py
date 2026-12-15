@@ -40,14 +40,17 @@ if TYPE_CHECKING:
 KEY_FILE = Path.home() / ".ajolomonitor" / "panel.key"
 
 
-def panel_key(path: Path = KEY_FILE) -> str:
-    """The PC window's key, made once and kept (only this user can read it)."""
-    try:
-        key = path.read_text(encoding="utf-8").strip()
-        if len(key) >= 20:
-            return key
-    except OSError:
-        pass
+def panel_key(path: Path = KEY_FILE, rotate: bool = False) -> str:
+    """The PC window's key, made once and kept (only this user can read it).
+    With rotate=True a fresh key replaces the kept one, so every window or
+    history entry holding the old key stops working (audit 2026-12-15)."""
+    if not rotate:
+        try:
+            key = path.read_text(encoding="utf-8").strip()
+            if len(key) >= 20:
+                return key
+        except OSError:
+            pass
     key = secrets.token_urlsafe(24)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(key, encoding="utf-8")
@@ -95,9 +98,11 @@ def _mobile(agent: Optional[str]) -> bool:
 class Panel:
     def __init__(self, pairing: Optional[Pairing] = None, bridge: Optional[UsbBridge] = None, usb: bool = True,
                  info: Optional[Json] = None, local_url: str = "", autostart_args: Iterable[str] = (),
-                 config: Optional[ConfigStore] = None, key: Optional[str] = None) -> None:
+                 config: Optional[ConfigStore] = None, key: Optional[str] = None,
+                 key_path: Optional[Path] = None) -> None:
         self.pairing = pairing
         self.key = key or secrets.token_urlsafe(24)  # see panel_key()
+        self.key_path = key_path  # where the key is kept, so rotation persists
         self.config = config
         self.bridge = bridge
         self.usb = usb  # False with --no-usb
@@ -186,7 +191,7 @@ class Panel:
         """[{"id", "status": ok|warn|error|info, "title", "detail", "action": {"id", "label"}|None}]"""
         system = snapshot.get("system") or {}
         items = [self._sensors_check(system), self._gpu_check(system),
-                 self._usb_check(), self._wifi_check(), self._ai_check(snapshot)]
+                 self._usb_check(), self._wifi_check(), self._claude_check(snapshot)]
         return [item for item in items if item]
 
     @staticmethod
@@ -259,11 +264,12 @@ class Panel:
         return self._check("wifi", "info", "Wi-Fi", "Off: AjoloMonitor only listens on this PC (--host).")
 
     @staticmethod
-    def _ai_check(snapshot: Json) -> Check:
+    def _claude_check(snapshot: Json) -> Check:
         claude = snapshot.get("claude") or {}
         if claude.get("installed"):
-            return Panel._check("ai", "ok", "AI tools", claude.get("name") or "Claude Code")
-        return Panel._check("ai", "info", "AI tools", "No Claude Code found: the AI screen stays hidden.")
+            return Panel._check("claude", "ok", "Claude", claude.get("name") or "Claude Code")
+        return Panel._check("claude", "info", "Claude",
+                            "No Claude Code found: Mis créditos shows no Claude limits.")
 
     # ---- actions ------------------------------------------------------------
 
@@ -295,6 +301,14 @@ class Panel:
                 autostart.enable(self.autostart_args)
             else:
                 autostart.disable()
+        elif action == "rotate_key":
+            # New key, old one dead: the window reloads itself with the key this
+            # answer carries. The tray menu builds its URL from panel.key at click
+            # time, and a second double-click reads panel.key from disk, so both
+            # keep opening a working window.
+            self.key = panel_key(self.key_path, rotate=True) if self.key_path else secrets.token_urlsafe(24)
+            self.message = "Llave rotada: la anterior ya no sirve."
+            return {"ok": True, "message": self.message, "panel_key": self.key}
         elif action == "dashboard":
             webbrowser.open(self.local_url)
         elif action == "banner_set" and self.config:

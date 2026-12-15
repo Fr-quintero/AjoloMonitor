@@ -18,7 +18,7 @@ from .appwindow import open_window
 from .config import ConfigStore
 from .demo import demo_sources
 from .pairing import Pairing
-from .panel import Panel, panel_key
+from .panel import KEY_FILE, Panel, panel_key
 from .power import PowerWatch
 from .server import serve
 from .sources import default_sources
@@ -38,6 +38,16 @@ def lan_ip() -> str:
 
 
 LOG_FILE = Path.home() / ".ajolomonitor" / "ajolomonitor.log"
+
+
+def display_url(url: str) -> str:
+    """The window URL as it may be printed: with its key only on an interactive
+    terminal. In --background the output is the log file, and the panel key must
+    never land there (audit 2026-12-15); the tray and double-click still open
+    the real URL."""
+    if sys.stdout is not None and sys.stdout.isatty():
+        return url
+    return url.split("#", 1)[0]
 
 
 def log_to_file() -> None:
@@ -223,12 +233,12 @@ def main() -> Optional[int]:
     window_url = f"{local_url}/panel.html#key={key}"  # the PC window: checks, devices, pairing
     info = {"phone_url": phone_url, "version": __version__}
     panel = Panel(pairing, bridge, usb=not args.no_usb, info=info, local_url=local_url,
-                  autostart_args=autostart_args(), config=config, key=key)
+                  autostart_args=autostart_args(), config=config, key=key, key_path=KEY_FILE)
     try:
         server = serve(args.host, args.port, sources, args.interval, config, pairing, info=info, panel=panel)
     except OSError as exc:
         print(f"Can't use port {args.port} ({exc}). Is AjoloMonitor already running? "
-              f"Open {window_url}, or pick another port with --port.", flush=True)
+              f"Open {display_url(window_url)}, or pick another port with --port.", flush=True)
         if frozen and (greet or not args.background):
             open_window(window_url)  # double-clicked again: show the one that is running
         return 1
@@ -245,7 +255,9 @@ def main() -> Optional[int]:
     print(f"AjoloMonitor running on port {args.port}." + (" Demo mode: showing made-up data." if args.demo else ""))
     if phone_url:
         print(f"  Wi-Fi: on your phone, open {phone_url}")
-        if pairing:
+        if pairing and sys.stdout is not None and sys.stdout.isatty():
+            # Interactive terminal only: in --background this would be the log file,
+            # and the pairing code must never land there (audit 2026-12-15).
             print(f"         pairing code for new devices: {pairing.code}")
 
     if bridge:
@@ -253,13 +265,14 @@ def main() -> Optional[int]:
         bridge.start()
     elif not args.no_usb:
         print("  USB:   adb not found. Install Android Platform Tools to use the cable (see the README).")
-    print(f"  On this PC: {local_url} (dashboard) and {window_url} (checks, devices, pairing)")
+    print(f"  On this PC: {local_url} (dashboard) and {display_url(window_url)} (checks, devices, pairing)")
     if frozen and (greet or not args.background):
         open_window(window_url)  # the packaged app has no terminal to read: show the PC window
     if args.background and not args.no_tray and tray.available():
         print("Tray icon on; quit from its menu.", flush=True)
         try:
-            tray.run(server, local_url, window_url, phone_url, pairing, autostart_args(), greet=greet)
+            tray.run(server, local_url, lambda: f"{local_url}/panel.html#key={panel.key}", phone_url, pairing,
+                     autostart_args(), greet=greet)  # callable: follows key rotation
         finally:
             shut_down(server, bridge, power)
         return None

@@ -15,3 +15,5 @@ dist/
 client_secret*.json
 google-client.json
 google-token.json
+dist-*/
+build-*/

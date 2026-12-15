@@ -25,15 +25,18 @@ Es la app propia de AJOLOCODE, un fork de [SpareScreen](https://github.com/gusta
 
 Se cambia de pantalla **solo deslizando** a la izquierda o a la derecha, con una animación
 corta de deslizamiento y desvanecido. No hay botones ni flechas para cambiar.
+(La rotación automática existe como opción en ajustes, apagada por defecto.)
 
 | Pantalla | Qué muestra |
 |---|---|
-| **Hardware** | CPU (uso total y por núcleo, frecuencia real) y RAM (en uso, disponible, intercambio), temperatura del CPU (en rojo desde 85 °C; la fila se oculta si la PC no expone el sensor), batería de la laptop, gráfica de CPU y RAM de la última hora y tiempo encendida. **Sin GPU.** |
+| **Hardware** | CPU (uso total y por núcleo, frecuencia real) y RAM (en uso, disponible, intercambio), temperatura del CPU (en rojo desde 85 °C; la fila se oculta si la PC no expone el sensor), batería de la laptop, gráfica de CPU y RAM de la última hora y tiempo encendida. GPU y ventiladores son opciones en ajustes, apagadas por defecto y solo con datos reales. |
 | **Mis créditos** | En este orden: **Claude** (límites de 5 horas y de la semana), **Antigravity** (cuota por grupo de modelos) y **DeepSeek** (saldo). Cada uno con su gasto de hoy y de la semana en pesos. |
 | **PC** | Disco (espacio libre por unidad), red (subida, bajada y pico), programa al frente, apps con más uso y **Control**: anterior, play/pausa, siguiente, Silenciar, Bloquear y Suspender. Cada botón pide un segundo toque y solo lo acepta la PC desde un dispositivo emparejado en la red local. |
 | **Hoy** | Agenda del día desde Google Calendar (inicio de sesión de Google de solo lectura, o la dirección iCal secreta). **Apagada por ahora:** mientras está apagada no arranca su hilo, no consulta el calendario y no se dibuja. Se enciende en los ajustes. |
 
-En el código queda también la pantalla **AI** de SpareScreen (solo Claude Code), apagada.
+La pantalla **AI** heredada de SpareScreen se borró el 2026-12-15, igual que el chequeo de
+límites de Claude que gastaba un poco de cuota: los límites se leen solo con el comando
+local `claude -p "/usage"`, sin gastar.
 
 ## 3. Pantallas que NO tiene
 
@@ -53,10 +56,14 @@ No hay selector de temas.
 Funciona en **Windows**. El equipo principal es una **Huawei MatePad T 10s** (en horizontal y en
 vertical) y el **Motorola One** queda de respaldo.
 
+**Uso soportado: cable USB o Wi-Fi de casa de confianza.** El panel viaja por HTTP en la red
+local, sin cifrar: no lo expongas a internet ni lo uses en redes compartidas. El emparejamiento
+dura **90 días**; al vencer, la tablet pide el código otra vez y se empareja de nuevo.
+
 1. **En la PC:** abre `AjoloMonitor.exe`. Escucha en el puerto **8765**, queda en la bandeja del
    sistema y puede arrancar con Windows (casilla en su ventana). Su ventana tiene tres pestañas:
    **Phone** (dirección, código y QR para emparejar), **Agenda** (inicio de sesión de Google) y
-   **Status** (revisiones: sensores, USB, Wi-Fi, herramientas de IA).
+   **Status** (revisiones: sensores, USB, Wi-Fi, Claude).
 2. **Por Wi-Fi:** en el teléfono o la tablet abre `http://IP-de-la-PC:8765` y empareja escaneando el
    QR de la pestaña Phone o escribiendo el código. Solo los dispositivos emparejados ven los datos.
 3. **Por USB (Android):** activa la depuración USB y conecta el cable. AjoloMonitor hace solo

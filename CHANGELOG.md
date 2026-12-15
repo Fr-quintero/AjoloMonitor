@@ -2,6 +2,26 @@
 
 Cambios de AjoloMonitor, lo más nuevo arriba.
 
+## [0.19.0] - 2026-12-15 — Correcciones auditoría
+
+- `AGENTS.md` nuevo en la raíz con las reglas reales del fork; `CLAUDE.md`
+  reescrito para apuntar a él. Ajustes del teléfono en español.
+- Seguridad de red local: el código de emparejamiento y la llave del panel
+  ya no se imprimen en el log; la llave del panel se puede rotar desde la
+  ventana de la PC; la cookie de emparejamiento dura 90 días (antes 10
+  años); `/whoami` solo responde CORS a orígenes locales/privados;
+  `devices.json` corrupto ya no puede tumbar el agente.
+- Empaquetado: `.exe` sin UPX y con nombre `ajolomonitor-windows-x64`.
+- Fase 3 (con el visto bueno de Luis): borradas la pantalla AI heredada
+  y el probe viejo de límites de Claude (`claude_probe.py` y el ajuste
+  `claude_limits`), que gastaba un poco de cuota. Los límites quedan solo
+  con `claude -p "/usage"` y la status line, sin gastar. Las alertas de
+  sesión de Claude se conservan (`watchClaudeSessions` en
+  `web/app/28-alerts.js`). Configs guardadas con la pantalla `ai`/`claude`
+  o con `claude_limits` cargan sin pantalla fantasma. (El borrado en
+  JS/HTML va en el parche para agente local: la PC bloqueó editar `.js`
+  desde Muse.)
+
 ## 2026-12-11 — Limpieza auditoría
 - Sin actualizador del repo original.
 - .gitignore tapa .ajolomonitor/.

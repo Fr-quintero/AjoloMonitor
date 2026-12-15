@@ -273,6 +273,18 @@
   }
 
   $("open-dashboard").addEventListener("click", function () { act("dashboard"); });
+  // Rotate the panel key: the answer carries the new one, and the window reloads
+  // itself with it (the old key in the address/history stops working at once).
+  $("rotate-key").addEventListener("click", function () {
+    request("POST", "panel/action", { action: "rotate_key" }, function (status, data) {
+      if (status === 200 && data && data.panel_key) {
+        location.hash = "key=" + data.panel_key;
+        location.reload();
+      } else {
+        showMessage("No se pudo rotar la llave.");
+      }
+    });
+  });
   watchAgent();
   $("autostart").addEventListener("change", function () { act("autostart", { on: $("autostart").checked }); });
 

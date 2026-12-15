@@ -4,7 +4,7 @@
 - ~/.claude/projects/**/*.jsonl: the conversation history; each response carries its token usage.
 - ~/.ajolomonitor/claude-limits.json: 5-hour and weekly windows, written by our status line
   (ajolomonitor/statusline.py), because Claude Code only hands those numbers to it, or by
-  the optional limits check (ajolomonitor/claude_probe.py) for desktop/IDE users.
+  the free /usage reader (ajolomonitor/claude_usage.py).
 
 The first two are internal Claude Code formats and may change between
 versions, so everything here tolerates missing fields.
@@ -25,8 +25,7 @@ from typing import Any, Callable
 
 import psutil
 
-from .claude_probe import PROBE_DIR, LimitsProbe
-from .claude_usage import UsageReader
+from .claude_usage import PROBE_DIR, UsageReader
 from .shapes import Json
 from .statusline import load_limits
 
@@ -36,7 +35,6 @@ WEEK = 7 * 24 * 3600
 
 
 LIMIT_LABELS = {"five_hour": ("5 hours", False), "seven_day": ("Week", True)}
-RECENT = 15 * 60  # a session touched this recently means Claude is "in use"
 
 
 def limit_label(key: str) -> tuple[str, bool] | None:
@@ -85,18 +83,15 @@ def model_label(model: str | None) -> str:
 class ClaudeSource:
     """Usage limits, tokens (today and this week per model) and open sessions.
 
-    Returns the shape the AI screen and "Mis créditos" read."""
+    Returns the shape "Mis créditos" and the fixed footer read."""
 
     name = "claude"
 
     def __init__(self, home: str | Path | None = None, token_refresh: float = 5,
-                 probe: LimitsProbe | None = None, probe_enabled: Callable[[], bool] | None = None,
                  usage: UsageReader | None = None) -> None:
-        """`probe` (LimitsProbe) checks the limits headlessly when `probe_enabled()` is true.
-        `usage` (UsageReader, AJOLOCODE fork) reads them with the free /usage command."""
+        """`usage` (UsageReader, AJOLOCODE fork) reads the limits with the free
+        /usage command, spending no quota."""
         self.home = Path(home) if home else claude_home()
-        self.probe = probe
-        self.probe_enabled = probe_enabled or (lambda: False)
         self.usage = usage
         self._signed_at: float = 0
         self._signed = False
@@ -120,10 +115,6 @@ class ClaudeSource:
             self._token_at = now
         sessions = self._sessions()
         saved = load_limits()
-        probing = bool(self.probe and self.probe_enabled())
-        if probing and self.probe:
-            active = any(s["status"] == "busy" or now - s["since"] < RECENT for s in sessions)
-            self.probe.maybe_run(active, saved.get("updated_at") if saved else None)
         limits = self._limits(saved, now)
         weekly = next((w for w in limits if w["weekly"] and not w["renewed"]), None)
         week_start = weekly["resets_at"] - WEEK if weekly else now - WEEK
@@ -133,7 +124,7 @@ class ClaudeSource:
             "name": "Claude Code",
             "limits": limits,
             "limits_updated": saved.get("updated_at") if saved else None,
-            "limits_hint": None if saved else self._hint(probing),
+            "limits_hint": None if saved else self._hint(),
             # AJOLOCODE fork: signed in on this PC (True/False, None = can't tell) and how the
             # free /usage reader is doing (None without it).
             "signed_in": self._signed_in(),
@@ -164,7 +155,7 @@ class ClaudeSource:
         self._signed = isinstance(data, dict) and isinstance(data.get("claudeAiOauth"), dict)
         return self._signed
 
-    def _hint(self, probing: bool) -> str:
+    def _hint(self) -> str:
         if self.usage and self.usage.available:
             if self.usage.state == "waiting":
                 return "Leyendo límites de Claude (/usage)…"
@@ -173,11 +164,7 @@ class ClaudeSource:
             if self.usage.state == "stopped":
                 return "Lectura de límites detenida por seguridad"
             return "Sin datos de límites"
-        if probing and self.probe and not self.probe.available:
-            return "The claude command was not found, so limits can't be checked."
-        if probing:
-            return "Checking limits while you use Claude Code..."
-        return "No limits yet: turn on \"Check Claude limits\" in settings, or use Claude Code in a terminal."
+        return "Sin datos de límites: inicia sesión en Claude Code en la PC"
 
     # Limits (status line) ---------------------------------------------------
 
@@ -296,7 +283,7 @@ class ClaudeSource:
             pid = info.get("pid")
             if not pid or not psutil.pid_exists(pid):  # session file for one that already closed
                 continue
-            if _same_folder(info.get("cwd"), PROBE_DIR):  # our own limits check, not a real session
+            if _same_folder(info.get("cwd"), PROBE_DIR):  # our own /usage reader, not a real session
                 continue
             project = Path(info.get("cwd") or "").name
             since = info.get("statusUpdatedAt") or info.get("updatedAt") or info.get("startedAt") or 0

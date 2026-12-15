@@ -164,8 +164,13 @@ def make_handler(hub: Hub, config: Optional[ConfigStore], pairing: Optional[Pair
                 origin = self.headers.get("Origin") or ""
                 address = self.server.server_address
                 assert isinstance(address, tuple)  # (host, port): this server is always TCP
+                # Same port is not enough (audit 2026-12-15): the origin's host must
+                # also be this PC or the home network, or any site served on this
+                # port could fingerprint that AjoloMonitor is running here.
+                origin_host = urlparse(origin).hostname or ""
+                local_origin = origin_host == "localhost" or _local(origin_host)
                 allowed = [("Access-Control-Allow-Origin", origin), ("Vary", "Origin")] \
-                    if origin and urlparse(origin).port == address[1] else [("Vary", "Origin")]
+                    if origin and local_origin and urlparse(origin).port == address[1] else [("Vary", "Origin")]
                 self._send_json(200, {"id": names.INSTANCE}, allowed)
             elif path == "/names":
                 if self._trusted():

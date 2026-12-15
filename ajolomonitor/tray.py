@@ -42,10 +42,14 @@ def start_label(platform: Optional[str] = None) -> str:
     return "Start with Windows" if (platform or sys.platform) == "win32" else "Start when I log in"
 
 
-def entries(local_url: str, window_url: str, phone_url: Optional[str], pairing: Optional[Pairing],
-            autostart_args: list[str]) -> list[Entry]:
-    """The menu as plain data: (label or callable, action or None, options). Kept apart to test it."""
-    items: list[Entry] = [("Open AjoloMonitor", lambda: open_window(window_url), {"default": True}),
+def entries(local_url: str, window_url: Union[str, Callable[[], str]], phone_url: Optional[str],
+            pairing: Optional[Pairing], autostart_args: list[str]) -> list[Entry]:
+    """The menu as plain data: (label or callable, action or None, options). Kept apart to test it.
+    `window_url` may be a callable so the menu follows panel-key rotation."""
+    def open_panel() -> None:
+        open_window(window_url() if callable(window_url) else window_url)
+
+    items: list[Entry] = [("Open AjoloMonitor", open_panel, {"default": True}),
                           ("Open dashboard", lambda: webbrowser.open(local_url), {})]
     if phone_url:
         items.append((f"Phone: {phone_url}", None, {}))
@@ -64,7 +68,8 @@ def entries(local_url: str, window_url: str, phone_url: Optional[str], pairing: 
     return items
 
 
-def run(server: ThreadingHTTPServer, local_url: str, window_url: str, phone_url: Optional[str],
+def run(server: ThreadingHTTPServer, local_url: str, window_url: Union[str, Callable[[], str]],
+        phone_url: Optional[str],
         pairing: Optional[Pairing], autostart_args: list[str], greet: bool = False) -> None:
     """Serves from a thread and keeps the icon on the main thread (macOS requires it) until Quit."""
     import pystray

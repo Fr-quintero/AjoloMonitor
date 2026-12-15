@@ -3,7 +3,7 @@
 `/usage` is a local Claude Code command: it shows the 5-hour and weekly windows of the
 account signed in on this PC and makes no model call (checked: cost 0, 0 tokens, 0 turns).
 That's how this fork gets the limits for people who don't use the terminal (Claude only
-through Hermes or another app), without the token-spending check in claude_probe.py.
+through Hermes or another app), without spending any quota.
 
 Safety, so it can never spend: the command always gets a model that doesn't exist, so if a
 future Claude Code sent "/usage" to a model instead, the call would fail rather than use
@@ -32,11 +32,11 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Callable, Optional
 
-from .claude_probe import PROBE_DIR
 from .shapes import Json
 from .statusline import save_limits
 
 REFRESH = 120  # seconds; each run takes ~4 s of a Claude Code process
+PROBE_DIR = Path.home() / ".ajolomonitor" / "probe"  # working folder, so its session is easy to hide
 GUARD_MODEL = "ajolomonitor-no-model"  # doesn't exist: a model call would fail, not spend
 COMMAND = [
     "-p", "/usage", "--output-format", "json", "--no-session-persistence",

@@ -14,11 +14,12 @@ from pathlib import Path
 from .shapes import Json
 
 THEMES = ("ajolocode",)  # AJOLOCODE fork: the only theme
-SCREENS = ("hardware", "credits", "agenda", "pc", "ai")  # AJOLOCODE fork: no Music, Photos or Game screens
+SCREENS = ("hardware", "credits", "agenda", "pc")  # AJOLOCODE fork: only these 4 screens
 # AJOLOCODE fork: "credits" is the "Mis créditos" screen (Claude, Antigravity, DeepSeek) and
-# "agenda" the "Hoy" screen. Phase 7: only these rotate by default; since 2026-12-11 "Hoy" is
-# off too (and, while off, it isn't loaded at all: see AgendaSource.enabled). AI and Hoy stay in
-# the code and can be turned back on in settings. Music, Photos and Game were removed (audit 2026-12-11).
+# "agenda" the "Hoy" screen. Only the defaults below show by default; since 2026-12-11 "Hoy" is
+# off too (and, while off, it isn't loaded at all: see AgendaSource.enabled) and can be turned
+# back on in settings. The inherited AI screen was removed 2026-12-15 (Fase 3), like Music,
+# Photos and Game before it (audit 2026-12-11); saved configs naming them are cleaned below.
 DEFAULT_SCREENS = ("hardware", "credits", "pc")
 ROTATE = (0, 10, 20, 30, 60)  # seconds; 0 = does not switch by itself
 NIGHT_MODES = ("off", "dim", "clock")  # what the screen shows during night hours
@@ -47,7 +48,6 @@ DEFAULTS: Json = {
     "sound": True,
     "fan_names": {},  # original name -> user-given name (e.g. "Fan 2" -> "Radiator")
     "cpu_fan": None,  # which fan shows on the CPU card (user's choice; none by default)
-    "claude_limits": False,  # headless check of Claude Code limits (spends a tiny bit of quota)
     "burn_in": True,  # shift the content a few pixels every minute (protects OLED screens)
     # AJOLOCODE fork (9): a laptop without a dedicated GPU: Hardware shows only CPU and RAM.
     # GPU and Fans cards are off until turned on in settings, and even then only show with real
@@ -71,13 +71,13 @@ def clean(data: object) -> Json:
     if data.get("theme") in THEMES:
         out["theme"] = data["theme"]
     if isinstance(data.get("screens"), list):
-        wanted = ["ai" if s == "claude" else s for s in data["screens"]]  # "claude" was renamed to "ai"
+        wanted = data["screens"]  # removed screens ("ai"/"claude", music...) are dropped by SCREENS
         screens = [s for s in SCREENS if s in wanted]
         if screens:  # at least one screen
             out["screens"] = screens
     if data.get("rotate") in ROTATE:
         out["rotate"] = data["rotate"]
-    for key in ("notify", "sound", "claude_limits", "burn_in", "heat_alerts",
+    for key in ("notify", "sound", "burn_in", "heat_alerts",
                 "show_gpu", "show_fans"):
         if isinstance(data.get(key), bool):
             out[key] = data[key]
@@ -121,8 +121,8 @@ class ConfigStore:
         if not isinstance(known, list):
             # AJOLOCODE fork: a fresh install (no file) already got DEFAULT_SCREENS, so nothing
             # is "new" to it; only old files from before screens_known existed get the extras.
-            known = list(SCREENS) if not saved else ["hardware", "ai", "claude", "pc"]
-        # AJOLOCODE fork (7): only the default screens join that way; AI and Hoy stay off
+            known = list(SCREENS) if not saved else ["hardware", "pc"]
+        # AJOLOCODE fork (7): only the default screens join that way; Hoy stays off
         # until turned on in settings.
         self._config["screens"] = [s for s in SCREENS if s in self._config["screens"]
                                    or (s not in known and s in DEFAULT_SCREENS)]

@@ -61,3 +61,23 @@
     $("alert-bar").className = "alert-bar" + (text ? " on" : "");
     $("date").style.display = text ? "none" : "";  // the alert takes the date's place
   }
+
+  // Claude session alerts (moved from the removed AI screen, Fase 3): compare each
+  // session's status with the previous reading; a busy session that stops chimes and
+  // shows a toast, on whatever screen is showing. Toggle: "Alertas de Claude".
+  var lastSessionStatus = {};
+
+  function watchClaudeSessions(tool) {
+    if (!tool || !tool.installed || !tool.sessions) return;
+    for (var i = 0; i < tool.sessions.length; i++) {
+      var s = tool.sessions[i];
+      if (lastSessionStatus[s.id] === "busy" && s.status !== "busy" && cfg.notify) {
+        var done = s.status === "idle";
+        chime();
+        toast(done ? "done" : "attention",
+              (tool.name || "Claude Code") + (done ? " \u00b7 session finished" : " \u00b7 session needs you"),
+              s.name, done ? "check" : "alert");
+      }
+      lastSessionStatus[s.id] = s.status;
+    }
+  }

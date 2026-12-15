@@ -22,17 +22,17 @@
   }
 
   function renderSettings() {
-    fillChips("set-heat-alerts", [[true, "On"], [false, "Off"]].map(function (opt) {
+    fillChips("set-heat-alerts", [[true, "Sí"], [false, "No"]].map(function (opt) {
       return chip(opt[1], cfg.heat_alerts === opt[0], function () { saveConfig({ heat_alerts: opt[0] }); });
     }));
     // AJOLOCODE fork (9): GPU and Fans cards, off by default
-    fillChips("set-show-gpu", [[true, "On"], [false, "Off"]].map(function (opt) {
+    fillChips("set-show-gpu", [[true, "Sí"], [false, "No"]].map(function (opt) {
       return chip(opt[1], cfg.show_gpu === opt[0], function () { saveConfig({ show_gpu: opt[0] }); });
     }));
-    fillChips("set-show-fans", [[true, "On"], [false, "Off"]].map(function (opt) {
+    fillChips("set-show-fans", [[true, "Sí"], [false, "No"]].map(function (opt) {
       return chip(opt[1], cfg.show_fans === opt[0], function () { saveConfig({ show_fans: opt[0] }); });
     }));
-    fillChips("set-screens", ["hardware", "credits", "agenda", "pc", "ai"].map(function (name) {
+    fillChips("set-screens", ["hardware", "credits", "agenda", "pc"].map(function (name) {
       var on = cfg.screens.indexOf(name) >= 0;
       return chip(SCREEN_NAMES[name], on, function () {
         var list = cfg.screens.filter(function (s) { return s !== name; });
@@ -43,10 +43,10 @@
     fillChips("set-rotate", ROTATE_OPTIONS.map(function (opt) {
       return chip(opt[1], cfg.rotate === opt[0], function () { saveConfig({ rotate: opt[0] }); });
     }));
-    fillChips("set-notify", [[true, "On"], [false, "Off"]].map(function (opt) {
+    fillChips("set-notify", [[true, "Sí"], [false, "No"]].map(function (opt) {
       return chip(opt[1], cfg.notify === opt[0], function () { saveConfig({ notify: opt[0] }); });
     }));
-    fillChips("set-sound", [[true, "On"], [false, "Off"]].map(function (opt) {
+    fillChips("set-sound", [[true, "Sí"], [false, "No"]].map(function (opt) {
       return chip(opt[1], cfg.sound === opt[0], function () {
         saveConfig({ sound: opt[0] });
         if (opt[0]) { unlockAudio(); chime(); }  // sound sample
@@ -54,26 +54,22 @@
     }));
     renderFanFields();
     // Which fan to show on the CPU card: each motherboard plugs the cooler into a different header.
-    var cpuFanChoices = [[null, "None"]].concat(fanKeys.filter(function (k) { return k !== "GPU"; })
+    var cpuFanChoices = [[null, "Ninguno"]].concat(fanKeys.filter(function (k) { return k !== "GPU"; })
       .map(function (k) { return [k, fanName(k)]; }));
     fillChips("set-cpu-fan", cpuFanChoices.map(function (opt) {
       return chip(opt[1], cfg.cpu_fan === opt[0], function () { saveConfig({ cpu_fan: opt[0] }); });
     }));
-    // Headless check of Claude Code limits for desktop/IDE users (spends a tiny bit of quota).
-    fillChips("set-claude-limits", [[false, "Off"], [true, "Every 10 min while in use"]].map(function (opt) {
-      return chip(opt[1], cfg.claude_limits === opt[0], function () { saveConfig({ claude_limits: opt[0] }); });
-    }));
-    fillChips("set-burn-in", [[true, "On"], [false, "Off"]].map(function (opt) {
+    fillChips("set-burn-in", [[true, "Sí"], [false, "No"]].map(function (opt) {
       return chip(opt[1], cfg.burn_in === opt[0], function () { saveConfig({ burn_in: opt[0] }); shiftContent(); });
     }));
-    fillChips("set-night-mode", [["off", "Off"], ["dim", "Dim"], ["clock", "Clock only"]].map(function (opt) {
+    fillChips("set-night-mode", [["off", "No"], ["dim", "Atenuado"], ["clock", "Solo reloj"]].map(function (opt) {
       return chip(opt[1], cfg.night_mode === opt[0], function () { saveConfig({ night_mode: opt[0] }); });
     }));
     fillChips("set-night-hours", [["22-7", "22:00–07:00"], ["23-7", "23:00–07:00"], ["0-8", "00:00–08:00"]].map(function (opt) {
       return chip(opt[1], cfg.night_hours === opt[0], function () { saveConfig({ night_hours: opt[0] }); });
     }));
     // Over USB the PC can turn the phone's real brightness down, or the screen off.
-    fillChips("set-usb-screen", [["keep", "Keep"], ["dim", "Dim"], ["off", "Off"]].map(function (opt) {
+    fillChips("set-usb-screen", [["keep", "Mantener"], ["dim", "Atenuado"], ["off", "No"]].map(function (opt) {
       return chip(opt[1], cfg.usb_screen === opt[0], function () { saveConfig({ usb_screen: opt[0] }); });
     }));
   }
@@ -83,7 +79,7 @@
     var box = $("set-fans");
     if (box.contains(document.activeElement)) return;
     box.innerHTML = "";
-    if (!fanKeys.length) box.appendChild(el("span", "detail", "no fans found"));
+    if (!fanKeys.length) box.appendChild(el("span", "detail", "sin ventiladores"));
     fanKeys.forEach(function (key) {
       var field = el("label", "fan-field", key);
       var input = el("input");
@@ -120,9 +116,9 @@
     request("GET", "info", null, function (status, info) {
       if (status !== 200) return;
       var lines = [];
-      if (info.phone_url) lines.push(["Phone address", info.phone_url]);
-      lines.push(["Pairing code", "in the AjoloMonitor window"]);  // not sent here: a USB phone is "this PC" too
-      lines.push(["USB", "plug the phone in with USB debugging on"]);
+      if (info.phone_url) lines.push(["Dirección del teléfono", info.phone_url]);
+      lines.push(["Código de emparejamiento", "en la ventana de AjoloMonitor"]);  // not sent here: a USB phone is "this PC" too
+      lines.push(["USB", "conecta el teléfono con depuración USB"]);
       for (var i = 0; i < lines.length; i++) {
         var row = el("div", "connect-row");
         row.appendChild(el("span", "connect-label", lines[i][0]));

@@ -1,5 +1,6 @@
 """Tray menu and the double-click handling of the Windows .exe (no real tray or console needed)."""
 
+import io
 import subprocess
 import sys
 import unittest
@@ -38,6 +39,26 @@ class TrayMenuTest(unittest.TestCase):
                 mock.patch.object(tray.autostart, "disable") as disable:
             toggle()
         disable.assert_called_once()
+
+    def test_window_url_callable_follows_key_rotation(self):
+        # The tray builds the panel URL at click time, so rotating the key
+        # does not leave the menu opening a dead window.
+        current = ["http://localhost:8765/panel.html#key=old"]
+        items = tray.entries("http://localhost:8765", lambda: current[0], None, None, [])
+        current[0] = "http://localhost:8765/panel.html#key=new"
+        with mock.patch.object(tray, "open_window") as open_window:
+            items[0][1]()
+        open_window.assert_called_once_with("http://localhost:8765/panel.html#key=new")
+
+    def test_display_url_hides_the_key_without_a_terminal(self):
+        # In --background stdout is the log file: the key must never land there.
+        url = "http://localhost:8765/panel.html#key=secret"
+        with mock.patch.object(sys, "stdout", io.StringIO()):
+            self.assertEqual(cli.display_url(url), "http://localhost:8765/panel.html")
+        tty = io.StringIO()
+        tty.isatty = lambda: True
+        with mock.patch.object(sys, "stdout", tty):
+            self.assertEqual(cli.display_url(url), url)
 
     def test_labels_per_os(self):
         self.assertEqual(tray.start_label("win32"), "Start with Windows")

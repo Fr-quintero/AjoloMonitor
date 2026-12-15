@@ -48,9 +48,9 @@
          problem is gone (no extra row, so no screen loses height) -->
     <span id="alert-bar" class="alert-bar"></span>
     <span id="screen-title" class="screen-title"></span>
-    <span id="phone-batt" class="phone-batt" title="this phone's battery"></span>
-    <span id="status" class="dot" title="connection to the PC"></span>
-    <span id="gear" class="gear" title="settings"><svg class="icon"><use xlink:href="#i-sliders"></use></svg></span>
+    <span id="phone-batt" class="phone-batt" title="batería de este teléfono"></span>
+    <span id="status" class="dot" title="conexión con la PC"></span>
+    <span id="gear" class="gear" title="ajustes"><svg class="icon"><use xlink:href="#i-sliders"></use></svg></span>
   </header>
 
   <main>
@@ -162,16 +162,7 @@
       </div>
     </section>
 
-    <!-- Screen 2: AI coding tools (one card per installed tool, built by app.js) -->
-    <section class="screen" data-name="ai" data-title="AI">
-      <div class="ai-screen">
-        <div id="ai-grid" class="ai-grid"></div>
-        <!-- Tools installed but not in use today: one short line each, under the cards -->
-        <div id="ai-minor" class="ai-minor"></div>
-      </div>
-    </section>
-
-    <!-- Screen 3: what is going on on the PC -->
+    <!-- Screen: what is going on on the PC -->
     <section class="screen" data-name="pc" data-title="PC">
       <div class="pc-grid">
         <div class="card now">
@@ -200,7 +191,7 @@
         </div>
         <div class="pc-side">
           <div class="card fans">
-            <h2><svg class="icon"><use xlink:href="#i-fan"></use></svg>FANS</h2>
+            <h2><svg class="icon"><use xlink:href="#i-fan"></use></svg>VENTILADORES</h2>
             <ul id="fan-list" class="rows"></ul>
           </div>
           <div class="card io" id="io-card">
@@ -255,10 +246,10 @@
   <!-- Pairing: shown on devices that haven't typed the code yet. -->
   <div id="pairing" class="settings">
     <div class="settings-panel pairing-panel">
-      <h2><svg class="icon"><use xlink:href="#i-sliders"></use></svg>PAIR THIS DEVICE</h2>
-      <p class="pair-help">Type the pairing code shown in the AjoloMonitor terminal on your PC.</p>
+      <h2><svg class="icon"><use xlink:href="#i-sliders"></use></svg>EMPAREJAR ESTE DISPOSITIVO</h2>
+      <p class="pair-help">Escribe el código de emparejamiento que muestra la ventana de AjoloMonitor en tu PC.</p>
       <input id="pair-code" class="pair-input" type="tel" maxlength="6" placeholder="000000" autocomplete="off">
-      <button id="pair-send" class="set-close pair-send">Pair</button>
+      <button id="pair-send" class="set-close pair-send">Emparejar</button>
       <p id="pair-msg" class="pair-msg"></p>
     </div>
   </div>
@@ -266,26 +257,25 @@
   <!-- Settings (gear in the top corner). Saved on the PC. -->
   <div id="settings" class="settings">
     <div class="settings-panel">
-      <h2><svg class="icon"><use xlink:href="#i-sliders"></use></svg>SETTINGS</h2>
+      <h2><svg class="icon"><use xlink:href="#i-sliders"></use></svg>AJUSTES</h2>
       <div id="set-connect" class="set-connect"></div>
       <!-- AJOLOCODE fork: no theme row; AJOLOCODE is the only theme -->
-      <div class="set-row"><span class="set-label">Screens</span><div id="set-screens" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Switch screens</span><div id="set-rotate" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Claude alerts</span><div id="set-notify" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Alert sound</span><div id="set-sound" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Check Claude limits</span><div id="set-claude-limits" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Heat alerts</span><div id="set-heat-alerts" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">GPU card<small>only with a GPU found</small></span><div id="set-show-gpu" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Fans card<small>only with fan sensors</small></span><div id="set-show-fans" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Burn-in protection</span><div id="set-burn-in" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Night mode</span><div id="set-night-mode" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Night hours</span><div id="set-night-hours" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Phone screen (USB)<small>PC locked or night</small></span><div id="set-usb-screen" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Fan names</span><div id="set-fans" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Fan on CPU card</span><div id="set-cpu-fan" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Pantallas</span><div id="set-screens" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Cambiar de pantalla</span><div id="set-rotate" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Alertas de Claude</span><div id="set-notify" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Sonido de alerta</span><div id="set-sound" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Alertas de calor</span><div id="set-heat-alerts" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Tarjeta GPU<small>solo si hay GPU</small></span><div id="set-show-gpu" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Tarjeta ventiladores<small>solo con sensores</small></span><div id="set-show-fans" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Protección antiquemado</span><div id="set-burn-in" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Modo noche</span><div id="set-night-mode" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Horario nocturno</span><div id="set-night-hours" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Pantalla del teléfono (USB)<small>PC bloqueada o noche</small></span><div id="set-usb-screen" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Nombres de ventiladores</span><div id="set-fans" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Ventilador en tarjeta CPU</span><div id="set-cpu-fan" class="chips"></div></div>
       <!-- AJOLOCODE fork (4): MIT credit to the original project, as the license asks -->
       <p class="set-credits">AjoloMonitor &middot; AJOLOCODE &middot; sobre <a href="https://github.com/gustacassel/SpareScreen" target="_blank" rel="noopener">SpareScreen</a> (MIT)</p>
-      <button id="set-close" class="set-close">Close</button>
+      <button id="set-close" class="set-close">Cerrar</button>
     </div>
   </div>
 

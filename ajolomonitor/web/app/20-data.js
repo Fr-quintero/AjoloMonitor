@@ -23,7 +23,7 @@
     onServerConfig(data.config);
     renderHardware(data.system);
     checkHeat(data.system);
-    renderAi(data, data.time);
+    watchClaudeSessions(data.claude);  // AJOLOCODE fork: session alerts, no AI screen (Fase 3)
     renderCredits(data);  // AJOLOCODE fork
     checkAlerts(data);    // AJOLOCODE fork (6.1)
     if (cfg.screens.indexOf("agenda") >= 0) renderAgenda(data.agenda);  // AJOLOCODE fork (6.3); off = not drawn

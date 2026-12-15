@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from ajolomonitor import claude
+from ajolomonitor.claude_usage import PROBE_DIR
 
 DAY = 24 * 3600
 
@@ -107,10 +108,25 @@ class ClaudeSourceTest(unittest.TestCase):
     def test_no_limits_file(self):
         data = self.source(None).read()
         self.assertEqual(data["limits"], [])
-        self.assertIn("Check Claude limits", data["limits_hint"])
+        self.assertIn("inicia sesión en Claude Code en la PC", data["limits_hint"])
 
     def test_not_installed(self):
         self.assertEqual(claude.ClaudeSource(home=self.home / "missing").read(), {"installed": False})
+
+    def test_labels_for_limit_keys(self):  # rescued from test_claude_probe.py (Fase 3)
+        self.assertEqual(claude.limit_label("five_hour"), ("5 hours", False))
+        self.assertEqual(claude.limit_label("seven_day"), ("Week", True))
+        self.assertEqual(claude.limit_label("seven_day_opus"), ("Week · Opus", True))
+        self.assertIsNone(claude.limit_label("something_else"))
+
+    def test_own_usage_session_is_hidden(self):  # the /usage reader runs in PROBE_DIR
+        for pid, cwd in ((os.getpid(), "/work/app"), (os.getpid() + 1, str(PROBE_DIR))):
+            (self.home / "sessions" / f"{pid}.json").write_text(json.dumps({
+                "pid": pid, "sessionId": f"s{pid}", "cwd": cwd, "status": "busy",
+                "statusUpdatedAt": self.now * 1000}), encoding="utf-8")
+        with mock.patch.object(claude.psutil, "pid_exists", return_value=True):
+            sessions = self.source().read()["sessions"]
+        self.assertEqual([s["project"] for s in sessions], ["app"])
 
     def test_labels(self):
         self.assertEqual(claude.model_label("claude-opus-5-5"), "Opus 5.5")

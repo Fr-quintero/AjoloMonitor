@@ -1,3 +1,4 @@
+import io
 import json
 import tempfile
 import threading
@@ -86,6 +87,29 @@ class PairingTest(unittest.TestCase):
         token, _ = p.pair(p.code)
         p.reset()
         self.assertFalse(p.is_trusted("192.168.0.20", f"{COOKIE}={token}"))
+
+    def test_cookie_lasts_ninety_days(self):
+        # Audit 2026-12-15: plain HTTP on the home network, so a captured token
+        # must not live 10 years. 90 days, then the device pairs again.
+        header = Pairing(self.path).cookie_header("token")
+        self.assertIn(f"Max-Age={90 * 24 * 3600}", header)
+        self.assertIn("HttpOnly", header)
+        self.assertIn("SameSite=Strict", header)
+
+    def test_corrupted_devices_file_means_no_devices(self):
+        for content in ('{"hash": "x"}', '["x", 42, null]', '[{"no_hash": 1}]', 'not json'):
+            self.path.write_text(content, encoding="utf-8")
+            p = Pairing(self.path)  # never crashes, whatever the shape
+            self.assertEqual(p.devices(), [], content)
+            self.assertFalse(p.is_trusted("192.168.0.20", f"{COOKIE}=whatever"), content)
+
+    def test_pairing_code_is_not_printed_without_a_terminal(self):
+        # In --background stdout is the log file: the code must never land there.
+        p = Pairing(self.path)
+        out = io.StringIO()  # not a tty, like the log
+        with mock.patch.object(pairing_module.sys, "stdout", out):
+            p.pair(p.code)  # pairing rotates the code
+        self.assertNotIn(p.code, out.getvalue())
 
     def test_malformed_cookie_is_rejected(self):
         self.assertFalse(Pairing(self.path).is_trusted("192.168.0.20", "\x00;;=;"))
