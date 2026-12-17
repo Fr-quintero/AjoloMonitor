@@ -703,7 +703,7 @@ html[data-theme="ajolocode"] .hour-y, html[data-theme="ajolocode"] .hour-x { fon
   .cr-big.na { font-size: 30px; font-size: clamp(22px, 3.2vw, 40px); }
   .cr-sub { font-size: 16px; font-size: clamp(13px, 1.7vw, 20px); }
   .cr-line { font-size: 14px; font-size: clamp(12px, 1.45vw, 17px); }
-  .cr-spend { font-size: 13px; font-size: clamp(11px, 1.3vw, 15px); }
+  .cr-spend { font-size: 13px; font-size: clamp(11px, 1.3vw, 15px); white-space: normal; }  /* 4 cards side by side: two lines if needed */
   .cr-note { font-size: 15px; font-size: clamp(12px, 1.6vw, 19px); }
   .cal-rows .cal-row { font-size: 18px; font-size: clamp(15px, 2vw, 22px); }
   /* PC: the Moto's short network chart grows into the room the tablet has (only here) */
@@ -727,11 +727,24 @@ html[data-theme="ajolocode"] .hour-y, html[data-theme="ajolocode"] .hour-x { fon
   .hw .ring-label { font-size: 32px; font-size: clamp(24px, 4.2vh, 42px); }
   .temp { font-size: 40px; font-size: clamp(30px, 5.5vh, 52px); }
   .core-box { height: 28px; }
-  .cr-big { font-size: 96px; font-size: clamp(56px, 15vw, 120px); }
-  .cr-sub { font-size: 18px; font-size: clamp(15px, 2.8vw, 22px); }
-  .cr-line { font-size: 15px; font-size: clamp(13px, 2.4vw, 18px); }
+  /* 4 credit cards: 2 x 2 (stacked they don't fit). No `gap`: margins by position */
+  .credits-grid { flex-direction: row; flex-wrap: wrap; }
+  .credits-grid .cr-card { flex: 0 0 auto; width: 49%; width: calc(50% - 5px); height: 49%; height: calc(50% - 5px); margin: 0; }
+  .credits-grid .cr-card:nth-child(2n) { margin-left: 10px; }
+  .credits-grid .cr-card:nth-child(n+3) { margin-top: 10px; }
+  .cr-big { font-size: 64px; font-size: clamp(44px, 10vw, 84px); }
+  .cr-sub { font-size: 16px; font-size: clamp(14px, 2.5vw, 20px); }
+  .cr-line { font-size: 14px; font-size: clamp(12px, 2.2vw, 17px); white-space: normal; }
+  .cr-spend { font-size: 13px; font-size: clamp(11px, 2vw, 15px); white-space: normal; }
   .card h2 { font-size: 14px; font-size: clamp(13px, 2.2vw, 17px); }
   .footer { font-size: 12px; white-space: normal; }  /* the whole line, in two if needed */
   .net-spark { height: 110px; height: clamp(50px, 13vh, 170px); }
   .net-peak { display: inline; }
+}
+
+/* ---- Moto lying down (729 x 312): 4 credit cards side by side are narrow. The card's
+   "act. HH:MM" goes (the footer has the time) so the name fits; spending in two lines. ---- */
+@media (orientation: landscape) and (max-height: 419px) {
+  .cr-card .h2-right { display: none; }
+  .cr-spend { white-space: normal; }
 }

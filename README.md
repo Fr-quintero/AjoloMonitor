@@ -30,7 +30,7 @@ corta de deslizamiento y desvanecido. No hay botones ni flechas para cambiar.
 | Pantalla | Qué muestra |
 |---|---|
 | **Hardware** | CPU (uso total y por núcleo, frecuencia real) y RAM (en uso, disponible, intercambio), temperatura del CPU (en rojo desde 85 °C; la fila se oculta si la PC no expone el sensor), batería de la laptop, gráfica de CPU y RAM de la última hora y tiempo encendida. GPU y ventiladores son opciones en ajustes, apagadas por defecto y solo con datos reales. |
-| **Mis créditos** | En este orden: **Claude** (límites de 5 horas y de la semana), **Antigravity** (cuota por grupo de modelos) y **DeepSeek** (saldo). Cada uno con su gasto de hoy y de la semana en pesos. |
+| **Mis créditos** | En este orden: **Claude** (límites de 5 horas y de la semana), **Antigravity** (cuota por grupo de modelos) **DeepSeek** (saldo) y **Muse Code** (ventana de 5 horas y semana). Cada uno con su gasto de hoy y de la semana en pesos. |
 | **PC** | Disco (espacio libre por unidad), red (subida, bajada y pico), programa al frente, apps con más uso y **Control**: anterior, play/pausa, siguiente, Silenciar, Bloquear y Suspender. Cada botón pide un segundo toque y solo lo acepta la PC desde un dispositivo emparejado en la red local. |
 | **Hoy** | Agenda del día desde Google Calendar (inicio de sesión de Google de solo lectura, o la dirección iCal secreta). **Apagada por ahora:** mientras está apagada no arranca su hilo, no consulta el calendario y no se dibuja. Se enciende en los ajustes. |
 
@@ -44,7 +44,7 @@ local `claude -p "/usage"`, sin gastar.
 - **Música** completa (portada, artista, barra de avance): borrada. En PC solo quedan los botones chicos de control.
 - **Fotos:** borrada.
 - **Juego** (modo juego, FPS, arte del juego): borrada.
-- **Codex** y **Gemini CLI**: borrados. Los créditos de IA son solo Claude, Antigravity y DeepSeek.
+- **Codex** y **Gemini CLI**: borrados. Los créditos de IA son solo Claude, Antigravity, DeepSeek y Muse Code.
 
 ## 4. Tema
 
@@ -71,7 +71,7 @@ dura **90 días**; al vencer, la tablet pide el código otra vez y se empareja d
 
 **Claves** (solo DeepSeek y, si se usa, la agenda): en `%USERPROFILE%\.ajolomonitor\.env`, nunca en
 Git. La plantilla es [`.env.example`](.env.example). Sin clave, la tarjeta dice "Sin configurar".
-Claude y Antigravity no usan claves: se leen con la sesión ya iniciada en la PC
+Claude, Antigravity y Muse Code no usan claves: se leen con la sesión ya iniciada en la PC
 (`claude -p "/usage"` y `agy usage --json`, sin gastar tokens).
 
 **Desde el código** (Python 3.12):

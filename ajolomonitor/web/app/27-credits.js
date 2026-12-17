@@ -1,5 +1,5 @@
   // ---- "Mis créditos" (AJOLOCODE fork) ----------------------------------------
-  // The three AI credits in big cards, always in this order: Claude, Antigravity, DeepSeek.
+  // The four AI credits in big cards, always in this order: Claude, Antigravity, DeepSeek, Muse Code.
   // Each: what's left in big type, the detail in one line, the time of the last good
   // reading, and red when it's low. Never a made-up number: missing data says why.
 
@@ -118,8 +118,31 @@
     };
   }
 
+  // Muse Code (Meta): 5-hour window and weekly allowance from `muse usage --json` (muse.py).
+  // Big number = the tighter of the two; the other one goes in the detail line.
+  function museCredit(m) {
+    if (m && m.error) return { big: "Sin datos", na: true, lines: ["Error al leer Muse Code"] };
+    if (!m || !m.installed) return { big: "No instalado", na: true, lines: ["Muse Code no est\u00e1 en esta PC"] };
+    var ws = m.windows || [];
+    if (!ws.length) return { big: AG_STATE[m.state] || "Sin datos", na: true, updated: m.updated_at };
+    var tight = ws[0], lines = [];
+    for (var i = 1; i < ws.length; i++) if (ws[i].remaining < tight.remaining) tight = ws[i];
+    for (var j = 0; j < ws.length; j++) {
+      var w = ws[j];
+      if (w === tight) continue;
+      lines.push(w.label + " " + Math.round(w.remaining) + "%" + (w.resets_at ? " \u00b7 reinicia " + resetText(w.resets_at, w.weekly) : ""));
+    }
+    var stale = m.state !== "ok" ? (AG_STATE[m.state] || m.state) + " \u00b7 dato de las " + hourMinute(m.updated_at) : "";
+    return {
+      big: Math.round(tight.remaining) + "%", unit: "quedan",
+      sub: (tight.weekly ? "semana" : "5 horas") + (tight.resets_at ? " \u00b7 reinicia " + resetText(tight.resets_at, tight.weekly) : ""),
+      lines: lines, spend: subscriptionLine(), updated: m.updated_at, low: !!m.low,
+      note: stale || (m.low ? "CUOTA BAJA" : "")
+    };
+  }
+
   // AJOLOCODE fork (6.2): spending in pesos. DeepSeek: what the balance went down (spending.py).
-  // Claude and Antigravity are subscriptions: nothing extra per use, so $0.
+  // Claude, Antigravity and Muse Code are subscriptions: nothing extra per use, so $0.
   // No data for a day is $0, never a made-up amount. The cut date is the Monday the week starts.
   function pesos(v) { return !v ? "$0" : "$" + money(v); }
 
@@ -151,16 +174,18 @@
 
   var footerShown = null;
 
-  // "Última actualización HH:MM • Claude X% • Antigravity Y% • DeepSeek $Z": "--" for a
-  // value that isn't there; the time is the newest of the three readings.
+  // "Última actualización HH:MM • Claude X% • Antigravity Y% • DeepSeek $Z • Muse W%": "--" for a
+  // value that isn't there; the time is the newest of the readings.
   function renderFooter(data) {
     var c = claudeCredit(data.claude), ag = antigravityCredit(data.antigravity), ds = deepseekCredit(data.deepseek);
-    var newest = Math.max(c.updated || 0, ag.updated || 0, ds.updated || 0);
-    var text = !newest && c.na && ag.na && ds.na ? "Sin datos" :
+    var mu = museCredit(data.muse);
+    var newest = Math.max(c.updated || 0, ag.updated || 0, ds.updated || 0, mu.updated || 0);
+    var text = !newest && c.na && ag.na && ds.na && mu.na ? "Sin datos" :
       "\u00daltima actualizaci\u00f3n " + (newest ? hourMinute(newest) : "--") +
       " \u2022 Claude " + (c.na ? "--" : c.big) +
       " \u2022 Antigravity " + (ag.na ? "--" : ag.big) +
-      " \u2022 DeepSeek " + (ds.na ? "--" : ds.big);
+      " \u2022 DeepSeek " + (ds.na ? "--" : ds.big) +
+      " \u2022 Muse " + (mu.na ? "--" : mu.big);
     if (text === footerShown) return;
     footerShown = text;
     $("footer").textContent = text;
@@ -170,7 +195,7 @@
 
   function renderCredits(data) {
     var cards = [["CLAUDE", claudeCredit(data.claude)], ["ANTIGRAVITY", antigravityCredit(data.antigravity)],
-                 ["DEEPSEEK", deepseekCredit(data.deepseek)]];
+                 ["DEEPSEEK", deepseekCredit(data.deepseek)], ["MUSE CODE", museCredit(data.muse)]];
     var shown = JSON.stringify(cards);
     if (shown === creditsShown) return;
     creditsShown = shown;

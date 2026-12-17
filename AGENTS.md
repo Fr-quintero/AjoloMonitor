@@ -24,7 +24,7 @@ trabaje en este repo. Si otro archivo contradice esto, manda este archivo.
 ## Las 4 pantallas, solo estas
 
 1. **Hardware** — CPU y RAM (ver abajo).
-2. **Mis créditos** — Claude, Antigravity, DeepSeek (ver abajo).
+2. **Mis créditos** — Claude, Antigravity, DeepSeek, Muse Code (ver abajo).
 3. **Hoy** — agenda; **apagada por defecto y sin precarga**: apagada no
    arranca su hilo, no consulta el calendario y no se dibuja.
 4. **PC** — disco, red y control.
@@ -47,12 +47,13 @@ trabaje en este repo. Si otro archivo contradice esto, manda este archivo.
   tablet acostada 2 columnas. Sin scroll horizontal ni animaciones
   pesadas (Kirin 710): solo `transform` + `opacity` al deslizar.
 
-## Mis créditos — orden fijo: 1. Claude, 2. Antigravity, 3. DeepSeek
+## Mis créditos — orden fijo: 1. Claude, 2. Antigravity, 3. DeepSeek, 4. Muse Code
 
 - Nunca cambies ese orden, en ninguna pantalla ni en el pie fijo.
 - **Solo lectura, nunca gastar:** nada de llamadas que consuman tokens o
   cuota. Claude se lee con `claude -p "/usage"` y Antigravity con
-  `agy usage --json`, con sus candados anti-gasto; si una respuesta
+  `agy usage --json` y Muse Code con `muse usage --json` (binario `muse-bin-<versión>.exe`,
+  "no model turn"), con sus candados anti-gasto; si una respuesta
   reportara costo/tokens/turnos, el lector se apaga solo. DeepSeek es un
   `GET /user/balance` como máximo cada 60 s.
 - Sin sesión iniciada en la PC, la tarjeta dice "Inicia sesión en la PC"

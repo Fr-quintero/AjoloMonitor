@@ -34,6 +34,8 @@
     if (c.low) list.push({ key: "claude", text: "Claude bajo: " + c.big });
     if (ag.low) list.push({ key: "antigravity", text: "Antigravity bajo: " + ag.big });
     if (ds.low) list.push({ key: "deepseek", text: "DeepSeek bajo: " + ds.big });
+    var mu = museCredit(data.muse);
+    if (mu.low) list.push({ key: "muse", text: "Muse Code bajo: " + mu.big });
     return list;
   }
 

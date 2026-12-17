@@ -114,12 +114,13 @@ def default_sources(config: Optional[ConfigStore] = None) -> list[Source]:
     from .claude import ClaudeSource
     from .claude_usage import UsageReader
     from .deepseek import DeepSeekSource
+    from .muse import MuseSource
     from .spending import Ledger
     from .agenda import AgendaSource
     from .google_auth import shared as google_auth
 
     claude = ClaudeSource(usage=UsageReader())
     # AJOLOCODE fork: no Codex, Gemini CLI, game, FPS, now-playing or quota-spending probe sources.
-    return [SystemSource(), claude, AntigravitySource(), DeepSeekSource(ledger=Ledger()), AgendaSource(google=google_auth(),
+    return [SystemSource(), claude, AntigravitySource(), DeepSeekSource(ledger=Ledger()), MuseSource(), AgendaSource(google=google_auth(),
                          enabled=lambda: config is None or "agenda" in config.read()["screens"]),
             ActivitySource()]

@@ -15,7 +15,7 @@ from .shapes import Json
 
 THEMES = ("ajolocode",)  # AJOLOCODE fork: the only theme
 SCREENS = ("hardware", "credits", "agenda", "pc")  # AJOLOCODE fork: only these 4 screens
-# AJOLOCODE fork: "credits" is the "Mis créditos" screen (Claude, Antigravity, DeepSeek) and
+# AJOLOCODE fork: "credits" is the "Mis créditos" screen (Claude, Antigravity, DeepSeek, Muse Code) and
 # "agenda" the "Hoy" screen. Only the defaults below show by default; since 2026-12-11 "Hoy" is
 # off too (and, while off, it isn't loaded at all: see AgendaSource.enabled) and can be turned
 # back on in settings. The inherited AI screen was removed 2026-12-15 (Fase 3), like Music,
@@ -32,7 +32,7 @@ BANNER_MAX = 200  # characters of the scrolling message
 ALERT_TEMP = 85          # °C, CPU or GPU
 ALERT_DISK_FREE = 10     # % free on the system disk
 ALERT_DEEPSEEK_USD = 5.0  # DeepSeek balance, in USD (or its equivalent)
-ALERT_CREDIT_PCT = 15    # % left of a Claude / Antigravity window
+ALERT_CREDIT_PCT = 15    # % left of a Claude / Antigravity / Muse Code window
 CNY_PER_USD = 7.2        # fixed rate, only to compare a yuan balance with ALERT_DEEPSEEK_USD
 # AJOLOCODE fork (6.3): on Saturdays, events with any of these words in the title are the
 # workshop's maintenance jobs (Piedras Negras, Veracruz) and get their own group on "Hoy".
