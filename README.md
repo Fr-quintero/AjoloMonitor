@@ -72,7 +72,7 @@ dura **90 días**; al vencer, la tablet pide el código otra vez y se empareja d
 **Claves** (solo DeepSeek y, si se usa, la agenda): en `%USERPROFILE%\.ajolomonitor\.env`, nunca en
 Git. La plantilla es [`.env.example`](.env.example). Sin clave, la tarjeta dice "Sin configurar".
 Claude, Antigravity y Muse Code no usan claves: se leen con la sesión ya iniciada en la PC
-(`claude -p "/usage"` y `agy usage --json`, sin gastar tokens).
+(`claude -p "/usage"`, `agy usage --json` y `muse usage --json`, sin gastar tokens).
 
 **Desde el código** (Python 3.12):
 
